@@ -34,7 +34,7 @@ Usage:
   node .memory-bank/scripts/mb-doctor.mjs [--strict] [--json]
 
 Flags:
-  --strict  Include deeper diagnostics; not a workflow admission gate.
+  --strict  Require an executable autonomous/autopilot task queue.
   --json    Emit stable machine-readable JSON findings.
 `);
 }
