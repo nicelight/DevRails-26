@@ -17,8 +17,8 @@ across product handoff and resume. Never silently replace or reset it.
 Apply `execute-loop.md#workflow-discretion` before launch and each consultation.
 Narrow the brief if needed to preserve the 10% reserve. If required supervision
 cannot continue, retain the resume point and return `HALT_POLICY_VIOLATION`.
-If the operator waives supervision, continue the corresponding base workflow
-with preserved state and counters, without claiming Judge supervision.
+An explicit operator waiver routes directly to the base workflow under
+the wrapper contract, even if Judge is unavailable.
 
 Before each consultation, the orchestrator sends one compact `JUDGE_BRIEF` with
 decision-relevant facts and exact project-relative `file:line` locators. Judge

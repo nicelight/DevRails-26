@@ -15,6 +15,11 @@ run. Keep both base contracts in their installed canonical files.
 Apply `.memory-bank/workflows/execute-loop.md#workflow-discretion`, including
 the context reserve for every assignment and the user-facing handoff.
 
+If the operator explicitly waives supervision, use the installed `/autonomous`
+contract directly, including on resume. Preserve the current phase, checkpoint,
+constraints and counters. Bypass all Judge requirements below and report
+the unsupervised continuation.
+
 1. Establish and retain the single Judge session required by
    `multiagents_with_judge.md#judge-session-and-consultation`.
 2. For Product/Design, Foundation, and product tasking, read the installed

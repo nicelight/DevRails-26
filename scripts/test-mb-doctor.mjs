@@ -545,6 +545,64 @@ Flags:
   }, ['--strict']);
   expectFinding(failedNamedGate, 'FOUNDATION_GATE_TASK_INVALID', 'error');
 
+  const historicalProduct = task(PRODUCT_FIRST, { status: 'done' });
+  const oldGate = task(FOUNDATION_EXTRA, { status: 'done' });
+  expectPass(runCase('foundation-retired', {
+    foundation: foundationMarkdown(false, 'not_required'),
+    tasks: [oldGate, task(PRODUCT_FIRST, { status: 'done', dependsOn: [FOUNDATION_EXTRA] }), task(PRODUCT_SECOND)],
+  }, ['--strict']), 'retired Foundation preserves history');
+
+  expectPass(runCase('foundation-reopened', {
+    foundation: foundationMarkdown(true, FOUNDATION_GATE),
+    tasks: [task(FOUNDATION_GATE), historicalProduct],
+  }, ['--strict']), 'open gate with only historical product work');
+
+  const newGate = task(FOUNDATION_GATE, { status: 'done' });
+  expectPass(runCase('foundation-replaced', {
+    foundation: foundationMarkdown(true, FOUNDATION_GATE),
+    tasks: [oldGate, newGate, historicalProduct, task(PRODUCT_SECOND, { dependsOn: [FOUNDATION_GATE] })],
+  }, ['--strict']), 'new gate protects open product tasks only');
+
+  const missingNewGate = runCase('foundation-replaced-missing-dependency', {
+    foundation: foundationMarkdown(true, FOUNDATION_GATE),
+    tasks: [oldGate, newGate, historicalProduct, task(PRODUCT_SECOND, { dependsOn: [FOUNDATION_EXTRA] })],
+  }, ['--strict']);
+  const missingTasks = findFinding(missingNewGate, 'FOUNDATION_GATE_DEP_MISSING', 'error')?.details.tasks;
+  assert(missingTasks?.length === 1 && missingTasks[0].id === PRODUCT_SECOND,
+    'Only unfinished work must depend on the replacement gate.', missingNewGate);
+
+  expectFinding(runCase('foundation-gate-production-remainder', {
+    foundation: foundationMarkdown(true, FOUNDATION_GATE),
+    tasks: [task(FOUNDATION_GATE, { status: 'done_for_prod' })],
+  }, ['--strict']), 'FOUNDATION_GATE_TASK_INVALID', 'error');
+
+  for (const [name, notes, source, valid] of [
+    ['independent', 'Payload for FT-002', '.memory-bank/contracts/export.md', true],
+    ['overlap', 'Payload for FT-001 and FT-002', '.memory-bank/contracts/export.md', false],
+    ['unscoped', 'Shared payload', '.memory-bank/contracts/export.md', false],
+    ['unknown', 'Payload for FT-999', '.memory-bank/contracts/export.md', false],
+    ['unrouted', 'Payload for FT-002', '-', false],
+  ]) {
+    const report = runCase(`matrix-deferred-${name}`, {
+      foundation: foundationMarkdown(false, 'not_required'),
+      tasks: [task(PRODUCT_FIRST)],
+      files: [
+        { rel: '.memory-bank/features/FT-002-export.md', content: '---\ndescription: Export.\n---\n# Export\n' },
+        { rel: '.memory-bank/spec-backbone.md', content: `## Global Backbone Status
+- Status: complete
+- Planning Revision: 1
+
+## Backbone Area Matrix
+| Area | Status | Authoritative source | Notes |
+|---|---|---|---|
+| api_contracts | needed_before_tasks | ${source} | ${notes} |
+` },
+      ],
+    }, ['--strict']);
+    if (valid) expectPass(report, 'deferred detail outside open feature scope');
+    else expectFinding(report, 'SPEC_BACKBONE_MATRIX_NOT_READY', 'error');
+  }
+
   const compactDirectoryOnly = runCase('compact-in-progress-directory-only', {
     foundation: foundationMarkdown(false, 'not_required'),
     tasks: [task(PRODUCT_FIRST, { status: 'in_progress' })],
@@ -569,6 +627,9 @@ Flags:
   const legacyChoices = 'VERDICT: PASS\nVERDICT: FAIL\nVERDICT: BLOCKED\n';
   for (const [label, content, valid] of [
     ['legacy-placeholder', legacyChoices, false],
+    ['compact-example', '```text\nVERDICT: PASS\n```\n', false],
+    ['compact-regression', 'VERDICT: PASS\nVERDICT: FAIL\n', false],
+    ['compact-blocked', 'VERDICT: PASS\nVERDICT: BLOCKED\n', false],
     ['retry', `${legacyChoices}VERDICT: FAIL\n- result: fixed\nVERDICT: PASS\n`, true],
   ]) {
     const report = runCase(label, {
@@ -590,6 +651,7 @@ Flags:
     ['no-gap', [{ ...decision, unverified: [] }]],
     ['no-risk', [{ ...decision, accepted_residual_risk: [' '] }]],
     ['placeholder', [{ ...decision, operator_acceptance: '<decision>' }]],
+    ['skip', [{ ...decision, operator_acceptance: 'skipped' }]],
     ['stale-decision', [decision, 'Subsequent attempt']],
   ]) {
     const report = runCase(label, {
@@ -599,6 +661,49 @@ Flags:
     expectNoFinding(report, 'TASK_OPERATOR_ACCEPTANCE');
     expectFinding(report, 'TASK_RED_VERIFY_EVIDENCE_MISSING', 'error');
   }
+  const functionalFail = 'VERDICT: FAIL';
+  const functionalPass = 'VERDICT: PASS';
+  const redFail = 'SEMANTIC_VERDICT: semantic-fail';
+  const redPass = 'SEMANTIC_VERDICT: semantic-pass';
+  const noFunctional = 'TASK_DONE_EVIDENCE_MISSING';
+  const noSemantic = 'TASK_RED_VERIFY_VERDICT_MISSING';
+  for (const [label, verify, protocol, red, expected] of [
+    ['card-regression', [functionalPass, { result: functionalFail }], functionalPass, redPass, noFunctional],
+    ['protocol-regression', [functionalPass], functionalFail, redPass, noFunctional],
+    ['semantic-regression', [functionalPass], functionalPass, redPass + '\n' + redFail, noSemantic],
+    ['accepted-card-fail', [functionalFail + ' — accepts empty names', decision], '', '', noFunctional],
+    ['nested-key', [{ 'VERDICT: PASS': ['fixture evidence'] }], '', redPass, null],
+    ['accepted-functional-fail', [decision], functionalFail, '', noFunctional],
+    ['accepted-red-fail', [decision], '', redFail, noSemantic],
+    ['accepted-gap', ['VERDICT: NEEDS-CLARIFICATION', decision], '', 'SEMANTIC_VERDICT: semantic-concern', null],
+    ['red-example', [functionalPass], functionalPass, '~~~\n' + redPass + '\n~~~', noSemantic],
+    ['corrected-attempt', [functionalFail, functionalPass], functionalFail + '\n' + functionalPass, redFail + '\n' + redPass, null],
+  ]) {
+    const report = runCase(label, {
+      foundation: foundationMarkdown(false, 'not_required'),
+      tasks: [task(PRODUCT_T3, { status: 'done_for_prod', verify })],
+      files: [
+        { rel: `.protocols/${PRODUCT_T3}/verification.md`, content: protocol },
+        { rel: `.protocols/${PRODUCT_T3}/red-verification.md`, content: red },
+        ...(label === 'corrected-attempt'
+          ? [{ rel: `.tasks/${PRODUCT_T3}/old-red-report.md`, content: redFail }] : []),
+      ],
+    }, ['--strict']);
+    if (expected) {
+      expectNoFinding(report, 'TASK_OPERATOR_ACCEPTANCE');
+      expectFinding(report, expected, 'error');
+    } else {
+      expectPass(report, label);
+    }
+  }
+  const compactConflict = runCase('compact-accepted-fail', {
+    foundation: foundationMarkdown(false, 'not_required'),
+    tasks: [task(PRODUCT_FIRST, { status: 'done', verify: [decision] })],
+    files: [{ rel: `.protocols/${PRODUCT_FIRST}/run.md`, content: functionalFail }],
+  }, ['--strict']);
+  expectNoFinding(compactConflict, 'TASK_OPERATOR_ACCEPTANCE');
+  expectFinding(compactConflict, 'TASK_COMPACT_VERDICT_MISSING', 'error');
+
   const unfinished = runCase('unfinished-acceptance', {
     foundation: foundationMarkdown(false, 'not_required'),
     tasks: [task(PRODUCT_T3, { status: 'in_progress', verify: [decision] })],
@@ -611,11 +716,21 @@ Flags:
     task(PRODUCT_T3, { status: 'done_for_prod', verify: [decision] }),
   ];
   const featureDecision = 'Operator acceptance (incomplete verification): ';
+  const acceptedLine = featureDecision + 'I accept the UI without browser tests and the regression risk.';
+  const section = '## Semantic Verification\n';
   for (const [label, line, accepted] of [
     ['tasks-only', '', false],
     ['blank-feature-decision', featureDecision + '\nUnrelated text', false],
     ['feature-placeholder', featureDecision + '<decision>', false],
-    ['accepted-feature', featureDecision + 'I accept the UI without browser tests and the regression risk.', true],
+    ['accepted-feature', acceptedLine, true],
+    ['feature-decision-in-section', section + acceptedLine, true],
+    ['historical-decision', acceptedLine + '\n' + section + 'Pending', false],
+    ['historical-only', '## Historical decisions\n' + acceptedLine + '\n## Current revision\nPending', false],
+    ['later-fail', acceptedLine + '\n## Current feature verification\n' + redFail, false],
+    ['failure-before-old-pass', section + redFail + '\n## Prior attempts\n' + redPass, false],
+    ['semantic-fail-after-acceptance', section + acceptedLine + '\n' + redFail, false],
+    ['semantic-fail-after-pass', section + redPass + '\n' + redFail, false],
+    ['example-decision', section + '```\n' + acceptedLine + '\n' + redPass + '\n```', false],
   ]) {
     const report = runCase(label, {
       foundation: foundationMarkdown(false, 'not_required'),
@@ -846,22 +961,36 @@ Flags:
   expectNoFinding(validGroupedAcceptanceProof, 'TASK_ACCEPTANCE_PROOF_MISSING');
 
   const acIds = ['FT-001-AC-001', 'FT-001-AC-002'];
-  const separateClaims = runCase('separate-claim-locators', {
-    foundation: foundationMarkdown(false, 'not_required'),
-    tasks: [task(PRODUCT_T2, {
-      status: 'done',
-      sourceArtifacts: [...acIds.map((id) => `.memory-bank/features/FT-001-fixture.md#${id}`), '.memory-bank/contracts/fixture.md'],
-      verificationTargets: acIds.map((id) => `${id} fixture`),
-      evidenceRequired: acIds.map((id) => `${id} RED: absent; GREEN: observed`),
-    })],
-    files: [
-      { rel: '.memory-bank/features/FT-001-fixture.md', content: featureMarkdown(acIds.map((id) => ({ id })), { semanticPass: true }) },
-      { rel: `.protocols/${PRODUCT_T2}/verification.md`, content: acIds.join('\n') + '\nVERDICT: PASS\n' },
-      { rel: `.protocols/${PRODUCT_T2}/progress.md`, content: acIds.map((id) =>
-        `- accepted claim locator(s): ${id}\n- RED observation and evidence: absent\n- GREEN observation and evidence: observed\n`).join('\n') },
-    ],
-  }, ['--strict']);
-  expectPass(separateClaims, 'separate claim locators');
+  const claim = (ids) => `- accepted claim locator(s): ${ids}\n`;
+  const observations = '- RED observation and evidence: absent\n- GREEN observation and evidence: observed\n';
+  for (const [label, progress, missing] of [
+    ['separate-claim-locators', acIds.map((id) => claim(id) + observations).join('\n'), []],
+    ['shared-claim-locator', claim(acIds.join(', ')) + observations, []],
+    ['empty-second-claim', claim(acIds[0]) + observations + claim(acIds[1]), [acIds[1]]],
+    ['split-observations', claim(acIds[0]) + '- RED observation and evidence: absent\n'
+      + claim(acIds[1]) + '- GREEN observation and evidence: observed\n', acIds],
+    ['example-observations', claim(acIds.join(', ')) + '```\n' + observations + '```\n', acIds],
+  ]) {
+    const report = runCase(label, {
+      foundation: foundationMarkdown(false, 'not_required'),
+      tasks: [task(PRODUCT_T2, {
+        status: 'done',
+        sourceArtifacts: [...acIds.map((id) => `.memory-bank/features/FT-001-fixture.md#${id}`), '.memory-bank/contracts/fixture.md'],
+        verificationTargets: acIds.map((id) => `${id} fixture`),
+        evidenceRequired: acIds.map((id) => `${id} RED: absent; GREEN: observed`),
+      })],
+      files: [
+        { rel: '.memory-bank/features/FT-001-fixture.md', content: featureMarkdown(acIds.map((id) => ({ id })), { semanticPass: true }) },
+        { rel: `.protocols/${PRODUCT_T2}/verification.md`, content: acIds.join('\n') + '\nVERDICT: PASS\n' },
+        { rel: `.protocols/${PRODUCT_T2}/progress.md`, content: progress },
+      ],
+    }, ['--strict']);
+    if (!missing.length) expectPass(report, label);
+    else {
+      const finding = findFinding(report, 'TASK_ACCEPTANCE_EVIDENCE_MISSING', 'error');
+      assert(JSON.stringify(finding?.details?.acceptance) === JSON.stringify(missing), label, report);
+    }
+  }
 
   const missingAcceptanceEvidence = runCase('missing-acceptance-evidence', {
     foundation: foundationMarkdown(false, 'not_required'),

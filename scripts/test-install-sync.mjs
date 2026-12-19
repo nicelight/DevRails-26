@@ -265,6 +265,25 @@ function assertDiscoveryCommandMigration() {
     );
   });
   assertRuntimeInventory(target);
+
+  const custom = '---\nname: brief\ndescription: Project notes\n---\n# brief\nKeep these notes.\n';
+  runtimeRoots.forEach((root) => {
+    writeTarget(target, `${root}/skills/brief/SKILL.md`, custom);
+    writeTarget(target, `${root}/skills/brief/project-only.txt`, 'mine');
+  });
+  for (const flags of [['--install-only'], ['--bootstrap', '--sync']]) {
+    runInstaller([...flags, '--target', target, '--yes']);
+    for (const root of runtimeRoots) {
+      assert(
+        readTarget(target, `${root}/skills/brief/SKILL.md`) === custom
+          && readTarget(target, `${root}/skills/brief/project-only.txt`) === 'mine',
+        `${flags} removed a project-owned brief skill in ${root}.`,
+      );
+      const find = readTarget(target, `${root}/skills/find-skills/SKILL.md`);
+      assert(find.includes('--install-only') && !find.includes(' --skill '),
+        'Missing DevRails command routes to an unsupported installer option.');
+    }
+  }
 }
 
 function assertFreshBootstrap(target) {
@@ -629,10 +648,18 @@ try {
       && readTarget(skeletonOnlyTarget, 'AGENTS.md') === guide
       && readTarget(skeletonOnlyTarget, 'CLAUDE.md') === guide
       && readTarget(skeletonOnlyTarget, 'GEMINI.md') === original
+      && bootstrapOnly.includes('GEMINI.md отличается от AGENTS.md')
       && bootstrapOnly.includes('Перенесите нужные правила из AGENTS.md.bak')
       && !bootstrapOnly.includes('Следующий шаг: /start'),
     'Bootstrap-only failed to preserve project guidance or gave incorrect handoff.', bootstrapOnly,
   );
+  const separateCopy = guide + '\nEarlier framework instructions\n';
+  writeTarget(skeletonOnlyTarget, 'GEMINI.md', separateCopy);
+  writeTarget(skeletonOnlyTarget, 'AGENTS.md', separateCopy + '\nProject additions\n');
+  const resync = runInstaller(['--bootstrap-only', '--sync', '--target', skeletonOnlyTarget, '--yes']);
+  assert(resync.includes('GEMINI.md отличается от AGENTS.md')
+    && readTarget(skeletonOnlyTarget, 'GEMINI.md') === separateCopy,
+    'Sync silently retained or overwrote a divergent fallback guide.', resync);
   assert(existsSync(targetPath(skeletonOnlyTarget, '.memory-bank/tasks/index.json')), 'Bootstrap-only omitted Memory Bank.');
   runtimeRoots.forEach((runtimeRoot) => {
     assert(runtimeSkillNames(skeletonOnlyTarget, runtimeRoot).length === 0, 'Bootstrap-only installed runtime skills.');

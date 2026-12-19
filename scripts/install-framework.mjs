@@ -734,47 +734,7 @@ function writeRuntimeSkill(targetRepo, runtimeRoot, spec) {
   return `  ${existed ? '~' : '+'} ${relSkill}`;
 }
 
-function cleanupObsoleteDevRailsRuntimeSkills(
-  targetRepo,
-  runtimeRoot,
-  obsoleteNames = OBSOLETE_DEVRAILS_RUNTIME_SKILLS,
-  { allowUnmarkedLegacyPackage = true } = {},
-) {
-  const absRoot = join(targetRepo, runtimeRoot);
-  if (!existsSync(absRoot)) return;
-
-  obsoleteNames.forEach((name) => {
-    const skillDir = join(absRoot, name);
-    const skillPath = join(skillDir, 'SKILL.md');
-    if (!existsSync(skillPath)) return;
-
-    const current = readFileSync(skillPath, 'utf8');
-    const normalizedLines = new Set(
-      current
-        .replace(/\r\n/g, '\n')
-        .split('\n')
-        .map((line) => line.trim()),
-    );
-    const hasKnownLegacyHeading = [...normalizedLines].some(
-      (line) => line === `# ${name}` || line.startsWith(`# ${name} `),
-    );
-    const isKnownLegacyPackage = normalizedLines.has(`name: ${name}`)
-      && hasKnownLegacyHeading;
-    const isGeneratedMatch = hasRuntimeGeneratedMarker(current)
-      || (!allowUnmarkedLegacyPackage && isLegacyGeneratedProxySkill(current, name));
-    if (!isGeneratedMatch && !(allowUnmarkedLegacyPackage && isKnownLegacyPackage)) {
-      console.log(`  ! ${runtimeRoot}/${name} is obsolete but does not match the DevRails legacy skill; left unchanged`);
-      return;
-    }
-
-    rmSync(skillDir, { recursive: true, force: true });
-    console.log(`  - ${runtimeRoot}/${name}`);
-  });
-}
-
 function cleanupRuntimeSkills(targetRepo, runtimeRoot, expectedNames, syncMode) {
-  if (!syncMode) return;
-
   const absRoot = join(targetRepo, runtimeRoot);
   if (!existsSync(absRoot)) return;
 
@@ -782,6 +742,8 @@ function cleanupRuntimeSkills(targetRepo, runtimeRoot, expectedNames, syncMode) 
     .filter((entry) => entry.isDirectory())
     .forEach((entry) => {
       if (expectedNames.has(entry.name)) return;
+      if (!syncMode && !OBSOLETE_DEVRAILS_RUNTIME_SKILLS.has(entry.name)
+          && !RENAMED_RUNTIME_SKILLS.has(entry.name)) return;
 
       const relSkill = `${runtimeRoot}/${entry.name}`;
       const skillPath = join(absRoot, entry.name, 'SKILL.md');
@@ -791,7 +753,7 @@ function cleanupRuntimeSkills(targetRepo, runtimeRoot, expectedNames, syncMode) 
       }
 
       const current = readFileSync(skillPath, 'utf8');
-      if (!hasRuntimeGeneratedMarker(current) && !isLegacyGeneratedProxySkill(current, entry.name)) {
+      if (!isLegacyGeneratedProxySkill(current, entry.name)) {
         console.log(`  ! ${relSkill} is obsolete but not marked as generated; left unchanged`);
         return;
       }
@@ -810,22 +772,9 @@ async function installRuntimeCommandSkills(preparedRepo, targetRepo, syncMode) {
   }
 
   const expectedNames = new Set(specs.map(({ name }) => name));
-  cleanupObsoleteDevRailsRuntimeSkills(targetRepo, '.agents/skills');
-  cleanupObsoleteDevRailsRuntimeSkills(targetRepo, '.claude/skills');
-  cleanupObsoleteDevRailsRuntimeSkills(
-    targetRepo,
-    '.agents/skills',
-    new Set(RENAMED_RUNTIME_SKILLS.keys()),
-    { allowUnmarkedLegacyPackage: false },
-  );
-  cleanupObsoleteDevRailsRuntimeSkills(
-    targetRepo,
-    '.claude/skills',
-    new Set(RENAMED_RUNTIME_SKILLS.keys()),
-    { allowUnmarkedLegacyPackage: false },
-  );
-  cleanupRuntimeSkills(targetRepo, '.agents/skills', expectedNames, syncMode);
-  cleanupRuntimeSkills(targetRepo, '.claude/skills', expectedNames, syncMode);
+  for (const root of RUNTIME_SKILL_ROOTS) {
+    cleanupRuntimeSkills(targetRepo, root, expectedNames, syncMode);
+  }
 
   for (const spec of specs) {
     await printAnimatedFileLines([

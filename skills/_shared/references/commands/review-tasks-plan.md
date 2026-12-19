@@ -181,7 +181,8 @@ Cover:
      for evidence and ownership consistency under
      `.memory-bank/workflows/tier-policy.md#closure-authority`, including
      explicit acceptance with incomplete verification. Preserve those records.
-   - verify the Foundation final gate is `done` and linked when required,
+   - verify the current Foundation final gate is `done` and linked for open
+     product work when required. Preserve historical links. Check that
      T2/T3 single-card handoffs are complete, hard runtime scope is respected
      and no slice code root was mechanically made a hard write boundary.
    - every accepted product AC has one stable feature-matching

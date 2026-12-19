@@ -167,8 +167,8 @@ Preserve actual dependencies, phase ownership and operator exclusions.
    - execute the bounded FT-000 phase under `## Foundation execution and
      resume` below; do not invoke `/autopilot` and do not select or mutate a
      product task;
-   - continue only when every required FT-000 task, including the named final
-     gate task, is `done` and affected durable state is consistent.
+   - continue only when required predecessors are `done|done_for_prod`, the
+     named final gate is `done` and affected durable state is consistent.
    When Foundation is not required, require truthful `not_required` anchors and
    create no FT-000 queue.
 4. Product tasking:
@@ -210,8 +210,9 @@ Unresolved structural or quality blockers use `HALT_QUALITY_GATES`.
 tier and autonomy policies and the `/mb-sync` reconciliation boundary.
 Never invoke `/autopilot` or mutate a product task here.
 
-Before new work, reconcile every FT-000 `in_progress` task from its
-authoritative record and current-attempt protocol, actual handoff, omissions,
+Apply autonomy policy `#terminal-fallback` and `#durable-run-checkpoint` to
+halts and blocked Foundation work. Before new work reconcile every FT-000
+`in_progress` task from its record, current-attempt protocol, handoff, omissions,
 decisions and any verdict. Resume the first incomplete authorized action
 without replaying a possibly completed unsafe side effect. Ambiguity
 or conflicting product-task ownership uses the

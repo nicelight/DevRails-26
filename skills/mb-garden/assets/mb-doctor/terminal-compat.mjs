@@ -19,11 +19,28 @@ const FULL_PROTOCOL_TIERS = new Set(['T2', 'T3']);
 const FULL_PROTOCOL_STATUSES = new Set(['in_progress', 'done', 'done_for_prod', 'failed']);
 const FULL_PROTOCOL_FILES = ['context.md', 'plan.md', 'progress.md', 'verification.md', 'handoff.md'];
 const EVIDENCE_WORD_RE = /\b(evidence|result|fail|failed|error|output|log|artifact|report)\b/i;
-const PASS_EVIDENCE_RE = /^\s*VERDICT: PASS\s*$/im;
 const FAIL_EVIDENCE_RE = /\bverdict\s*:?\s*fail(?:ed)?\b|\bfail(?:ed)?\b|\berror\b/i;
-const RED_VERIFY_PASS_RE = /^\s*SEMANTIC_VERDICT: semantic-pass\s*$/im;
 const PATH_MARKER_RE =
   /(?:^|[\s"`'])(?:\.{1,2}\/|\/|[A-Za-z]:\\)[^\s"`']+|\b[A-Za-z0-9_.-]+\/[A-Za-z0-9_.\/-]+\b|\b[\w.-]+\.(?:md|txt|log|json|xml|html|htm|png|jpg|jpeg|webm|mp4)\b/i;
+
+// Examples, quoted output and the three choices printed by old compact templates
+// are not standalone verdicts. Preserve ordering within a retained attempt log.
+function evidenceText(text) {
+  return text.replace(/\r\n/g, '\n')
+    .replace(/^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?(?:^ {0,3}\1[ \t]*$|(?![\s\S]))/gm, '')
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/^#{1,6} (?:Examples?|History|Historical decisions|Templates?)[ \t]*$[\s\S]*?(?=^#{1,6} |(?![\s\S]))/gim, '')
+    .replace(/^VERDICT: PASS\nVERDICT: FAIL\nVERDICT: BLOCKED$/gm, '');
+}
+
+function lastVerdict(text, semantic = false) {
+  const marker = semantic
+    ? /^ {0,3}SEMANTIC_VERDICT: (semantic-pass|semantic-fail|semantic-concern)[ \t]*$/gim
+    : /^ {0,3}VERDICT: (PASS|FAIL|BLOCKED|NEEDS-CLARIFICATION)[ \t]*$/gim;
+  let verdict;
+  for (const [, value] of text.matchAll(marker)) verdict = value.toLowerCase();
+  return verdict;
+}
 
 export function createTerminalCompatibilityChecks(context) {
   const ROOT = context.root;
@@ -43,26 +60,72 @@ export function createTerminalCompatibilityChecks(context) {
     if (!DONE_STATUSES.has(task.status) || !Array.isArray(task.verify)) return false;
     const entry = task.verify.at(-1);
     const concrete = (value) => typeof value === 'string' && value.trim().length > 0
-      && !/^(?:tbd|todo|none|n\/a|\.{3}|<[^>]+>|\{\{[^}]+\}\})$/i.test(value.trim());
+      && !/^(?:tbd|todo|none|n\/a|not[_ -]?applicable|skip(?:ped)?|\.{3}|<[^>]+>|\{\{[^}]+\}\})$/i.test(value.trim());
     const filled = (items) => Array.isArray(items) && items.length > 0 && items.every(concrete);
     return isPlainObject(entry) && concrete(entry.operator_acceptance)
       && filled(entry.unverified) && filled(entry.accepted_residual_risk);
   }
 
+  function readVerdict(file, semantic = false) {
+    try {
+      return lastVerdict(evidenceText(readText(file)), semantic);
+    } catch {
+      return undefined;
+    }
+  }
+
+  function verificationEntries(value) {
+    if (typeof value === 'string') {
+      // Card summaries may append the reason to a failure. Never infer PASS from prose.
+      return evidenceText(value).replace(/^(VERDICT: FAIL|SEMANTIC_VERDICT: semantic-fail)(?=[ \t:]).*$/gim, '$1');
+    }
+    if (Array.isArray(value)) return value.map(verificationEntries).join('\n');
+    if (!isPlainObject(value)) return '';
+    return Object.entries(value).map(([key, child]) =>
+      (hasNonEmptyEvidenceValue(child) ? key + '\n' : '') + verificationEntries(child)
+    ).join('\n');
+  }
+
+  function currentResults({ id, task }) {
+    const entries = verificationEntries(task.verify);
+    const compact = COMPACT_TIERS.has(task.tier);
+    const protocol = absolute('.protocols', id, compact ? 'run.md' : 'verification.md');
+    const functional = [lastVerdict(entries), readVerdict(protocol)].filter(Boolean);
+    const redFiles = redVerificationFiles(id);
+    const redProtocol = absolute('.protocols', id, 'red-verification.md');
+    const redReport = absolute('.tasks', id, `${id}-S-RED-VERIFY-final-report-docs-01.md`);
+    const semantic = [readVerdict(redProtocol, true), readVerdict(redReport, true)].filter(Boolean);
+
+    // Fall back to historical evidence only without a current verdict.
+    if (!semantic.length) semantic.push(...artifactVerdicts(redFiles, true));
+    if (!compact && !functional.length) functional.push(...artifactVerdicts(statusEvidenceFiles(id)));
+    const cardSemantic = lastVerdict(entries, true);
+    if (cardSemantic && cardSemantic !== 'semantic-pass') semantic.push(cardSemantic);
+    return { functional, semantic, redFiles };
+  }
+
+  function artifactVerdicts(files, semantic = false) {
+    return files.filter((file) => !file.endsWith('.log'))
+      .map((file) => readVerdict(file, semantic)).filter(Boolean);
+  }
+
   function checkTerminalProtocol(record) {
     const { task, id, rel } = record;
-    if (hasOperatorAcceptance(task)) {
+    const results = DONE_STATUSES.has(task.status) ? currentResults(record) : null;
+    if (results && hasOperatorAcceptance(task) && !results.functional.includes('fail')
+      && !results.semantic.includes('semantic-fail')) {
       addFinding('warning', 'TASK_OPERATOR_ACCEPTANCE',
         `${id}: operator accepted the result with incomplete verification and residual risk.`,
         { path: rel, task_id: id });
-      return;
+      return true;
     }
-    checkFullProtocolTask(record);
-    checkCompactDoneProtocol(record);
+    checkFullProtocolTask(record, results);
+    checkCompactDoneProtocol(record, results);
     checkTerminalEvidence(record);
+    return false;
   }
 
-  function checkFullProtocolTask(record) {
+  function checkFullProtocolTask(record, results) {
     const { id, rel, task } = record;
     if (!FULL_PROTOCOL_TIERS.has(task.tier)) return;
     if (!FULL_PROTOCOL_STATUSES.has(task.status)) return;
@@ -90,30 +153,34 @@ export function createTerminalCompatibilityChecks(context) {
   
     if (task.status === 'in_progress') return;
   
-    if (!hasTaskStatusEvidence(task, task.status) && !hasProtocolOrArtifactStatusEvidence(id, task.status)) {
+    const verified = results
+      ? results.functional.length && results.functional.every((verdict) => verdict === 'pass')
+      : FAIL_EVIDENCE_RE.test(verificationEntries(task.verify)) || hasFailureEvidence(id);
+    if (!verified) {
       const code = DONE_STATUSES.has(task.status) ? 'TASK_DONE_EVIDENCE_MISSING' : 'TASK_FAILED_EVIDENCE_MISSING';
       const expected = DONE_STATUSES.has(task.status) ? 'PASS' : 'FAIL/error';
-      addTerminalClosureFinding(record, severity, code, `${rel}: ${task.tier} ${task.status} task has no ${expected} verification evidence/verdict.`, {
+      addTerminalClosureFinding(record, results?.functional.includes('fail'), severity, code, `${rel}: ${task.tier} ${task.status} task has no ${expected} verification evidence/verdict.`, {
         path: rel,
         task_id: id,
         suggested_fix: `Record ${expected} evidence in task.verify, .protocols/${id}/, or .tasks/${id}/.`,
       });
     }
   
-    if (DONE_STATUSES.has(task.status) && task.tier === 'T3') {
-      const redFiles = redVerificationFiles(id);
+    if (results && (task.tier === 'T3' || results.semantic.includes('semantic-fail'))) {
+      const { redFiles, semantic } = results;
       if (!redFiles.length) {
-        addTerminalClosureFinding(record, severity, 'TASK_RED_VERIFY_EVIDENCE_MISSING', `${rel}: ${task.tier} ${task.status} task has no red-verify evidence.`, {
+        addTerminalClosureFinding(record, semantic.includes('semantic-fail'), severity, 'TASK_RED_VERIFY_EVIDENCE_MISSING', `${rel}: ${task.tier} ${task.status} task has no red-verify evidence.`, {
           path: rel,
           task_id: id,
           suggested_fix: `Record red-verify evidence in .protocols/${id}/red-verification.md or .tasks/${id}/.`,
         });
       } else if (
-        !hasClosureEligibleRedVerificationEvidence(redFiles)
+        (!semantic.length || semantic.some((verdict) => verdict !== 'semantic-pass'))
         && !hasOwnerAcceptedSemanticFindings(task)
       ) {
         addTerminalClosureFinding(
           record,
+          semantic.includes('semantic-fail'),
           severity,
           'TASK_RED_VERIFY_VERDICT_MISSING',
           `${rel}: ${task.tier} ${task.status} task has no closure-eligible red-verify semantic verdict.`,
@@ -129,7 +196,7 @@ export function createTerminalCompatibilityChecks(context) {
     }
   }
   
-  function checkCompactDoneProtocol(record) {
+  function checkCompactDoneProtocol(record, results) {
     const { id, rel, task } = record;
     if (!DONE_STATUSES.has(task.status) || !COMPACT_TIERS.has(task.tier)) return;
   
@@ -157,11 +224,10 @@ export function createTerminalCompatibilityChecks(context) {
       return;
     }
   
-    // Older templates listed all three choices as actual verdict lines.
-    const hasCompactPassVerdict = PASS_EVIDENCE_RE.test(
-      text.replace(/^VERDICT: PASS\nVERDICT: FAIL\nVERDICT: BLOCKED$/gm, '')
-    );
-  
+    const hasCompactPassVerdict = lastVerdict(evidenceText(text)) === 'pass'
+      && results.functional.every((verdict) => verdict === 'pass')
+      && !results.semantic.includes('semantic-fail');
+
     if (options.strict && !hasCompactPassVerdict) {
       addFinding('error', 'TASK_COMPACT_VERDICT_MISSING', `${runRel}: strict mode requires VERDICT: PASS for a ${task.status} ${task.tier} task.`, {
         path: runRel,
@@ -186,7 +252,7 @@ export function createTerminalCompatibilityChecks(context) {
     if (DONE_STATUSES.has(task.status) && COMPACT_TIERS.has(task.tier)) return;
     if (FULL_PROTOCOL_TIERS.has(task.tier)) return;
   
-    if (hasTaskEvidence(task) || hasProtocolOrArtifactEvidence(id, task.status)) return;
+    if (hasTaskEvidence(task) || hasProtocolOrArtifactEvidence(id)) return;
   
     const code = DONE_STATUSES.has(task.status) ? 'TASK_DONE_EVIDENCE_MISSING' : 'TASK_FAILED_EVIDENCE_MISSING';
     const expected = DONE_STATUSES.has(task.status) ? 'pass/result/verdict evidence' : 'failure/error/verdict evidence';
@@ -229,8 +295,8 @@ export function createTerminalCompatibilityChecks(context) {
     );
   }
   
-  function addTerminalClosureFinding(record, severity, code, message, extra = {}) {
-    if (!isLegacyTerminalRecord(record) || !LEGACY_TERMINAL_GAP_CODES.has(code)) {
+  function addTerminalClosureFinding(record, failed, severity, code, message, extra = {}) {
+    if (failed || !isLegacyTerminalRecord(record) || !LEGACY_TERMINAL_GAP_CODES.has(code)) {
       addFinding(severity, code, message, extra);
       return;
     }
@@ -271,11 +337,6 @@ export function createTerminalCompatibilityChecks(context) {
     return task.verify.some((entry) => hasEvidenceMarker(entry));
   }
   
-  function hasTaskStatusEvidence(task, status) {
-    if (!Array.isArray(task.verify)) return false;
-    return task.verify.some((entry) => hasStatusEvidenceMarker(entry, status));
-  }
-  
   function hasEvidenceContent(text) {
     const normalized = String(text ?? '').replace(/\r\n/g, '\n');
     if (PATH_MARKER_RE.test(normalized)) return true;
@@ -305,17 +366,6 @@ export function createTerminalCompatibilityChecks(context) {
     });
   }
   
-  function hasStatusEvidenceMarker(value, status) {
-    const marker = DONE_STATUSES.has(status) ? PASS_EVIDENCE_RE : FAIL_EVIDENCE_RE;
-    if (typeof value === 'string') return marker.test(value);
-    if (Array.isArray(value)) return value.some((item) => hasStatusEvidenceMarker(item, status));
-    if (!value || typeof value !== 'object') return false;
-  
-    return Object.entries(value).some(([key, child]) => {
-      return (marker.test(key) && hasNonEmptyEvidenceValue(child)) || hasStatusEvidenceMarker(child, status);
-    });
-  }
-  
   function hasNonEmptyEvidenceValue(value) {
     if (Array.isArray(value)) return value.some((item) => hasNonEmptyEvidenceValue(item));
     if (value && typeof value === 'object') return Object.values(value).some((item) => hasNonEmptyEvidenceValue(item));
@@ -341,31 +391,18 @@ export function createTerminalCompatibilityChecks(context) {
     ];
   }
   
-  function hasClosureEligibleRedVerificationEvidence(files) {
-    return files.some((file) => {
-      try {
-        return RED_VERIFY_PASS_RE.test(readText(file).replace(/\r\n/g, '\n'));
-      } catch {
-        return false;
-      }
-    });
-  }
-  
   function hasOwnerAcceptedSemanticFindings(task) {
-    const closure = Array.isArray(task?.verify)
-      ? task.verify.find((entry) =>
-        entry
-        && entry.stage === 'owner_lifecycle_closure'
-        && entry.mode === 'manual_explicit_owner'
-        && entry.decision === 'done'
-        && typeof entry.gate_summary?.red_verification === 'string'
-        && entry.gate_summary.red_verification.startsWith('OWNER-ACCEPTED')
-        && Array.isArray(entry.accepted_evidence)
-        && entry.accepted_evidence.length > 0
-        && Array.isArray(entry.accepted_residual_risk)
-        && entry.accepted_residual_risk.length > 0)
-      : undefined;
-    return Boolean(closure);
+    const entry = Array.isArray(task.verify) && task.verify.at(-1);
+    return Boolean(entry
+      && entry.stage === 'owner_lifecycle_closure'
+      && entry.mode === 'manual_explicit_owner'
+      && entry.decision === 'done'
+      && typeof entry.gate_summary?.red_verification === 'string'
+      && entry.gate_summary.red_verification.startsWith('OWNER-ACCEPTED')
+      && Array.isArray(entry.accepted_evidence)
+      && entry.accepted_evidence.length > 0
+      && Array.isArray(entry.accepted_residual_risk)
+      && entry.accepted_residual_risk.length > 0);
   }
   
   function isRedVerificationFile(file) {
@@ -400,7 +437,7 @@ export function createTerminalCompatibilityChecks(context) {
     return Object.entries(value).some(([key, child]) => key.includes(taskId) || taskReferencesId(child, taskId));
   }
   
-  function hasProtocolOrArtifactEvidence(taskId, status) {
+  function hasProtocolOrArtifactEvidence(taskId) {
     const files = [
       ...listFiles(absolute('.protocols', taskId)).filter((file) => /\.(md|txt|log|json)$/i.test(file)),
       ...listFiles(absolute('.tasks', taskId)).filter((file) => /\.(md|txt|log|json)$/i.test(file)),
@@ -408,27 +445,27 @@ export function createTerminalCompatibilityChecks(context) {
   
     if (!files.length) return false;
   
-    const statusRe = DONE_STATUSES.has(status) ? PASS_EVIDENCE_RE : /\bfail(?:ed)?\b|\berror\b|\bverdict\s*:\s*fail\b/i;
     return files.some((file) => {
       try {
         const text = readText(file);
-        return statusRe.test(text) || EVIDENCE_WORD_RE.test(text) || PATH_MARKER_RE.test(text);
+        return FAIL_EVIDENCE_RE.test(text) || EVIDENCE_WORD_RE.test(text) || PATH_MARKER_RE.test(text);
       } catch {
         return false;
       }
     });
   }
   
-  function hasProtocolOrArtifactStatusEvidence(taskId, status) {
-    const marker = DONE_STATUSES.has(status) ? PASS_EVIDENCE_RE : FAIL_EVIDENCE_RE;
-    const files = [
+  function statusEvidenceFiles(taskId) {
+    return [
       ...listFiles(absolute('.protocols', taskId)).filter((file) => /\.(md|txt|log|json)$/i.test(file)),
       ...listFiles(absolute('.tasks', taskId)).filter((file) => /\.(md|txt|log|json)$/i.test(file)),
     ].filter((file) => !isRedVerificationFile(file));
-  
-    return files.some((file) => {
+  }
+
+  function hasFailureEvidence(taskId) {
+    return statusEvidenceFiles(taskId).some((file) => {
       try {
-        return marker.test(readText(file));
+        return FAIL_EVIDENCE_RE.test(readText(file));
       } catch {
         return false;
       }
@@ -439,6 +476,7 @@ export function createTerminalCompatibilityChecks(context) {
     addLegacyTerminalCompatibilitySummary,
     checkFailedTaskClosure,
     checkTerminalProtocol,
-    hasOperatorAcceptance,
+    evidenceText,
+    lastVerdict,
   };
 }

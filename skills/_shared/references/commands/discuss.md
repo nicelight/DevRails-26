@@ -47,6 +47,9 @@ Apply every accepted answer durably to an existing canonical artifact owned by
 the relevant stage, such as PRD, requirements, feature, spec, or protocol.
 Remove contradictory superseded wording and record unresolved questions with
 their affected scope and owner in that artifact.
+For changes affecting existing plans, apply
+`.memory-bank/workflows/execute-loop.md#planning-redesign-boundary`
+before handing off dependent work.
 
 Update an existing scoped `.protocols/<ID>/decision-log.md` only when
 needed for resumption. Do not add a separate registry.

@@ -60,8 +60,9 @@ without changing revision.
 Route affected `bounded|global` plans to reconciliation under the Fresh
 Feature Tasking Boundary. For `bounded`, add
 `PLANNING_RECONCILIATION_REQUIRED` only to affected task-linked feature bodies
-whose planning needs repair; do not change feature frontmatter, Global Backbone
-Status, or Planning Revision. Unaffected features remain eligible. Rerun
+whose planning needs repair. Update affected `spec_design_links` in frontmatter
+when paths change or the applicable set changes. Keep the marker in the body
+and preserve Global Backbone Status and Planning Revision. Unaffected features remain eligible. Rerun
 Foundation planning only when its decision or executable baseline changed.
 </required_outputs>
 

@@ -26,7 +26,6 @@ const FEATURE_AC_LOCATOR_RE = new RegExp(
   `(?:\\./)?(\\.memory-bank/features/[^#\\s"']+\\.md)#(${FEATURE_AC_ID_SOURCE})(?![A-Za-z0-9_-])`,
   'g',
 );
-const PASS_EVIDENCE_RE = /^\s*VERDICT: PASS\s*$/im;
 
 export function createAcceptanceTraceChecks(context) {
   const ROOT = context.root;
@@ -42,7 +41,7 @@ export function createAcceptanceTraceChecks(context) {
   } = context.readers;
   let featureAcceptanceCache;
 
-  function checkFeatureAcceptanceTrace(records, hasOperatorAcceptance) {
+  function checkFeatureAcceptanceTrace(records, accepted, evidenceText, lastVerdict) {
     const productRecords = records.filter((record) => (
       typeof record.task.feature === 'string'
       && FT_ID_RE.test(record.task.feature)
@@ -193,12 +192,17 @@ export function createAcceptanceTraceChecks(context) {
         }
       }
   
-      if (record.task.status !== 'done' || hasOperatorAcceptance(record.task)) continue;
+      if (record.task.status !== 'done' || accepted.has(record.id)) continue;
       const governed = proof.filter((entry) => entry.hasContract && entry.valid);
       if (!governed.length) continue;
   
+      const progress = evidenceText(readTextIfFile(joinRelative('.protocols', record.id, 'progress.md')));
+      const verification = evidenceText(readTextIfFile(joinRelative('.protocols', record.id, 'verification.md')));
+      const passed = lastVerdict(verification) === 'pass';
+      const blocks = progress.split(/(?=^(?:-[ \t]*accepted claim locator(?:\(s\))?:|#{1,6} ))/im);
       const missing = governed
-        .filter((entry) => !hasAcceptanceExecutionEvidence(record.id, entry.ac, entry.notApplicable))
+        .filter(({ ac, notApplicable }) => !passed || !includesExactId(verification, ac)
+          || !blocks.some((block) => hasAcceptanceExecutionEvidence(block, ac, notApplicable)))
         .map((entry) => entry.ac);
       if (!missing.length) continue;
       addFinding(
@@ -300,20 +304,10 @@ export function createAcceptanceTraceChecks(context) {
     };
   }
   
-  function hasAcceptanceExecutionEvidence(taskId, acId, notApplicable) {
-    const progressRel = normalizeRel(joinRelative('.protocols', taskId, 'progress.md'));
-    const verificationRel = normalizeRel(joinRelative('.protocols', taskId, 'verification.md'));
-    const progress = readTextIfFile(progressRel);
-    const verification = readTextIfFile(verificationRel);
-    if (
-      !(
-        hasConcreteBulletField(progress, 'accepted claim locator(s)', acId)
-        || hasConcreteBulletField(progress, 'accepted claim locator', acId)
-      )
-      || !includesExactId(verification, acId)
-    ) return false;
-    if (!PASS_EVIDENCE_RE.test(verification)) return false;
-  
+  function hasAcceptanceExecutionEvidence(progress, acId, notApplicable) {
+    if (!hasConcreteBulletField(progress, 'accepted claim locator(s)', acId)
+      && !hasConcreteBulletField(progress, 'accepted claim locator', acId)) return false;
+
     if (notApplicable) {
       return hasConcreteBulletField(progress, 'accepted not-applicable reason and alternative proof');
     }
@@ -480,7 +474,7 @@ export function createAcceptanceTraceChecks(context) {
   
   function isConcreteHandoffValue(value) {
     if (!nonEmptyString(value)) return false;
-    return !/^(?:tbd|todo|none|n\/a|not[_ -]?applicable|<[^>]+>|\{\{[^}]+\}\})$/i.test(value.trim());
+    return !/^(?:tbd|todo|none|n\/a|not[_ -]?applicable|\.{3}|<[^>]+>|\{\{[^}]+\}\})$/i.test(value.trim());
   }
   
   function featureMarkdownFiles() {

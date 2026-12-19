@@ -32,8 +32,7 @@ Before any durable plan or task write, require:
 - `.memory-bank/contracts/boundary-map.md` as the canonical accepted
   module/change-unit inventory and dependency topology;
 - a valid Foundation decision. When Foundation is required, the concrete
-  indexed `FT-000` final gate must be `done` and its ID retained as a direct or
-  transitive dependency of every product task;
+  indexed `FT-000` final gate must be `done` before product task handoff;
 - `.memory-bank/tasks/index.json`, every existing indexed task for the target,
   and existing plan/protocol/behavior evidence used for reconciliation;
 - `.memory-bank/workflows/execute-loop.md#fresh-feature-tasking-boundary`,
@@ -66,6 +65,11 @@ Missing clarification metadata alone is allowed.
   requires an explicit operator request.
 - If repair needs identity, tier, wave, dependency, AC, or material-scope
   changes, report `rebuild_required`; do not hide a new task behind repair.
+  An accepted change of Foundation gate authorizes updating that prerequisite
+  for open work under `.memory-bank/workflows/execute-loop.md#planning-redesign-boundary`.
+  For an explicitly approved replacement of an unfinished under-tiered task,
+  apply `.memory-bank/workflows/tier-policy.md#tier-classification-and-escalation`.
+  Preserve its original card and evidence and never reuse its ID.
 - For a local regression against an accepted AC, reuse a suitable active
   task or add one focused corrective card under the same feature with its own
   ID, defect and regression check. Reuse the PRD, AC and design. Preserve
@@ -326,7 +330,8 @@ Additionally require:
   A grounded locator may be added to a historical task without inventing
   RED/GREEN evidence or changing its lifecycle;
 - every T1/T2/T3 task has concrete governing `REQ-*` links;
-- every required Foundation final-gate dependency is direct or transitive;
+- every open product task depends directly or transitively on the current
+  Foundation gate when required. Preserve historical dependencies;
 - for accepted module/slice boundaries, map direct architecture/graph/contract
   links, expected files, owner, crossed boundaries, and ownership/bypass rules
   through existing fields. Do not add `owning_slice`, mechanically copy a code

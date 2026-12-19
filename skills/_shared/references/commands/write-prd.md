@@ -114,7 +114,10 @@ Criteria, Verification Strategy, Clarifications, and Unresolved Blockers.
 Keep `## Clarifications` for a complete PRD. For material answers:
 - group related decisions in a concise dated entry with references;
 - apply the decision to the owning PRD section;
-- remove contradictory old wording and keep any dependent plan repair visible;
+- remove contradictory wording. For changes affecting existing plans, apply
+  `.memory-bank/workflows/execute-loop.md#planning-redesign-boundary`.
+  Mark affected existing features within scope or identify the pending repair
+  and owner in the changed PRD section until reconciled;
 - rerun the Constitution check for affected content.
 
 If a Constitution change is required, record `## Constitution Amendment

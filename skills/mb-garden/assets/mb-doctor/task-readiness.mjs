@@ -23,7 +23,6 @@ const FT_ID_RE = /^FT-[0-9]{3,}$/;
 const SDD_SPEC_DIRS = ['tech-specs', 'architecture', 'contracts', 'domains', 'states', 'adrs', 'testing', 'guides', 'runbooks'];
 const SDD_SPEC_PATH_RE = /(?:\.\/)?\.memory-bank\/(?:tech-specs|architecture|contracts|domains|states|adrs|testing|guides|runbooks)\/[^\s"'`]+/i;
 const ARCHITECTURE_CONTRACT_ADR_PATH_RE = /(?:\.\/)?\.memory-bank\/(?:architecture|contracts|adrs)\/[^\s"'`]+/i;
-const RED_VERIFY_PASS_RE = /^\s*SEMANTIC_VERDICT: semantic-pass\s*$/im;
 
 export function createTaskReadinessChecks(context) {
   const ROOT = context.root;
@@ -47,7 +46,8 @@ export function createTaskReadinessChecks(context) {
     addLegacyTerminalCompatibilitySummary,
     checkFailedTaskClosure,
     checkTerminalProtocol,
-    hasOperatorAcceptance,
+    evidenceText,
+    lastVerdict,
   } = context.terminal;
   let featureClarificationCache;
 
@@ -88,18 +88,19 @@ export function createTaskReadinessChecks(context) {
     checkTasksFromUnclarifiedFeatures(orderedRecords);
     checkFoundationReadiness(orderedRecords, records);
   
+    const accepted = new Set();
     for (const record of orderedRecords) {
       checkFoundationWave(record);
       checkReadyDependencies(record, records);
       checkInProgressProtocol(record);
-      checkTerminalProtocol(record);
+      if (checkTerminalProtocol(record)) accepted.add(record.id);
       checkReqFeatureLinkage(record);
       checkSddSpecLinkage(record);
       checkArchitectureReferencePresence(record);
       checkSingleCardHandoffCompleteness(record);
     }
   
-    checkFeatureAcceptanceTrace(orderedRecords, hasOperatorAcceptance);
+    checkFeatureAcceptanceTrace(orderedRecords, accepted, evidenceText, lastVerdict);
     checkFailedTaskClosure(orderedRecords);
     checkT2FeatureSemanticCompletion(orderedRecords);
     checkFailedDependentsBlocked(orderedRecords);
@@ -750,20 +751,26 @@ export function createTaskReadinessChecks(context) {
   
   function featureSemanticCompletion(featureId) {
     let pass = false;
+    let acceptance;
     for (const file of featureMarkdownFiles()) {
       if (!featureFileMatches(file, featureId)) continue;
       try {
-        const text = readText(file);
-        const decision = text.match(/^Operator acceptance \(incomplete verification\):[ \t]*(.+)$/m);
-        if (decision && isConcreteHandoffValue(decision[1]) && decision[1].trim() !== '...') {
-          return { acceptance: normalizeRel(relativeFromRoot(file)) };
+        const text = evidenceText(readText(file));
+        const section = text.split(/^## Semantic Verification[ \t]*$/im);
+        const current = section.length > 1 ? section.at(-1).split(/^## /m, 1)[0] : text;
+        const verdict = lastVerdict(current, true);
+        if (verdict === 'semantic-fail') return {};
+        if (verdict === 'semantic-pass') pass = true;
+        const decisions = current.matchAll(/^Operator acceptance \(incomplete verification\):[ \t]*(.*)$/gm);
+        const decision = [...decisions].at(-1)?.[1];
+        if (isConcreteHandoffValue(decision) && !/^(?:\.{3}|skip(?:ped)?)$/i.test(decision.trim())) {
+          acceptance = normalizeRel(relativeFromRoot(file));
         }
-        if (RED_VERIFY_PASS_RE.test(text)) pass = true;
       } catch {
         // Other checks report unreadable documents.
       }
     }
-    return { pass };
+    return { pass, acceptance };
   }
 
   function getFeatureClarificationIndex() {

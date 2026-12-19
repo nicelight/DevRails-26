@@ -139,7 +139,7 @@ constraints or drift in Notes but cannot satisfy `authoritative` by itself.
 Apply the shared SDD Design Contract to create or update only the canonical
 specs needed by the initial backbone. A genuinely irrelevant matrix area uses
 `not_applicable` with rationale; a known feature-level concrete gap may use the
-narrow `needed_before_tasks` route defined above.
+narrow `needed_before_tasks` route in the SDD Design Contract.
 
 Set `Architecture artifact strategy` using the shared contract; it is an output
 classification, not a required operator interview.

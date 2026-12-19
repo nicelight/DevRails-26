@@ -19,10 +19,10 @@ chooses another task.
 Apply `.memory-bank/workflows/execute-loop.md#workflow-discretion` to the
 assignment, delegation, skipped steps and user-facing next step. Resolve:
 - `.memory-bank/tasks/index.json` and exactly one matching indexed task record;
-- `.memory-bank/workflows/tier-policy.md#tier-obligations`;
+- `.memory-bank/workflows/tier-policy.md#tier-obligations` and
+  `#closure-authority`, including any unfinished run handoff;
 - `#task-claim-and-dependency-ownership`;
-- `#tier-classification-and-escalation` only when observed scope may require a
-  higher tier, `#closure-authority` for closure and acceptance,
+- `#tier-classification-and-escalation` for possible escalation,
   `#hard-write-boundary` only when a boundary/alias is non-empty,
   `#task-scoped-acceptance-evidence` when its fields are populated, and
   `#claim-linked-red--green-for-t2t3` only for T2/T3;
@@ -33,8 +33,9 @@ assignment, delegation, skipped steps and user-facing next step. Resolve:
 - behavior specs only when linked in `source_artifacts` and useful as
   non-authoritative examples.
 
-For product tasks, confirm plan currency under
-`.memory-bank/workflows/execute-loop.md#fresh-feature-tasking-boundary`.
+For product tasks, confirm plan currency and current Foundation dependencies
+under `.memory-bank/workflows/execute-loop.md#fresh-feature-tasking-boundary`
+and `#planning-redesign-boundary`.
 Plan review is recommended for every tier, not a prerequisite by default.
 FT-000 keeps its dedicated Foundation path.
 
@@ -59,8 +60,8 @@ Point-of-use preflight must confirm:
   basis or unresolved material finding;
 - T2/T3 direct canonical coverage is applicable and concrete enough to avoid
   guessing shape, rules, errors, and verification;
-- every current accepted `planned|ready` T2/T3 task satisfies the prospective
-  proof-path contract in tier policy;
+- a selected `planned|ready` T2/T3 task satisfies the prospective proof path
+  in tier policy;
 - actual work fits the semantic outcome/AC/REQ/spec boundary, tier, deliberate
   hard allowed/forbidden scopes, and stop conditions;
 - when linked rules define architecture boundaries, the tactic keeps state
@@ -89,7 +90,7 @@ Point-of-use preflight must confirm:
 - the current attempt and essential resume evidence are coherent or can be
   initialized safely. Missing optional reports do not block execution.
 
-Stop before implementation if the task is missing/malformed, already
+Stop before implementation if the task is missing/malformed, still
 `blocked|failed|done`, has unmet dependencies, lacks required T2/T3 context, is
 objectively contradictory, is unverifiable, lacks the required T2/T3
 prospective proof path, or is materially under-tiered.
@@ -105,10 +106,10 @@ For a selected `planned` task, write `planned -> ready` only when this preflight
 proves it runnable; otherwise leave it `planned` and stop. A selected `ready`
 task may start. A selected `in_progress` task is resume-only: reconcile its
 current Execution Attempt, protocol, handoff, verdicts, and observable work
-before acting. If the `/exe` handoff is already complete, do not replay
-execution; return the existing next handoff. If a possibly completed
-unsafe or non-idempotent side effect cannot be reconciled, stop rather than
-replay it.
+before acting. A completed `/exe` handoff routes forward unless the owner
+recorded an authorized retry for this attempt or resolved the reported
+blocker. Never replay an unsafe or non-idempotent effect that may have
+already occurred.
 </input_contract>
 
 <hard_invariants>
@@ -118,9 +119,9 @@ replay it.
   caller. For `done_for_prod`, it executes only the recorded production-acceptance
   remainder. It never selects queue work, promotes dependents, or makes final
   `done|failed|blocked` decisions in scheduler mode.
-- Scheduler flow selects the task and durably checkpoints
-  `current stage: execute` plus `next action: /exe <TASK_ID>` before invocation;
-  it does not write `ready -> in_progress` itself.
+- Before invocation the scheduler records `next action: /exe <TASK_ID>`
+  in the Foundation run plan/status or at product `current stage: execute`.
+  It does not write `ready -> in_progress` itself.
 - Manual T0/T1 fast-lane closure follows tier policy `#closure-authority` when
   applicable. `/exe` never closes T2/T3 or records operator acceptance as its
   own verdict. Return actual evidence and gaps to the scheduler or explicit
@@ -216,15 +217,15 @@ effect:
 2. initialize or reconcile the necessary tier protocol;
 3. in `run.md` for T0/T1 or `context.md` for T2/T3, create or reuse one neutral
    `## Execution Attempt` block with `attempt` and `started`;
-4. durably write `ready -> in_progress`. Protocol/evidence bookkeeping may
-   precede this transition; the prospective probe, implementation, and external
-   side effects may not.
+4. durably enter `in_progress` from `ready` or, for an authorized production
+   remainder, from `done_for_prod` with a distinct attempt preserving the
+   development evidence. Protocol/evidence bookkeeping may precede this
+   transition.
 
-Re-entry with `ready` plus a prepared attempt reuses that attempt. Re-entry with
-`in_progress` plus an unfinished coherent attempt resumes it. A completed
-`/exe` handoff routes forward without replay. After an eligible same-task retry
-decision, create a new attempt and mark older same-claim receipt blocks
-`superseded` or `supporting-only`. Do not add owner, invocation-basis, or mode
+Reuse a prepared attempt for the same work. Resume a coherent unfinished
+`in_progress` attempt without replay. For an eligible same-task retry,
+create one new attempt for the recorded correction and mark older same-claim
+receipts `superseded` or `supporting-only`. Do not add owner, invocation-basis, or mode
 metadata to the attempt. A legacy `in_progress` protocol without the block may
 add it only when durable work/handoff evidence unambiguously identifies the
 unfinished attempt and replay is safe; otherwise stop.

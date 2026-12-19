@@ -33,9 +33,10 @@ Require:
   `#operator-decisions-and-local-tactics`, `#required-gates`, `#failure-budgets`,
   `#scheduler-failure-handling`, `#terminal-fallback`, `#run-state`, and
   `#terminal-states`;
-- valid Global Backbone Status and Foundation anchors/dependencies; when
-  Foundation is required, its named final gate is `done` and no FT-000 record
-  remains `planned|ready|in_progress|blocked`;
+- valid Global Backbone Status and current Foundation anchors/dependencies
+  under `.memory-bank/workflows/execute-loop.md#planning-redesign-boundary`.
+  When required, the named final gate is `done` and its prerequisites satisfy
+  tier policy. No FT-000 record remains `planned|ready|in_progress|blocked`;
 - positive integer Global Backbone `Planning Revision`;
 - at least one indexed product task whose `feature` is not `FT-000`;
 - classify each task-linked feature by current plan and real blockers under
@@ -84,9 +85,9 @@ under the Fresh Feature Tasking Boundary.
 
 <hard_invariants>
 - `/autopilot` owns only product task promotion and selection, final
-  `done|done_for_prod|failed|blocked` decisions, dependent block/unblock, failure budget, and
-  terminal queue result. Installed `/exe` owns `ready -> in_progress` for the
-  task selected by the scheduler.
+  `done|done_for_prod|failed|blocked` decisions, task and dependent unblocking,
+  failure budget and terminal queue result. Installed `/exe` owns
+  `ready -> in_progress` for the selected task.
 - It never executes or mutates an FT-000 record.
 - Child ownership remains canonical in
   `.memory-bank/workflows/tier-policy.md#closure-authority`: `/exe` implements,
@@ -152,8 +153,9 @@ in the task schema or use another stage vocabulary.
 ## Recovery-first scheduler loop
 
 At scheduler start, after interruption, and before every promotion/selection
-cycle, revalidate the input contract, then reread the run checkpoint and durable
-task evidence. Recovery order is checkpoint, `in_progress` tasks, then
+cycle, reconcile the run checkpoint, durable task evidence and input contract.
+Apply autonomy policy `#terminal-fallback` and `#durable-run-checkpoint` to
+halts and blocked work. Recovery order is checkpoint, `in_progress` tasks, then
 promotion/selection. Reconcile applicable skips, permissions and risk
 acceptances before dispatch. Do not overwrite a checkpoint or start new work
 until durable evidence proves the earlier action complete or safely superseded.
@@ -217,10 +219,13 @@ unresolved, do not write `planned -> ready` and do not select a different
    action` from that artifact before continuing.
 3. Only after the current attempt, stage, and any required replay are proved safe,
    continue from the first incomplete stage:
+   - pending authorized retry or interrupted execution with its blocker
+     resolved -> checkpoint `execute` and resume `/exe <TASK_ID>` from the
+     recorded decision without recounting the prior failure;
    - no current `/exe` handoff and no evidence of a possibly completed
      unsafe/non-idempotent execution -> checkpoint `execute`, then
      `/exe <TASK_ID>`; otherwise use the recovery halt in step 4;
-   - blocking `/exe` handoff, functional FAIL, semantic-fail,
+   - unresolved blocking `/exe` handoff, proven task failure by any method,
      NEEDS-CLARIFICATION or semantic-concern -> reconcile the finding under
      `.memory-bank/workflows/autonomy-policy.md#scheduler-failure-handling`;
    - forward handoff -> assess outstanding proof against current evidence,
@@ -318,8 +323,7 @@ not create it independently.
 
 If recovery leaves no unresolved product `in_progress` task and no eligible
 product `ready` task remains:
-- preserve any already-recorded specific `HALT_*` state, reason, owner, and
-  resume route as required by autonomy policy;
+- preserve an unresolved halt under autonomy policy `#terminal-fallback`;
 - ineligible task-linked features remain -> `HALT_QUALITY_GATES` with the first
   feature's concrete repair owner and route;
 - all development work closed -> check final plan coverage and success;

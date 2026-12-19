@@ -15,6 +15,11 @@ canonical file.
 Apply `.memory-bank/workflows/execute-loop.md#workflow-discretion`, including
 the context reserve for every assignment and the user-facing handoff.
 
+If the operator explicitly waives supervision, use the installed `/autopilot`
+contract directly, including on resume. Preserve the checkpoint, constraints
+and counters. Bypass all Judge requirements below and report the unsupervised
+continuation.
+
 1. Establish and retain the single Judge session required by
    `multiagents_with_judge.md#judge-session-and-consultation`.
 2. Read the installed `/autopilot` `SKILL.md` from the active runtime surface

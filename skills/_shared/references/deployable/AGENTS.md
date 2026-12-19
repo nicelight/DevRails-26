@@ -155,9 +155,10 @@ to catch older drift. Reuse current context.
 
 Correct stale facts and links within your authority. Flag conflicts or
 outdated framework instructions for their owner. Never infer a policy or
-design change from code alone. If context is tight, defer the periodic check
-to the next task completion with enough room. This does not delay closure
-or require a full sync or audit log.
+design change from code alone. If context is tight, name the deferred scope
+(including a full list when due) in the existing handoff. At the next task
+completion with enough room, include that scope and clear the reminder.
+This does not delay closure or require a full sync or audit log.
 
 Update the canonical owner and affected navigation when a durable fact,
 decision, link or contract changes. Keep task outcomes in the indexed card

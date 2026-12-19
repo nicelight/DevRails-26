@@ -85,9 +85,11 @@ preserve useful as-is evidence as explicitly current state.
     shared design guardrails, or public/security/migration/distributed/
     production-sensitive/irreversible pressure; `pending` is blocked-only;
   - matrix rows use `authoritative|needed_before_tasks|not_applicable|blocked`.
-    `authoritative` cites target authority; `needed_before_tasks` identifies one
-    concrete path, affected features, and missing detail and blocks dependent
-    T2/T3 handoff, except the existing Foundation-only strict route;
+    `authoritative` cites target authority. Use `needed_before_tasks` only for
+    a local detail with one concrete spec path in `Authoritative source` and
+    the missing detail and all affected product FT IDs in `Notes`. Resolve it
+    before tasking those features. Independent work may proceed. Unresolved
+    global decisions or unclear scope are `blocked`.
     `not_applicable` has evidence, never `TBD`, `none`, or an empty rationale.
 - `spec-index.md` is a pure `Type | Path | Status | Scope | Change route`
   registry for active/planned paths, broken links, and concise update rules. It

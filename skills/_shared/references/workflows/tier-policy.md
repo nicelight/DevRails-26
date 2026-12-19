@@ -27,11 +27,26 @@ impact, dependencies, or blast radius trigger it. A non-empty
 
 Tier is embedded in task identity. When execution or verification requires a
 higher tier, stop scope growth, record original/required tier, trigger, partial
-changes/evidence, and split recommendation. Rebuild or split through the
-planning owner with a replacement ID (`/foundation-to-tasks` for FT-000,
-`/feature-to-tasks` otherwise). Recommend plan review for product work and
-applicable doctor checks before `/exe`. Resolve real ambiguity under
-`execute-loop.md#workflow-discretion`. Never choose below evidenced risk.
+changes/evidence, and split recommendation. Route rebuild or split to
+`/foundation-to-tasks` for FT-000, `/feature-to-tasks` otherwise. Resolve
+ambiguity under `execute-loop.md#workflow-discretion`. Never choose below
+evidenced risk.
+
+Only with explicit operator approval may the planning owner replace an
+unfinished task (`planned|ready|in_progress|blocked`) with new IDs:
+- If a retained dependency would dangle or the transfer is ambiguous, stop
+  before replacement and return to its owner.
+- Move the original JSON unchanged to `.protocols/<OLD>/` with its evidence.
+  Link old and new IDs in the handoff. Replace the old index entry without
+  closing, failing or reusing the old ID.
+- Carry prerequisites forward, relink unfinished dependents, plans and any
+  affected Foundation gate. Preserve completed records. Validate the index
+  and dependency graph.
+- Before resuming, the lifecycle owner reconciles partial work, attempts,
+  counters, permissions, skips and any run checkpoint. Never replay completed
+  effects or transfer verdicts to a changed outcome.
+
+Recommend product plan review and applicable doctor checks before `/exe`.
 
 ## Hard Write Boundary
 
@@ -177,6 +192,20 @@ Closure authority comes from the active outer workflow; an Execution Attempt
 carries no manual/scheduler mode and grants none. No persisted `mode` field is
 used.
 
+On direct calls, reconcile any unfinished handoff for this work, including
+applicable `.protocols/AUTONOMOUS-RUN/status.md` and linked decisions, before
+acting. Respect the current stage, permissions, skips and budgets. A stage
+request does not transfer scheduler ownership. For an explicit operator
+transfer, reconcile and record the handoff in the existing run checkpoint
+before taking over. Stop on conflicting ownership.
+
+Product continuation and closure require current planning under
+`execute-loop.md#fresh-feature-tasking-boundary` in both modes.
+Only the lifecycle owner may unblock a task once all blockers are resolved
+and prerequisites met. Restore started work to `in_progress` at the first
+unfinished action and unstarted work to `planned`. Check each dependent
+separately. Stop if attempt history or replay safety is unclear.
+
 For either mode, close only an implemented outcome within scope, with
 sufficient current facts for its claims and risks. Assess T2 feature completion
 separately from its tasks. Equivalent evidence may suffice without the
@@ -194,21 +223,27 @@ outcome and outstanding risks. Preserve prior evidence and the gap:
   {"operator_acceptance":"<operator decision accepting this result>","unverified":["<remaining check>"],"accepted_residual_risk":["<explicitly accepted risk>"]}
   ```
 - For a product feature containing T2 with incomplete feature-level verification,
-  record a separate explicit decision in the feature document on its own line:
+  record a separate explicit decision under `## Semantic Verification` in the feature
+  document on its own line:
   `Operator acceptance (incomplete verification): <decision, gap and accepted risk>`.
+  Honor applicable legacy lines in documents without that section. When the
+  result changes or the gap closes, preserve the decision as history without
+  the standalone marker.
   Task acceptance does not imply feature acceptance or vice versa.
 
 Without sufficient evidence or that decision, keep the affected result open.
-Neither path overrides a proven defect, missing implementation, authorization,
-safety boundary or binding project rule. Report incomplete verification
-explicitly. Never claim `PASS`, `semantic-pass` or `verified` on that basis.
+Neither path overrides a current `FAIL` or `semantic-fail`, proven defect,
+missing implementation, authorization, safety boundary or binding project
+rule. Report incomplete verification explicitly. Never claim `PASS`,
+`semantic-pass` or `verified` on that basis.
 Keep affected feature/epic and RTM lifecycle at most `implemented` until
 verified. Reassess on material change. Never reuse acceptance for another result.
 
 Only the lifecycle owner writes `done` or, when only production acceptance
 remains outside the development disposition, `done_for_prod`. Either satisfies
-ordinary dependencies, including with explicit risk acceptance. The named
-Foundation gate requires `done`.
+ordinary dependencies, including with explicit risk acceptance. Required
+Foundation predecessors accept either status. The named final gate requires
+`done` and cannot close as `done_for_prod`.
 
 Scheduler flow:
 - `/autonomous` owns promotion, selection, and final lifecycle decisions only

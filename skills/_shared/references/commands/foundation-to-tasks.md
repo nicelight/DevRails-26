@@ -66,7 +66,9 @@ for authorized corrections.
   tier-selected protocol/evidence paths. Do not add a foundation registry,
   schema, status machine, task fields, or protocol family.
 - Task IDs use `TASK-NNN-TN-FT-000-WN`; ID tier/feature/wave segments match the
-  record. Existing IDs are not renumbered.
+  record. Preserve historical tasks, dependencies and evidence when the
+  baseline changes. Apply `tier-policy.md#tier-classification-and-escalation`
+  to operator-approved replacement of unfinished tasks.
 - Lifecycle and closure ownership come from
   `.memory-bank/workflows/tier-policy.md#closure-authority`. This command
   creates/reconciles planning state only and never marks the final gate `done`.
@@ -136,6 +138,7 @@ provenance, blockers, lifecycle evidence, and protocol resume state.
 
 When `Foundation Required: false`:
 - require `Foundation Gate Task: not_required` and concise evidence/rationale;
+- return any open FT-000 work to its owner for resolution before handoff;
 - create no `REQ-000`, `FT-000`, foundation plans, protocols, or task records.
 
 For `--verify-existing`, credible baseline evidence supports no queue under
@@ -177,10 +180,10 @@ When `Foundation Required: true`:
    and gate. Use `.protocols/FT-000/plan.md` and `decision-log.md` only for
    needed resume context and decision provenance.
 5. Create/reconcile at least one implementation/probe task and exactly one
-   final foundation gate task. The final gate depends on every required
+   current final gate task. The final gate depends on every required
    foundation implementation/probe task and proves only the integrated
    build/start/test/smoke and required compatibility outcome.
-6. Replace `pending_foundation_to_tasks` with the concrete final gate task ID.
+6. Name the current gate ID in `foundation.md`. Only `done` opens product work.
 7. Index every record exactly once and keep Foundation records before product
    records.
 
@@ -223,7 +226,7 @@ Task-record rules:
 Before handoff, prove:
 - schema/index validity and ID/tier/feature/wave consistency;
 - `REQ-000`, `FT-000`, W0, and final-gate rules;
-- one and only one final gate with complete dependencies and an acyclic graph;
+- exactly one current final gate with complete dependencies and an acyclic graph;
 - no task inherits dependency proof or adds unsupported evidence requirements;
 - no product behavior or speculative substrate escaped the Foundation scope;
 - accepted composition/module/slice boundaries were applied without inventing

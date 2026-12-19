@@ -35,10 +35,11 @@ registry и не угадывай происхождение по одному �
 - **Доказанный DevRails command.** Не используй `npx skills add` или
   marketplace route. Сообщи, что установка/синхронизация выполняется внешним
   DevRails installer из доступного checkout. Если checkout и target path
-  проверены, предложи точную команду
-  `node scripts/install-framework.mjs --skill <command> --target <project-path> --yes`;
-  если нужен framework/Memory Bank sync —
-  `node scripts/install-framework.mjs --bootstrap --target <project-path> --yes --sync`.
+  проверены, предупреди, что обновится весь комплект команд для Codex и Claude.
+  Предложи из корня checkout выполнить
+  `node scripts/install-framework.mjs --install-only --target "<project-path>" --yes`.
+  Если нужен framework/Memory Bank sync, предложи
+  `node scripts/install-framework.mjs --bootstrap --target "<project-path>" --yes --sync`.
   Не выдумывай путь к checkout и не утверждай, что route можно выполнить, когда
   checkout недоступен.
 - **Доказанный внешний package.** Предложи marketplace install route и предупреди

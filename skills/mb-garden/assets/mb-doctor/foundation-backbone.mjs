@@ -4,7 +4,7 @@
  * Preserve Foundation gate decisions, severity, and finding order.
  */
 
-import { escapeRegExp, normalizeRel } from './readers.mjs';
+import { escapeRegExp } from './readers.mjs';
 
 const TASK_INDEX_REL = '.memory-bank/tasks/index.json';
 const CONSTITUTION_REL = '.memory-bank/constitution.md';
@@ -16,17 +16,17 @@ const TASK_ID_RE = /^TASK-[0-9]{3}-T[0-3]-FT-[0-9]{3}-W[0-9]+$/;
 const FOUNDATION_TASK_ID_FORMAT = 'TASK-NNN-TN-FT-000-WN';
 const FOUNDATION_TASK_ID_RE = /^TASK-[0-9]{3}-T[0-3]-FT-000-W[0-9]+$/;
 const FOUNDATION_GATE_PENDING = 'pending_foundation_to_tasks';
-const UNRESOLVED_FOUNDATION_STATUSES = new Set(['planned', 'ready', 'in_progress', 'blocked']);
+const OPEN_STATUSES = new Set(['planned', 'ready', 'in_progress', 'blocked']);
 const COMPLETE_BACKBONE_AREA_STATUSES = new Set(['authoritative', 'not_applicable']);
-const FOUNDATION_ONLY_DEFERRED_BACKBONE_STATUSES = new Set(['needed_before_tasks']);
 
 export function createFoundationBackboneChecks(context) {
-  const ROOT = context.root;
   const { options, addFinding } = context;
   const {
     absolute,
+    basenameWithoutExtension,
     isFile,
     joinRelative,
+    listFiles,
     readJson,
     readText,
   } = context.readers;
@@ -108,17 +108,16 @@ export function createFoundationBackboneChecks(context) {
     if (status === 'complete') {
       const matrix = analyzeBackboneAreaMatrix(text);
       if (matrix.ready) return;
-      if (matrixAllowsFoundationOnlyStrictGate(matrix) && isFoundationOnlyTaskQueue()) return;
   
       addFinding(
         severity,
         'SPEC_BACKBONE_MATRIX_NOT_READY',
-        `${SPEC_BACKBONE_REL}: complete Global Backbone Status requires authoritative or not_applicable matrix rows.`,
+        `${SPEC_BACKBONE_REL}: unresolved or unscoped Backbone Area Matrix rows.`,
         {
           path: SPEC_BACKBONE_REL,
           details: { issues: matrix.issues },
           suggested_fix:
-            'Update ## Backbone Area Matrix so every row status is authoritative or not_applicable before marking Global Backbone Status complete.',
+            'Resolve shared gaps and any needed_before_tasks detail affecting open work. Name the specific path and affected feature IDs for deferred detail.',
         }
       );
       return;
@@ -238,10 +237,17 @@ export function createFoundationBackboneChecks(context) {
       return { ready: false, issues: [{ issue: 'matrix_rows_missing' }] };
     }
   
+    let deferrable;
     const issues = rows
       .map((row) => {
-        const status = normalizeMatrixCell(row.status);
+        const { status } = row;
         if (COMPLETE_BACKBONE_AREA_STATUSES.has(status)) return null;
+        if (status === 'needed_before_tasks') {
+          deferrable ??= featuresWithoutOpenWork();
+          const ids = row.notes.match(/\bFT-[0-9]{3}\b/g);
+          const path = row.source.replace(/^\[[^\]]*\]\(([^)]+)\)$/, '$1').replaceAll('`', '');
+          if (/^[^:\s*?]+\/[^:\s*?]+\.md(?:#\S+)?$/.test(path) && ids?.every((id) => deferrable.has(id))) return null;
+        }
         return {
           area: row.area || 'unknown',
           status: status || 'missing',
@@ -253,37 +259,23 @@ export function createFoundationBackboneChecks(context) {
     return { ready: issues.length === 0, issues };
   }
   
-  function matrixAllowsFoundationOnlyStrictGate(matrix) {
-    if (!options.strict) return false;
-    if (!Array.isArray(matrix?.issues) || matrix.issues.length === 0) return false;
-    return matrix.issues.every((issue) => FOUNDATION_ONLY_DEFERRED_BACKBONE_STATUSES.has(issue.status));
-  }
-  
-  function isFoundationOnlyTaskQueue() {
-    const indexRead = readJson(TASK_INDEX_REL);
-    if (!indexRead.ok) return false;
-  
-    const index = indexRead.value;
-    if (!index || typeof index !== 'object' || Array.isArray(index) || !Array.isArray(index.tasks)) return false;
-    if (index.tasks.length === 0) return false;
-  
-    for (const entry of index.tasks) {
-      if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return false;
-      if (typeof entry.id !== 'string' || !TASK_ID_RE.test(entry.id)) return false;
-      if (typeof entry.file !== 'string' || !entry.file.endsWith('.task.json')) return false;
-  
-      const rel = normalizeRel(joinRelative('.memory-bank/tasks', entry.file));
-      if (!isFile(absolute(rel))) return false;
-  
-      const taskRead = readJson(rel);
-      if (!taskRead.ok || !taskRead.value || typeof taskRead.value !== 'object' || Array.isArray(taskRead.value)) return false;
-      if (taskRead.value.id !== entry.id) return false;
-      if (taskRead.value.feature !== 'FT-000') return false;
+  function featuresWithoutOpenWork() {
+    const index = readJson(TASK_INDEX_REL).value;
+    if (!Array.isArray(index?.tasks)) return new Set();
+    const features = new Set();
+    for (const file of listFiles(absolute('.memory-bank/features'))) {
+      const id = basenameWithoutExtension(file).match(/^(FT-[0-9]{3})(?:[-_]|$)/)?.[1];
+      if (file.endsWith('.md') && id && id !== 'FT-000') features.add(id);
     }
-  
-    return true;
+    for (const entry of index.tasks) {
+      if (!TASK_ID_RE.test(entry?.id) || entry.file !== `${entry.id}.task.json`) return new Set();
+      const task = readJson(joinRelative('.memory-bank/tasks', entry.file)).value;
+      if (task?.id !== entry.id) return new Set();
+      if (OPEN_STATUSES.has(task.status)) features.delete(task.feature);
+    }
+    return features;
   }
-  
+
   function extractBackboneAreaMatrixSection(text) {
     return text.match(/^##\s+Backbone Area Matrix\b([\s\S]*?)(?=^##\s+|(?![\s\S]))/im)?.[1] ?? '';
   }
@@ -299,6 +291,8 @@ export function createFoundationBackboneChecks(context) {
     const header = splitMarkdownTableRow(tableLines[0]).map((cell) => cell.toLowerCase());
     const statusIndex = header.indexOf('status');
     const areaIndex = header.indexOf('area');
+    const sourceIndex = header.indexOf('authoritative source');
+    const notesIndex = header.indexOf('notes');
     if (statusIndex === -1) return [];
   
     return tableLines.slice(1).flatMap((line) => {
@@ -306,7 +300,9 @@ export function createFoundationBackboneChecks(context) {
       if (isMarkdownSeparatorRow(cells)) return [];
       return [{
         area: cells[areaIndex] ?? '',
-        status: cells[statusIndex] ?? '',
+        status: normalizeMatrixCell(cells[statusIndex]),
+        source: cells[sourceIndex] ?? '',
+        notes: cells[notesIndex] ?? '',
       }];
     });
   }
@@ -375,13 +371,15 @@ export function createFoundationBackboneChecks(context) {
       return;
     }
   
-    const foundationRecords = orderedRecords.filter((record) => record.task.feature === 'FT-000');
-    const productRecords = orderedRecords.filter((record) => record.task.feature !== 'FT-000');
+    // A replacement gate governs pending work, never historical dependencies.
+    const open = orderedRecords.filter((record) => OPEN_STATUSES.has(record.task.status));
+    const foundationRecords = open.filter((record) => record.task.feature === 'FT-000');
+    const productRecords = open.filter((record) => record.task.feature !== 'FT-000');
   
     if (anchors.required === false) {
       if (!foundationRecords.length) return;
   
-      addFinding(severity, 'FOUNDATION_GATE_TASK_INVALID', `${FOUNDATION_REL}: Foundation is not required, but indexed FT-000 records still exist.`, {
+      addFinding(severity, 'FOUNDATION_GATE_TASK_INVALID', `${FOUNDATION_REL}: Foundation is not required, but FT-000 work is still open.`, {
         path: FOUNDATION_REL,
         details: {
           gate_task: anchors.gateTask,
@@ -392,7 +390,7 @@ export function createFoundationBackboneChecks(context) {
           })),
         },
         suggested_fix:
-          'Reconcile the accepted Foundation decision through /spec-design; use /foundation-to-tasks --verify-existing only when existing-baseline evidence is the authoritative route.',
+          'Reconcile open FT-000 work with the accepted Foundation decision. Preserve historical tasks.',
       });
       return;
     }
@@ -422,8 +420,9 @@ export function createFoundationBackboneChecks(context) {
       return;
     }
   
-    if (gate.task.status === 'failed') {
-      addFinding(severity, 'FOUNDATION_GATE_TASK_INVALID', `${gate.rel}: the named final foundation gate has failed.`, {
+    if (gate.task.status === 'failed' || gate.task.status === 'done_for_prod') {
+      const reason = gate.task.status === 'failed' ? 'has failed' : 'cannot close as done_for_prod';
+      addFinding(severity, 'FOUNDATION_GATE_TASK_INVALID', `${gate.rel}: the named final foundation gate ${reason}.`, {
         path: gate.rel,
         task_id: anchors.gateTask,
         details: { status: gate.task.status },
@@ -442,27 +441,21 @@ export function createFoundationBackboneChecks(context) {
       });
     }
   
-    if (productRecords.length && gate.task.status === 'done') {
-      const unresolvedFoundationRecords = foundationRecords
-        .filter((record) => record.id !== anchors.gateTask)
-        .filter((record) => UNRESOLVED_FOUNDATION_STATUSES.has(record.task.status));
-  
-      if (unresolvedFoundationRecords.length) {
-        addFinding(severity, 'FOUNDATION_GATE_TASK_INVALID', `${FOUNDATION_REL}: product tasks exist while FT-000 work remains unresolved.`, {
-          path: FOUNDATION_REL,
-          task_id: anchors.gateTask,
-          details: {
-            gate_task: anchors.gateTask,
-            unresolved_foundation_tasks: unresolvedFoundationRecords.map((record) => ({
-              id: record.id,
-              path: record.rel,
-              status: record.task.status,
-            })),
-          },
-          suggested_fix:
-            'Return to the /autonomous-owned Foundation phase and resolve planned, ready, in_progress, or blocked FT-000 work before /autopilot.',
-        });
-      }
+    if (productRecords.length && gate.task.status === 'done' && foundationRecords.length) {
+      addFinding(severity, 'FOUNDATION_GATE_TASK_INVALID', `${FOUNDATION_REL}: product tasks exist while FT-000 work remains unresolved.`, {
+        path: FOUNDATION_REL,
+        task_id: anchors.gateTask,
+        details: {
+          gate_task: anchors.gateTask,
+          unresolved_foundation_tasks: foundationRecords.map((record) => ({
+            id: record.id,
+            path: record.rel,
+            status: record.task.status,
+          })),
+        },
+        suggested_fix:
+          'Return to the /autonomous-owned Foundation phase and resolve planned, ready, in_progress, or blocked FT-000 work before /autopilot.',
+      });
     }
   
     const missing = productRecords
@@ -476,7 +469,7 @@ export function createFoundationBackboneChecks(context) {
       task_id: anchors.gateTask,
       details: { gate_task: anchors.gateTask, tasks: missing },
       suggested_fix:
-        'Update product task depends_on so every non-FT-000 task depends directly or transitively on the final foundation gate task.',
+        'Reconcile open product tasks with the current gate through /feature-to-tasks. Preserve historical dependencies.',
     });
   }
   

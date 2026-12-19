@@ -591,7 +591,12 @@ function installAgentsGuide() {
 
 function symlinkOrCopy(target, linkName) {
   const linkPath = path.join(ROOT, linkName);
-  if (fs.existsSync(linkPath)) return;
+  if (fs.existsSync(linkPath)) {
+    if (fs.lstatSync(linkPath).isFile() && !fs.readFileSync(linkPath).equals(fs.readFileSync(target))) {
+      console.log(`  ! ${linkName} отличается от ${target}. Файл сохранён. Сверьте инструкции вручную.`);
+    }
+    return;
+  }
 
   try {
     fs.symlinkSync(target, linkPath);

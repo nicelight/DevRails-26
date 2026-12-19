@@ -80,8 +80,10 @@ requires a pause nor authorizes work beyond the request.
 
 ## Planning Redesign Boundary
 
-- For an accepted backbone or shared contract change, in place or through
-  `/spec-redesign`, determine the planning impact: `none|bounded|global`.
+- When an accepted change can affect existing plans, assess its impact at
+  the source, including PRD, requirements, feature, spec or backbone edits.
+  Trace the changed outcome to affected consumers. Use `none|bounded|global`
+  for the same decision only once, even if several owners apply it.
 - Planning Revision increments exactly once only when both are proved: durable
   planning semantics changed, and the change affects product-wide planning.
   Durable semantics are architecture units or ownership, accepted boundaries,
@@ -97,9 +99,19 @@ requires a pause nor authorizes work beyond the request.
   `PLANNING_RECONCILIATION_REQUIRED` only in affected task-linked feature docs
   whose planning needs repair. It changes neither Global Backbone Status nor
   Planning Revision.
+- If write scope prevents the update, identify the pending reconciliation,
+  affected scope and next owner in the governing source or existing handoff.
+  Keep affected work on hold until the owner applies it. Do not claim that
+  an unchanged revision proves readiness.
 - Reconcile affected product features under `#fresh-feature-tasking-boundary`.
   Revisit Foundation only if its decision or executable baseline changed.
   Preserve task statuses, completed evidence and unaffected approvals.
+- When Foundation becomes required or its gate changes, link open product
+  tasks (`planned|ready|in_progress|blocked`) to the current gate directly or
+  transitively before resuming product work. The gate must be `done`.
+  Preserve historical dependencies of `done|done_for_prod|failed` records
+  even when Foundation becomes `not_required`. Recheck current prerequisites
+  if any such work resumes.
 
 ## Fresh Feature Tasking Boundary
 
@@ -113,7 +125,9 @@ requires a pause nor authorizes work beyond the request.
   Clear `PLANNING_RECONCILIATION_REQUIRED` only after affected plans and cards
   agree with the target. A legacy plan without that line may use an applicable
   `APPROVE` report with matching `REVIEWED_PLANNING_REVISION: <N>`.
-- Promotion, selection, execution and resume require current planning.
+- Promotion, selection, execution, resume and closure require current planning.
+  Check for pending changes to the governing requirement or acceptance
+  criteria for this outcome, including unresolved handoffs from a PRD edit.
   A revision match alone cannot validate a changed plan, unresolved material
   finding or unfinished reconciliation. Repair the affected scope and leave
   other eligible features runnable. Do not reset task statuses.

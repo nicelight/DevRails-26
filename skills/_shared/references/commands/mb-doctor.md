@@ -89,22 +89,22 @@ Use `.memory-bank/workflows/tier-policy.md#tier-obligations` and
   - `Foundation Requirement: REQ-000`
   - `Foundation Pseudo-Feature: FT-000`
   - `Foundation Gate Task: pending_foundation_to_tasks|TASK-<NNN>-T<N>-FT-000-W<N>|not_required`
-- `Foundation Required: true` is not executable-ready while the gate anchor is
-  `pending_foundation_to_tasks`; a concrete gate exists, is indexed, has
-  `feature: "FT-000"`, and is not `failed`.
-- A foundation-only queue may pass with an open concrete final gate when the
-  normal queue/status checks permit continued FT-000 execution.
-- Once product records exist, the concrete final gate is `done`, no other
-  `FT-000` record remains `planned|ready|in_progress|blocked`, and every product
-  task depends on the gate directly or transitively.
-- `Foundation Required: false` uses `Foundation Gate Task: not_required` and has
-  no indexed `FT-000` records.
+- Open work means `planned|ready|in_progress|blocked`. A changed Foundation
+  decision preserves historical records and dependencies.
+- `Foundation Required: true` needs a concrete indexed FT-000 gate, never
+  `pending_foundation_to_tasks`, `failed` or `done_for_prod`. With no open
+  product work the gate may still be open. Every open product task requires
+  the gate `done`, a direct or transitive dependency on it and no open FT-000 work.
+- `Foundation Required: false` requires `Foundation Gate Task: not_required`
+  and no open FT-000 work.
 - Task dependencies reference known task IDs and do not create cycles or execution deadlock.
 - Task status, dependency, and tier policy allow safe scheduler decisions.
 - `in_progress` `T0` / `T1` tasks have compact
   `.protocols/<TASK_ID>/run.md`.
 - `T2` / `T3` `planned` / `ready` tasks do not require protocol files yet.
 - `T2` / `T3` `in_progress` tasks have full protocol files: `context.md`, `plan.md`, `progress.md`, `verification.md`, and `handoff.md`.
+- Neither task nor feature acceptance overrides current `FAIL` or `semantic-fail`.
+  Preserve superseded decisions as history without an active marker.
 - For a `done|done_for_prod` task, a final `verify` entry with concrete
   `operator_acceptance`, `unverified` and `accepted_residual_risk` per tier policy
   yields `TASK_OPERATOR_ACCEPTANCE` (warning in both modes) instead of checking
@@ -115,7 +115,8 @@ Use `.memory-bank/workflows/tier-policy.md#tier-obligations` and
 - When every implementation task for a non-`FT-000` feature with at least one `T2`
   task is `done|done_for_prod`, the matching feature doc records an exact
   standalone `SEMANTIC_VERDICT: semantic-pass` line from `/red-verify --feature FT-<ID>`.
-  A separate concrete feature-level operator acceptance line per tier policy
+  A separate concrete feature-level operator acceptance line under
+  `## Semantic Verification` (legacy documents may lack this section)
   yields `FEATURE_OPERATOR_ACCEPTANCE` (warning in both modes) instead of
   requiring semantic-pass. Without either, `FEATURE_RED_VERIFY_VERDICT_MISSING`
   is a warning in default mode and an error in `--strict`.
@@ -137,8 +138,10 @@ Use `.memory-bank/workflows/tier-policy.md#tier-obligations` and
   it.
 - `T2` / `T3` `failed` tasks have full protocol files and `FAIL` / `error` evidence/verdict in `task.verify` or protocol/artifacts.
 - In `--strict`, `.memory-bank/spec-backbone.md` records global design status `complete`, or `minimal` with explicit `not_applicable` areas. `blocked`, `unknown`, or missing backbone status is not autonomous-ready.
-- For `complete`, every `## Backbone Area Matrix` row in `.memory-bank/spec-backbone.md` has status `authoritative` or `not_applicable`; missing, `blocked`, `needed_before_tasks`, `unknown`, `planned`, `candidate`, or any other status is not product autonomous-ready.
-- In `--strict`, a foundation-only task queue whose indexed records are all `feature: "FT-000"` may pass with product contract rows still `needed_before_tasks`. This exception exists only for the foundation/task-queue gate before product `/feature-to-tasks`; product task queues must resolve those rows first.
+- For `complete`, each Backbone Area Matrix row is `authoritative` or
+  `not_applicable`, except `needed_before_tasks` with a concrete spec path
+  in `Authoritative source` and explicit product FT IDs in `Notes` that all
+  resolve to existing features without open tasks.
 - For `minimal`, at least one real child item under `## Global Backbone Status` → `- Not applicable areas:` has `not_applicable` plus rationale. Other `not_applicable` text elsewhere does not satisfy readiness.
 - If `.memory-bank/spec-backbone.md` is missing but an old `.memory-bank/spec-index.md` contains `## Global backbone status`, report a migration hint instead of treating the old index shape as ready.
 - If `.memory-bank/spec-backbone.md` exists, `.memory-bank/spec-index.md` remains a pure registry and does not contain old non-index sections: `Feature Design Status Map`, `Global backbone status` / `Global Backbone Status`, or `Backbone Area Matrix`.

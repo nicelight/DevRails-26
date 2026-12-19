@@ -82,6 +82,12 @@ status: active
 - On resume, reconcile every checkpoint value with the indexed `.task.json`,
   task protocol, handoff, and verdict evidence before acting. Never trust the
   checkpoint alone or use it to override authoritative lifecycle state.
+  For a replaced ID, confirm the authorized handoff under
+  `tier-policy.md#tier-classification-and-escalation` and resume normal
+  selection. Never dispatch the retired ID.
+  Apply `#terminal-fallback` to prior halts. Reassess `blocked` tasks under
+  `tier-policy.md#closure-authority` on recovery and when causes change,
+  before new selection. Resume restored attempts before starting new work.
 - Queue summaries in run status are derived snapshots or links. The lifecycle
   remains `planned|ready|in_progress|blocked|done|done_for_prod|failed` only in
   indexed task records.
@@ -155,13 +161,13 @@ failure-disposition contract. Automatic `diagnose` applies only to `/autopilot`
 product tasks; `/autonomous` FT-000 Foundation execution keeps its existing
 disposition.
 
-- The current Execution Attempt becomes unsuccessful when `/verify` returns
-  `VERDICT: FAIL` or `/red-verify` returns
-  `SEMANTIC_VERDICT: semantic-fail` for the task. Count both once per attempt.
-  An unfinished `/exe`, replay, resume, `/debug`, multiple findings,
-  `NEEDS-CLARIFICATION`, `semantic-concern`, or a blocker without a completed
-  correction attempt does not increment the count. `max_retries_per_task: 2`
-  permits the initial attempt plus two retries.
+- Count a completed Execution Attempt once when evidence proves task failure,
+  including compact local evidence, `/verify` `VERDICT: FAIL` or per-task
+  `/red-verify` `SEMANTIC_VERDICT: semantic-fail`. Record the actual basis.
+  An omission, evidence gap, unfinished `/exe`, replay, resume, `/debug`,
+  additional finding, `NEEDS-CLARIFICATION`, `semantic-concern` or blocker
+  alone does not increment the count. `max_retries_per_task: 2` permits the
+  initial attempt plus two retries.
 - Before the third unsuccessful attempt, same-task retry requires an
   evidence-backed correction inside accepted task identity, outcome, scope,
   tier, dependencies, specs, and hard runtime boundaries, without replaying an
@@ -188,8 +194,8 @@ disposition.
   unclear. Respect the identified owner or preserve the decision handoff and
   halt. Missing evidence and proved implementation-only failures with fixed
   semantics retain their direct owners.
-- A failed disposition writes `in_progress -> failed` with functional/semantic
-  and diagnostic evidence. Before the next readiness decision, create a
+- A failed disposition writes `in_progress -> failed` with the actual failure
+  evidence. Before the next readiness decision, create a
   `.memory-bank/bugs/` note or route a normal indexed follow-up through its
   planning owner. Same-run follow-up needs current planning and readiness.
 - `NEEDS-CLARIFICATION` and `semantic-concern` do not establish success.
@@ -208,9 +214,11 @@ The scheduler owns these lifecycle decisions. `/exe`, `/verify`,
 and ownership deltas.
 
 ## Terminal fallback
-- A no-ready pass or resumed run must preserve any already-recorded specific
-  `HALT_*` state together with its reason, owner, and resume route; never
-  overwrite it with `HALT_DEPENDENCY_DEADLOCK`.
+- Preserve a specific `HALT_*`, reason, owner and resume route while its
+  cause persists. On resume verify the exact release condition against
+  current evidence. Record resolution, retain other blockers and counters,
+  then use the remaining applicable halt, return to `RUNNING` at the first
+  unfinished authorized action or record the newly established terminal result.
 - Use `HALT_DEPENDENCY_DEADLOCK` only for genuine dependency-only graph
   exhaustion: every unfinished record owned by the active phase is non-runnable
   solely because its task dependencies are unfinished.

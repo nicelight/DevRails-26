@@ -38,6 +38,12 @@ requires tier-appropriate execution evidence or an explicit request. Never
 verify a merely `planned|ready` task as executed or silently reinterpret
 `blocked|failed|done`.
 
+Apply `#closure-authority` to direct calls and unfinished run handoffs.
+Before continuing product verification or closing, check
+`.memory-bank/workflows/execute-loop.md#fresh-feature-tasking-boundary`.
+Stale planning requires repair. Historical evidence alone cannot authorize
+current closure.
+
 Point-of-use preflight confirms index/file/ID and ID-segment consistency, valid
 tier, string-array `reqs`/`depends_on`, valid gate shapes when present, a
 valid `verify` array and relevant evidence. This is not another full schema/review
