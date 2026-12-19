@@ -53,7 +53,7 @@ Recommend product plan review and applicable doctor checks before `/exe`.
 `runtime_context.write_boundary` and its deprecated read alias
 `allowed_write_scope` use literal project-root-relative POSIX paths, never
 globs. Omitted or empty values add no path allow-list; semantic task scope,
-`forbidden_scope`, stop conditions, role permissions, and sandbox policy still
+`forbidden_scope`, stop conditions, assignment permissions, and sandbox policy still
 apply.
 
 Each non-empty entry:

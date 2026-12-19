@@ -29,12 +29,11 @@ requires a pause nor authorizes work beyond the request.
   task when still applicable. Use `#planning-redesign-boundary` for a change in
   planning meaning. No separate design cycle is required. A material
   architecture choice without a settled answer triggers `#operator-decision-boundary`.
-- Before delegating or reassigning work, check available context capacity and
-  occupancy for yourself and the recipient. Count inherited input, the brief,
-  expected reads, tool results, work and reply. Delegate only if estimated
-  recipient usage after the assignment is at most 90% of its total window
-  (at least 10% free). Without telemetry, estimate conservatively. Narrow or
-  split the assignment, or use a fresh context, if it may not fit.
+- For new and follow-up assignments, consider both agents' available context,
+  including inherited input, the brief, reads, tool results, work and reply.
+  Aim to leave 10% of the recipient's full window free. A smaller reserve
+  alone does not block delegation. If space looks tight, consider a narrower
+  assignment or fresh context.
 - After recording a task outcome, the manual owner or scheduler applies
   `AGENTS.md#project-knowledge` for context-aware upkeep of priming files.
 - In user-facing workflow handoffs recommend one concrete next action with

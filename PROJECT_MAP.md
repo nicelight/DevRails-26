@@ -101,7 +101,7 @@ Skill-specific non-shared assets:
 
 `skills/_shared/references/workflows/execute-loop.md#workflow-discretion`
 governs recommended transitions, direct scoped spec edits, architectural
-stops and the 10% context reserve. Tier policy owns operator acceptance with
+stops and the recommended 10% context reserve. Tier policy owns operator acceptance with
 incomplete verification in the existing task `verify` array. Preserve the
 separate feature decision, actual evidence and risks on resume. Doctor
 diagnoses the detailed route and never grants authority.
@@ -247,7 +247,7 @@ into task dependencies.
 
 ## Agent Roles And Architecture Review
 
-- `skills/_shared/references/roles/`: fixed session authority for executor
+- `skills/_shared/references/roles/`: role recommendations for executor
   (default), orchestrator (top-level coordination) and judge (route supervision).
   Discovery, design, implementation and independent review are assignments.
 - `skills/_shared/references/commands/kiss-architect.md`: canonical architecture

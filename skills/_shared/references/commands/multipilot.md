@@ -13,7 +13,7 @@ canonical file.
 
 <contract>
 Apply `.memory-bank/workflows/execute-loop.md#workflow-discretion`, including
-the context reserve for every assignment and the user-facing handoff.
+the recommended context reserve and the user-facing handoff.
 
 If the operator explicitly waives supervision, use the installed `/autopilot`
 contract directly, including on resume. Preserve the checkpoint, constraints

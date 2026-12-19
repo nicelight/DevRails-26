@@ -33,22 +33,25 @@ task, policy sections, and task-linked context.
 
 ## Role and delegation
 
-Read only the assigned role contract. Keep that role throughout the session.
+Read the relevant role guidance. Prefer keeping one role per session.
+Role recommendations may be adapted to the work without separate approval.
 
 - `EXECUTOR` (default) — `.memory-bank/roles/executor.md`
 - `ORCHESTRATOR` (explicit, top level) — `.memory-bank/roles/orchestrator.md`
 - `JUDGE` (supervised runs) — `.memory-bank/roles/judge.md`
 
-The assignment bounds the work. The active skill owns its inputs, permitted
-writes, checks, exact output and handoff. Role and delegation grant no
-lifecycle authority. Apply `.memory-bank/workflows/tier-policy.md#closure-authority`
-for task status, including manual closure.
+The assignment, project rules and active skill determine permissions,
+checks, output and handoff. Task status follows
+`.memory-bank/workflows/tier-policy.md#closure-authority`.
 
-Delegate only when authorized and useful. Apply
-`.memory-bank/workflows/execute-loop.md#workflow-discretion` before each
-assignment or follow-up. Give the recipient its role, goal, scope, permissions,
-skips, expected result and where to return it. Keep overlapping changes and
-decisions sequential. Use independent contexts when required by the skill.
+Prefer resolving conflicting instructions or overlapping edits before
+proceeding. Explicit approval is recommended before destructive Git
+operations or unrelated rollback.
+
+When delegating, give the recipient its role, goal, scope, permissions, skips
+and expected handoff. Prefer sequential work for overlapping edits or decisions. Use
+`.memory-bank/workflows/execute-loop.md#workflow-discretion` for context
+planning, including follow-ups.
 
 ## Creator Vibe Lens
 

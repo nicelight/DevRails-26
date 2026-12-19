@@ -15,14 +15,13 @@ subagent requiring `.memory-bank/roles/judge.md`. Suggested model: Codex Sol
 (`gpt-5.6-sol`) with `xhigh` reasoning. The wrapper owns and reuses that subagent
 across product handoff and resume. Never silently replace or reset it.
 Apply `execute-loop.md#workflow-discretion` before launch and each consultation.
-Narrow the brief if needed to preserve the 10% reserve. If required supervision
-cannot continue, retain the resume point and return `HALT_POLICY_VIOLATION`.
+If required supervision cannot continue, retain the resume point and return
+`HALT_POLICY_VIOLATION`.
 An explicit operator waiver routes directly to the base workflow under
 the wrapper contract, even if Judge is unavailable.
 
 Before each consultation, the orchestrator sends one compact `JUDGE_BRIEF` with
-decision-relevant facts and exact project-relative `file:line` locators. Judge
-does no routine discovery or context assembly:
+decision-relevant facts and exact project-relative `file:line` locators.
 
 ```text
 JUDGE_BRIEF
@@ -59,9 +58,8 @@ owner. A rejected route resumes through the Judge recommendation or an
 operator-resolved disagreement.
 
 Record only the compact assessment and accepted route in the existing run
-status or decision log when resume/audit needs it. Judge returns a read-only
-route assessment; owning workflows retain artifact, state, verdict, and retry
-authority.
+status or decision log when resume/audit needs it. Owning workflows retain
+artifact, state, verdict and retry authority.
 
 ## autonomous with judge
 

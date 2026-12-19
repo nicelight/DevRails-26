@@ -13,7 +13,7 @@ run. Keep both base contracts in their installed canonical files.
 
 <contract>
 Apply `.memory-bank/workflows/execute-loop.md#workflow-discretion`, including
-the context reserve for every assignment and the user-facing handoff.
+the recommended context reserve and the user-facing handoff.
 
 If the operator explicitly waives supervision, use the installed `/autonomous`
 contract directly, including on resume. Preserve the current phase, checkpoint,

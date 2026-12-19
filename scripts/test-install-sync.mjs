@@ -219,6 +219,7 @@ function assertRoleRouting(target) {
   const index = readTarget(target, '.memory-bank/index.md');
   assert(listFiles(targetPath(target, '.memory-bank/roles')).join() === roles.join()
     && guide.includes('`EXECUTOR` (default)')
+    && roles.every((name) => readTarget(target, `.memory-bank/roles/${name}`).includes('## Recommendations'))
     && roles.every((name) => guide.includes(`.memory-bank/roles/${name}`) && index.includes(`(roles/${name})`)),
     'Role inventory, default or routing differs from the three deployed roles.');
   const docs = [
@@ -238,7 +239,7 @@ function assertRoleMigration() {
   const target = join(tempRoot, 'role-migration');
   const dir = '.memory-bank/roles';
   const index = '.memory-bank/index.md';
-  const retired = ['general', 'architect', 'explorer', 'implementer', 'reviewer'];
+  const generatedRoles = ['general', 'architect', 'explorer', 'implementer'];
   const oldRows = [
     '- [.memory-bank/roles/general.md](roles/general.md): General role contract for one-agent execution.',
     '- [.memory-bank/roles/architect.md](roles/architect.md): Architect role contract.',
@@ -247,24 +248,24 @@ function assertRoleMigration() {
     '- [.memory-bank/roles/reviewer.md](roles/reviewer.md): Reviewer role contract.',
   ];
   const custom = '- [.memory-bank/roles/reviewer.md](roles/reviewer.md): Project policy.';
-  const before = (row) => `# Project\r\n${row}\r\n${custom}\r\nKeep this.\r\n`;
-  writeTarget(target, index, before(oldRows.join('\r\n')));
+  const projectIndex = (row) => `# Project\r\n${row}\r\n${custom}\r\nKeep this.\r\n`;
+  writeTarget(target, index, projectIndex(oldRows.join('\r\n')));
   const generated = `${roleMarker}\n# Legacy role\nLocal notes\n`;
-  for (const role of retired.slice(0, -1)) writeTarget(target, `${dir}/${role}.md`, generated);
+  for (const role of generatedRoles) writeTarget(target, `${dir}/${role}.md`, generated);
   writeTarget(target, `${dir}/reviewer.md`, 'Project reviewer');
   writeTarget(target, `${dir}/executor.md`, 'Project executor');
   writeTarget(target, `${dir}/general.md.bak`, 'Earlier backup');
   for (let i = 0; i < 2; i++) {
     runInstaller(['--bootstrap', '--sync', '--target', target, '--yes']);
     assertCanonicalCopies(target);
-    assert(readTarget(target, index) === before('- [.memory-bank/roles/executor.md](roles/executor.md): Executor role contract.'),
+    assert(readTarget(target, index) === projectIndex('- [.memory-bank/roles/executor.md](roles/executor.md): Executor role contract.'),
       'Sync did not migrate just the old generated role rows.');
     assert(readTarget(target, `${dir}/reviewer.md`) === 'Project reviewer'
       && readTarget(target, `${dir}/executor.md.bak`) === 'Project executor'
       && readTarget(target, `${dir}/general.md.bak`) === 'Earlier backup'
       && !existsSync(targetPath(target, `${dir}/executor.md.bak.1`)),
       'Role migration overwrote project content or repeated a backup.');
-    for (const role of retired.slice(0, -1)) {
+    for (const role of generatedRoles) {
       const rel = `${dir}/${role}.md`;
       assert(!existsSync(targetPath(target, rel))
         && readTarget(target, role === 'general' ? `${rel}.bak.1` : `${rel}.bak`) === generated,
@@ -392,7 +393,8 @@ function assertFreshBootstrap(target) {
 
   const tier = readTarget(target, '.memory-bank/workflows/tier-policy.md');
   assert(
-    executeLoop.includes('## Workflow discretion') && executeLoop.includes('10%')
+    executeLoop.includes('## Workflow discretion')
+      && /Aim to leave 10%[\s\S]*?does not block delegation/.test(executeLoop)
       && [grillMe, autonomous, autopilot, exe, readTarget(target, '.agents/skills/mb-doctor/SKILL.md')]
         .every((skill) => skill.includes('execute-loop.md#workflow-discretion'))
       && tier.includes('operator_acceptance') && tier.includes('accepted_residual_risk')
@@ -441,7 +443,7 @@ function assertFreshBootstrap(target) {
       && multiagentic.includes('#autopilot-with-judge')
       && judgeOverlay.includes('launch exactly one `ROLE: JUDGE`')
       && judgeOverlay.includes('owns and reuses that subagent')
-      && judgeOverlay.includes('does no routine discovery')
+      && judgeRole.includes('Prefer read-only assessment')
       && !judgeOverlay.includes('Launch a fresh `ROLE: JUDGE`')
       && judgeOverlay.includes('At `/multiagentic` or `/multipilot` start')
       && judgeRole.includes('one `/multiagentic`')

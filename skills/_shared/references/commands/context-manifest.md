@@ -1,5 +1,5 @@
 ---
-description: Build a compact Memory Bank/codebase Context Read Manifest for another agent in a read-only assignment; use for broad discovery when direct reads are not already cheaper.
+description: Route Memory Bank and codebase reads for another agent when delegated discovery saves context.
 status: active
 ---
 # /context-manifest - Route context reads
@@ -20,14 +20,11 @@ Resolve from `$ARGUMENTS`:
 - optional downstream read budget;
 - whether codebase/test evidence is needed.
 
-Before discovery, read local `AGENTS.md` and the target workflow’s installed
-skill when applicable. Resolve IDs through
-existing indexes/registries. Do not invent a separate CLI parser.
+Read local `AGENTS.md` and, when applicable, the installed target skill.
+Resolve IDs through existing indexes and registries without a new CLI parser.
 
-The caller should delegate this work only when broad discovery is likely to
-cost more context than delegation. Direct reads are normally
-cheaper for simple T0/T1 work or a small task with an obvious complete read
-set.
+The caller should delegate only when this saves context. Direct reads are
+usually cheaper for simple T0/T1 work or an obvious small read set.
 </input_contract>
 
 <hard_invariants>
@@ -125,8 +122,8 @@ For each row:
 
 Use `read_full` for workflow-mandatory sources, small JSON task cards, and
 short specs. Focused ranges are allowed for large documents and code files.
-Estimate reads within the caller’s budget, accounting for the 10% reserve
-when delegating under `.memory-bank/workflows/execute-loop.md#workflow-discretion`. Keep output within about 1500 tokens; when
+Estimate reads within the caller’s budget, using the delegation guidance
+in `.memory-bank/workflows/execute-loop.md#workflow-discretion`. Keep output within about 1500 tokens; when
 mandatory reads exceed the downstream budget, keep them all, split them into
 ordered batches, and return `Status: gaps` with the budget issue.
 

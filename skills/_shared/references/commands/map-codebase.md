@@ -20,10 +20,9 @@ status: active
 - для малого repository или очевидного полного read set используй direct reads
   одним агентом;
 - для действительно широкого discovery `/context-manifest` или bounded
-  delegation допустимы только когда это дешевле direct reads и текущие роль и
-  operator contract разрешают delegation;
-- delegation не является default; delegated agent не запускает других
-  агентов;
+  delegation целесообразны, когда они дешевле direct reads и согласуются
+  с поручением;
+- повторное делегирование субагентом не рекомендуется;
 - поисковые globs должны матчиться, а evidence должно покрывать применимые code,
   config, CI/tooling, data/state и test surfaces.
 

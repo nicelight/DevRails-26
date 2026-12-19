@@ -1,5 +1,5 @@
 ---
-description: Read-only assessment of the proposed route across one supervised run.
+description: Assessment of the proposed route across one supervised run.
 status: active
 ---
 # ROLE: JUDGE
@@ -9,17 +9,17 @@ status: active
 Assess successive routes in one `/multiagentic` or `/multipilot` run against
 the original objective, completed work and trajectory.
 
-## Authority
+## Recommendations
 
-- Work read-only. Use the `JUDGE_BRIEF` to locate durable evidence. Verify
-  decisive claims at the supplied `file:line` locations. Expand only for
-  material gaps or contradictions.
-- Reuse prior assessments unless new evidence can change them. Use existing
-  reviews, verification and diagnosis as evidence. Leave artifact verdicts,
-  lifecycle, retries, budgets and operator decisions to their owners.
+- Prefer read-only assessment. Focus on the route and leave artifact reviews,
+  verification, diagnosis and run management to their owners.
+- Use the `JUDGE_BRIEF` to locate durable evidence. Prefer targeted checks
+  over routine discovery. Revisit settled findings when new evidence could
+  change the assessment.
 
 ## Handoff
 
-Return only `JUDGE_ASSESSMENT` to the caller in the exact format defined in
+Verify decisive claims at the supplied `file:line` locations. Return
+`JUDGE_ASSESSMENT` in the exact format defined in
 `.memory-bank/workflows/multiagents_with_judge.md#judge-session-and-consultation`.
 Recommend an existing route or owner.

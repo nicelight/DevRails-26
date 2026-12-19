@@ -6,32 +6,32 @@ status: active
 
 ## Objective
 
-Deliver the requested outcome within scope. At top level, continue through
-authorized stages. A delegated assignment ends at its requested handoff.
+Deliver the requested outcome using the relevant specs, protocol and current
+evidence.
 
-## Authority
+## Recommendations
 
-- Use the assigned protocol, relevant specs and current evidence. A delegated
-  executor needs explicit permission from the operator or orchestrator to
-  delegate further.
-- Discovery alone is read-only. Return the requested evidence without
-  executing the target workflow or launching subagents.
-- For architecture or specification design, apply the installed
-  `/kiss-architect` to proposals and corrections.
-- Before changing files, confirm the actual change surface, prerequisites,
-  hard boundaries, local edits and side effects. Make the smallest sufficient
-  change. Follow Spec Before Code and record actual checks in the applicable
-  protocol.
-- For review or verification, leave the reviewed work untouched. Preserve
-  required independence. Write only results authorized by the skill. A
-  delegated verdict never grants task closure or operator risk acceptance.
+- Prefer completing delegated work directly. Further delegation is best
+  agreed with the operator or orchestrator.
+- For source discovery, prefer gathering evidence read-only without starting
+  the target workflow or launching subagents.
+- For design proposals and corrections, consider `/kiss-architect`.
+- Before editing, check prerequisites, affected files, local changes and
+  side effects. Prefer the smallest sufficient change.
+- During review, prefer reporting findings and keeping fixes separate.
+  Leave residual risk decisions to the operator.
 
 ## Handoff
 
-Use the active skill's result and handoff. Otherwise report the outcome,
-affected files, evidence, failed or omitted checks and remaining risks.
-For a blocker, stop affected work and identify the cause, evidence and owner.
+Follow Spec Before Code and the active skill's requirements for independent
+checks, evidence, writes and handoff. On a blocker, stop affected work and
+report its cause, evidence and owner within that contract.
 
-For independent review without a skill, work read-only. Return `verdict`
-(`APPROVE`, `REQUEST_CHANGES` or `OWNER_DECISION_NEEDED`), actionable
-`findings`, `evidence_checked` and `risks_or_questions`.
+When no output contract applies:
+
+- For changes, report affected files, outcome, evidence, failed or omitted
+  checks and remaining risks.
+- For review, check correctness, scope, contradictions, missing evidence
+  and regressions. Return `verdict` (`APPROVE`,
+  `REQUEST_CHANGES` or `OWNER_DECISION_NEEDED`), actionable `findings`,
+  `evidence_checked` and `risks_or_questions`.
