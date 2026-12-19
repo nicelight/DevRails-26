@@ -16,12 +16,13 @@ Expected `$ARGUMENTS`: one concrete `TASK-NNN-TN-FT-NNN-WN`.
 The caller has already selected this task. `/exe` never scans the queue or
 chooses another task.
 
-Require and resolve:
+Apply `.memory-bank/workflows/execute-loop.md#workflow-discretion` to the
+assignment, delegation, skipped steps and user-facing next step. Resolve:
 - `.memory-bank/tasks/index.json` and exactly one matching indexed task record;
 - `.memory-bank/workflows/tier-policy.md#tier-obligations`;
 - `#task-claim-and-dependency-ownership`;
 - `#tier-classification-and-escalation` only when observed scope may require a
-  higher tier, `#closure-authority` only for manual T0/T1 closure,
+  higher tier, `#closure-authority` for closure and acceptance,
   `#hard-write-boundary` only when a boundary/alias is non-empty,
   `#task-scoped-acceptance-evidence` when its fields are populated, and
   `#claim-linked-red--green-for-t2t3` only for T2/T3;
@@ -32,11 +33,10 @@ Require and resolve:
 - behavior specs only when linked in `source_artifacts` and useful as
   non-authoritative examples.
 
-For a product task whose feature is not `FT-000`, also require a positive Global
-Backbone `Planning Revision` and the latest feature-specific
-`/review-tasks-plan` `APPROVE` report with exact standalone
-`REVIEWED_PLANNING_REVISION: <N>` equal to it. FT-000 keeps its dedicated
-Foundation gate and does not use product task-plan review.
+For product tasks, confirm plan currency under
+`.memory-bank/workflows/execute-loop.md#fresh-feature-tasking-boundary`.
+Plan review is recommended for every tier, not a prerequisite by default.
+FT-000 keeps its dedicated Foundation path.
 
 Use task `purpose`, `success_outcome`, `anti_goals`, `source_artifacts`,
 `normative_inputs`, `constraints`, `invariants`, `verification_targets`,
@@ -51,12 +51,12 @@ Point-of-use preflight must confirm:
 - every dependency exists and is `done|done_for_prod`;
 - dependency outcomes are authoritative prerequisites; execute only the
   selected task's owned outcome and integration delta;
-- no recorded blocker or unresolved required gate in the resolved task context;
+- no unresolved execution blocker in the resolved task context;
 - success is observable from AC/REQ/spec/gates/verification targets;
 - the selected task, its direct feature/REQ context, and direct task-linked
   canonical specs are mutually consistent;
-- for a product task, its feature lacks `PLANNING_RECONCILIATION_REQUIRED` and
-  its reviewed and current Planning Revision are equal;
+- for a product task, no `PLANNING_RECONCILIATION_REQUIRED`, stale planning
+  basis or unresolved material finding;
 - T2/T3 direct canonical coverage is applicable and concrete enough to avoid
   guessing shape, rules, errors, and verification;
 - every current accepted `planned|ready` T2/T3 task satisfies the prospective
@@ -86,25 +86,20 @@ Point-of-use preflight must confirm:
   direct `down_revision`; do not propagate it as a repository-current-head
   assertion or update historical feature tests, and run the existing
   project-level graph contract unchanged;
-- the tier-required existing protocol is coherent, or every missing protocol
-  file can be initialized from its framework-owned template before task start.
+- the current attempt and essential resume evidence are coherent or can be
+  initialized safely. Missing optional reports do not block execution.
 
 Stop before implementation if the task is missing/malformed, already
 `blocked|failed|done`, has unmet dependencies, lacks required T2/T3 context, is
 objectively contradictory, is unverifiable, lacks the required T2/T3
 prospective proof path, or is materially under-tiered.
 
-Missing/invalid Global Planning Revision stops all product execution and routes
-`/spec-design`. A reconciliation marker or missing/mismatched approval stops
-only the selected feature and routes `/feature-to-tasks FT-<NNN>`, then
-`/review-tasks-plan FT-<NNN>` and the applicable doctor gate. Preserve all task
-statuses and other feature approvals.
-
-If the current revision has local graph drift affecting this task, preserve all
-statuses and route `/feature-to-tasks FT-<NNN>`, then
-`/review-tasks-plan FT-<NNN>` and the applicable doctor gate; other feature
-approvals remain valid. An absent required edge stops execution. Route accepted
-global architecture repair to `/spec-redesign`.
+Missing/invalid Global Planning Revision stops product execution for design
+repair. A reconciliation marker, stale plan or graph drift affects only the
+selected feature and its actual consumers. Preserve statuses and unaffected
+plans. Recommend `/feature-to-tasks FT-<NNN>` for local planning repair,
+`/spec-redesign` for shared changes and applicable review and doctor checks.
+An absent required edge stops the affected implementation.
 
 For a selected `planned` task, write `planned -> ready` only when this preflight
 proves it runnable; otherwise leave it `planned` and stop. A selected `ready`
@@ -127,9 +122,9 @@ replay it.
   `current stage: execute` plus `next action: /exe <TASK_ID>` before invocation;
   it does not write `ready -> in_progress` itself.
 - Manual T0/T1 fast-lane closure follows tier policy `#closure-authority` when
-  applicable; `/exe` never closes T2/T3. Compact protocol still satisfies
-  `#task-scoped-acceptance-evidence`; otherwise leave lifecycle unchanged for
-  `/verify`, the scheduler, or explicit owner.
+  applicable. `/exe` never closes T2/T3 or records operator acceptance as its
+  own verdict. Return actual evidence and gaps to the scheduler or explicit
+  owner for disposition under tier policy.
 - `touched_files` is advisory and non-exhaustive. Confirm and record the actual
   change surface; extra files are allowed only for the same outcome/spec/tier
   and inside hard scopes.
@@ -139,9 +134,9 @@ replay it.
   do not turn task execution into a broad repository architecture audit. A
   tactic that needs or introduces a departure from an applicable linked rule
   stops work.
-- Treat the canonical dependency graph as closed-world: an absent edge grants
-  no implementation authority, and task execution never creates, removes, or
-  redirects a semantic edge.
+- The dependency graph is closed-world. An absent edge grants no
+  implementation authority. Apply accepted edge corrections only at their
+  canonical owner before relying on them.
 - Do not rerun or reconstruct dependency proof. Applicable regression checks
   support the selected task outcome and do not adopt dependency claims.
 - Preserve unrelated user changes and do not edit generated package-local
@@ -155,36 +150,28 @@ replay it.
   index, and dependencies.
 - Selecting or starting a task does not grant an unapproved production,
   destructive, privileged, secret-reading, or other external side effect.
-- T2/T3 production implementation follows
-  `.memory-bank/workflows/tier-policy.md#claim-linked-red--green-for-t2t3`; it
-  grants no broader permission or lifecycle authority.
+- Recommended T2/T3 production proof follows
+  `.memory-bank/workflows/tier-policy.md#claim-linked-red--green-for-t2t3`.
+  It grants no broader permission or lifecycle authority.
 </hard_invariants>
 
 <operator_decisions>
-If preflight or implementation uncovers a new material product behavior,
-acceptance, architecture, component/API/event/data/state/storage/security/
-compatibility, task-boundary, tier, dependency, or verification branch, stop
-before choosing or widening work.
+Within scope and write authority, correct an unambiguous specification at
+its existing owner under
+`.memory-bank/workflows/sdd-design-contract.md#in-scope-specification-edits`.
+Reconcile affected references and plan impact before relying on the change.
+No separate design or tasking invocation is needed. Current implementation
+drift inside the accepted outcome is execution evidence.
 
-- Record the exact decision, alternatives/effect, safe partial changes, and
-  affected artifacts in the task protocol/handoff.
-- Interactive/manual flow asks the operator; recommendation/default/silence is
-  not acceptance. Resume only after the owning PRD/feature/spec/task plan is
-  durably updated and revalidated.
-- Feature/task repair or tier rebuild routes to
-  `/feature-to-tasks FT-<NNN>`; shared/global design routes to `/spec-redesign`;
-  product clarification routes to `/feature-doctor FT-<NNN>`.
-- Current implementation drift that the task can handle inside its accepted
-  target and semantic boundary is evidence, not a new design choice. If work
-  requires changing accepted write authority, public boundary, source of truth,
-  orchestration owner, or dependency direction, route it to `/spec-redesign`.
-- Unattended/scheduler flow returns a blocker without choosing, keeps the task
-  non-closed, and tells the scheduler to use
-  `HALT_CLARIFICATION_REQUIRED` or `HALT_BLOCKING_QUESTIONS` with the exact
-  interactive resume route.
-
-Do not stop for an ordinary local implementation tactic already inside the
-authoritative task/spec boundary.
+For a material product, acceptance, architecture, API/event/data/state/storage,
+security/compatibility, ownership, tier, dependency or verification choice
+outside authority, stop the affected work before expanding it. This includes
+every material architectural fork without a previously accepted specific
+decision. Preserve the question, effects, safe partial changes and owner.
+Ask in interactive work or return `HALT_CLARIFICATION_REQUIRED` for product
+clarification or `HALT_BLOCKING_QUESTIONS` for design/contract decisions to
+the scheduler with the exact resume route. Resume when the owning sources
+and dependent plan are consistent.
 </operator_decisions>
 
 <agent_discretion>
@@ -196,17 +183,18 @@ is required.
 </agent_discretion>
 
 <required_outputs>
-Create `.tasks/<TASK_ID>/` for substantive evidence/reports.
+Use `.tasks/<TASK_ID>/` only for substantive evidence/reports.
 
-Protocol by tier:
+Preserve the current attempt, actual work, evidence, omissions, open
+decisions and next action needed for safe resume. Recommended protocol:
 - T0/T1: `.protocols/<TASK_ID>/run.md` with task/tier, goal/non-goals,
   context, preflight-confirmed change surface, changes, checks, evidence,
-  `VERDICT: PASS|FAIL|BLOCKED`, closure owner/decision, and handoff notes.
-- T2/T3: `.protocols/<TASK_ID>/{context,plan,progress,verification,handoff}.md`
-  where `/exe` fills execution context/progress and leaves final
-  verification to `/verify`.
+  local `VERDICT: PASS|FAIL|BLOCKED` when assessed, owner/decision and handoff.
+- T2/T3: `.protocols/<TASK_ID>/{context,plan,progress,verification,handoff}.md`.
+  Keep the attempt in `context.md`. Record only applicable sections and link
+  existing evidence. Leave independent verification to the verifier.
 
-Initialize only missing protocol files from these framework-owned shapes:
+For files needed, initialize only missing ones from these framework shapes:
 - T0/T1 `run.md` ->
   `.memory-bank/templates/protocols/compact-run-template.md`;
 - T2/T3 `context.md` -> `.memory-bank/templates/protocols/context-template.md`;
@@ -216,17 +204,16 @@ Initialize only missing protocol files from these framework-owned shapes:
   `.memory-bank/templates/protocols/verification-template.md`;
 - T2/T3 `handoff.md` -> `.memory-bank/templates/protocols/handoff-template.md`.
 
-Existing `.protocols/<TASK_ID>/` files are task-owned resume state: update them
-in place and never recopy or sync a template over them. Templates define the
-initial shape only; this command and tier policy own lifecycle/status rules.
-If a required template is absent before file creation, stop and request
-framework bootstrap/sync instead of inventing a shape.
+Existing protocol files are task-owned resume state. Update them in place,
+never copy a template over them. Shapes guide evidence, not lifecycle. If
+a needed template is absent, preserve the same facts and recommend bootstrap
+or sync. Never treat an unfilled template as evidence.
 
 Before the first prospective T2/T3 probe, implementation, or external side
 effect:
 1. complete preflight and, when applicable, durably write the selected task's
    `planned -> ready` transition;
-2. initialize or reconcile the tier protocol;
+2. initialize or reconcile the necessary tier protocol;
 3. in `run.md` for T0/T1 or `context.md` for T2/T3, create or reuse one neutral
    `## Execution Attempt` block with `attempt` and `started`;
 4. durably write `ready -> in_progress`. Protocol/evidence bookkeeping may
@@ -242,8 +229,8 @@ metadata to the attempt. A legacy `in_progress` protocol without the block may
 add it only when durable work/handoff evidence unambiguously identifies the
 unfinished attempt and replay is safe; otherwise stop.
 
-For a current T2/T3 task governed by a prospective path, apply the tier-policy
-Claim-Linked RED/GREEN contract:
+For a T2/T3 prospective path, recommend tier-policy Claim-Linked RED/GREEN.
+When using it:
 - resolve only the selected task's owned claim mapping and choose the smallest
   credible claim-scoped probe;
 - on the initial attempt, a mapped claim receives honest claim-specific RED
@@ -253,17 +240,16 @@ Claim-Linked RED/GREEN contract:
   task outcome instead of routing early merely because no claim remains RED;
 - on retry, retain the original durable RED when one exists, bind the new
   attempt to the failed gate evidence and correction, and obtain fresh
-  claim-equivalent GREEN for corrected applicable claims. Every required
-  verification gate remains due after handoff; the original probe need not
-  become RED again;
+  claim-equivalent GREEN for corrected applicable claims. Reassess affected
+  gates after handoff. The original probe need not become RED again;
 - an accepted not-applicable path uses its planned alternative proof; T3 uses
   only its authorized isolated/disposable evidence surface;
 - after changing production behavior, require claim-equivalent GREEN. Probe
   changes remain equally strong and are explained.
 
-Record the claim mapping, attempt, applicability/reason, RED source and result,
-retry correction basis when applicable, GREEN result, probe changes, and
-artifact paths in `progress.md`; link them from `handoff.md`. These labels are
+Record applicable claim mapping, attempt, skips, RED source and result, retry
+correction basis, GREEN result, probe changes and artifact paths in progress
+and link them from the handoff. Never imply an omitted check ran. These labels are
 execution evidence, not `VERDICT` or `SEMANTIC_VERDICT` markers. GREEN may
 separately qualify as a reuse candidate; RED never replaces final gate evidence
 or gets backfilled for historical `done|done_for_prod|failed` tasks.
@@ -273,22 +259,21 @@ Execution evidence must record:
   deviation rationale;
 - hard allowed-write compliance and whether forbidden scope was touched;
 - task/spec outcome compliance;
-- exact commands, results, concise output/evidence paths, and unavailable-gate
-  blockers;
+- commands actually run, results, concise evidence paths, omitted or
+  unavailable checks and any material gaps;
 - linked boundary/spec rules followed, including write owner, public boundary,
   accepted graph/contract path when applicable, and any drift discovered;
 - next verification targets and recommended owner.
 
 For a material NFR, record the observed value or qualitative result, decisive
-conditions, comparison with the accepted target/criterion, and required
-artifact. Human/expert review records the planned rubric/criterion and qualified
-reviewer result as evidence.
+conditions, comparison with the accepted target/criterion and artifact, or
+the exact gap. Human/expert review records the criterion and qualified result.
 
-Run task gates, applicable linked-spec verification targets, and the cheapest
-credible project-native lint/typecheck/test/integration checks for touched
-behavior. Do not run categories merely to fill a template. T0 docs-only work
-may use inspected-diff evidence; T1 should use one cheap relevant check when
-available or record why none is meaningful.
+Prefer task gates, applicable linked-spec targets and the cheapest credible
+project-native lint/typecheck/test/integration checks for touched behavior.
+Avoid categories used only to fill a template. T0 docs-only work may use
+inspected diff. For T1 prefer a cheap relevant check when available.
+Distinguish omitted procedures, unavailable evidence and proven failures.
 
 Reusable execute evidence is optional. When `/exe` proposes one of its
 results for reuse by `/verify`, record one complete receipt in the existing
@@ -326,7 +311,7 @@ do not describe it as independently proven. Do not persist unredacted secrets
 or standalone `VERDICT:` / `SEMANTIC_VERDICT:` lines as raw command output that
 could be mistaken for workflow closure evidence.
 
-The `/exe` handoff must point to the exact current-attempt receipt
+For proposed reuse, point the handoff to the exact current-attempt receipt
 location and mark older same-claim receipts from previous execution/retry
 attempts `superseded` or supporting-only. Evidence produced directly by
 `/add-tests` is supporting-only; after all relevant changes, only a final gate
@@ -340,31 +325,31 @@ Before handoff, confirm:
   with its tier protocol and Execution Attempt;
 - the completed task outcome respects all
   authoritative specs, constraints, invariants, anti-goals, and hard scopes;
-- actual files and local evidence are reproducible and recorded;
+- actual files, reproducible local evidence and remaining gaps are recorded;
 - every proposed reuse candidate satisfies the bounded-input rules, is linked
   from the current handoff, and does not claim independent provenance;
-- every applicable T2/T3 path satisfies the tier-policy RED/GREEN contract and
-  its current handoff links the evidence;
+- T2/T3 handoff distinguishes actual claim-linked evidence, alternatives
+  and gaps for the closure owner;
 - no unresolved material branch was silently decided;
 - tier did not need escalation.
 
-Tier escalation handoff records original/required tier, trigger, partial
-changes/evidence, and split recommendation; then routes the original task ID to
-`/feature-to-tasks FT-<NNN>` for controlled rebuild/split, followed by
-`/review-tasks-plan`, applicable doctor gate, and `/exe <replacement-id>`.
+For tier escalation apply tier policy `#tier-classification-and-escalation`.
+Preserve original/required tier, trigger, partial changes/evidence and
+recommended split or rebuild with a replacement ID.
 </validation>
 
 <handoff_contract>
-- Scheduler mode -> return `/exe` evidence to the scheduler for
-  tier-routed `/verify`; do not mutate final lifecycle.
-- Manual T0/T1 with valid explicit-owner fast lane -> compact closure may be
-  recorded under tier policy; otherwise `/verify` or explicit owner closes.
-- T2/T3 -> `/verify <TASK_ID>`; T3 then routes to per-task `/red-verify` after
-  functional PASS.
+- Scheduler mode -> return actual evidence and gaps to the scheduler.
+  Never mutate final lifecycle.
+- Manual T0/T1 -> record eligible compact closure or recommend `/verify`
+  or explicit owner disposition.
+- T2/T3 -> recommend `/verify <TASK_ID>`, then per-task `/red-verify`
+  for T3 after functional proof. Respect skips and actual coverage.
 - Blocker/tier/design expansion -> the named planning/design repair owner.
 - A difficult failure without an evidence-backed cause may recommend a separate
   fresh `/debug <TASK_ID>`; `/exe` never invokes `/debug`.
 
-Do not run `/verify`, `/red-verify`, full `/mb-sync`, or dependent promotion
-inside this command.
+Verification, full reconciliation and dependent promotion belong to their
+respective owners. The outer agent may continue the authorized assignment
+in this session, preserving required independence.
 </handoff_contract>

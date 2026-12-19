@@ -5,8 +5,8 @@ status: active
 # /autonomous - End-to-end unattended run
 
 <objective>
-Orchestrate the existing Product/Design, tasking, review, readiness, and queue
-execution contracts to one explicit end-to-end terminal state. This command
+Orchestrate Product/Design, tasking, readiness and queue execution
+to one explicit end-to-end terminal state. This command
 owns Product/Design phase sequencing, review budgets, and the outer run result.
 It owns the bounded FT-000 Foundation execution phase, then delegates the
 prepared product task scheduler and queue recovery to canonical `/autopilot`;
@@ -15,8 +15,8 @@ every child skill owns its outcome and local tactics.
 
 <input_contract>
 Use when an explicit Product Brief, PRD/delta, or existing clarified project
-state authorizes unattended work. Use `/autopilot` instead when the reviewed
-product JSON queue already exists and the Foundation gate is already closed or
+state authorizes unattended work. Prefer `/autopilot` when a current,
+executable product JSON queue already exists and the Foundation gate is closed or
 truthfully `not_required`.
 
 Preflight:
@@ -24,7 +24,6 @@ Preflight:
 - authoritative PRD/brief/delta input exists;
 - `.memory-bank/workflows/{autonomy-policy,tier-policy,execute-loop,mb-sync}.md`
   exist;
-- an executor capable of isolated child contexts is available;
 - repository safety policy permits code edits but no unapproved marketplace
   install, deployment, production write, secret read, or out-of-repo
   infrastructure change.
@@ -38,25 +37,25 @@ DevRails installer: from an available DevRails checkout run
 `node scripts/install-framework.mjs --bootstrap --target <project-path> --yes --sync`,
 then resume `/autonomous`. Do not copy missing workflow rules inline.
 
-If isolated child contexts are unavailable, return `HALT_POLICY_VIOLATION` with
-the next feature's fresh tasking, review, and `/autonomous` resume route. Do not
-create or change the run protocol or run tasking in the parent context.
+Apply `.memory-bank/workflows/execute-loop.md#workflow-discretion` to every
+phase, including child or resumed assignments and the user-facing next step.
+Prefer isolated contexts for independent work. Lack of child contexts alone
+does not block startup. Preserve independence for independent judgments.
 
-If substantial code already exists, require/update the brownfield baseline via
-`/map-codebase` before applying the PRD delta.
+For substantial existing code, establish the relevant current baseline before
+applying the PRD delta. Recommend `/map-codebase` for missing coverage.
 
 Create/reuse:
 - `.protocols/AUTONOMOUS-RUN/plan.md`;
 - `.protocols/AUTONOMOUS-RUN/status.md` using the durable run checkpoint
   contract in
   `.memory-bank/workflows/autonomy-policy.md#durable-run-checkpoint`;
-- `.protocols/AUTONOMOUS-RUN/decision-log.md`;
-- `.tasks/TASK-AUTONOMOUS/`.
+- `.protocols/AUTONOMOUS-RUN/decision-log.md` for relevant decisions;
+- `.tasks/TASK-AUTONOMOUS/` when substantive artifacts are needed.
 
-Record run metadata, scheduler mode, review coverage, blocking decisions,
-applied authoritative policies, queue summary linked to JSON records, failure
-budget, and terminal state/reason. The run protocol is resumable orchestration
-state, not a second task registry.
+Retain run metadata, scheduler mode, actual review coverage, decisions needed
+for continuation, links to queue state, failure budget and terminal reason.
+The protocol is resumable orchestration state. Link to authoritative records.
 </input_contract>
 
 <hard_invariants>
@@ -64,7 +63,8 @@ state, not a second task registry.
   `#hard-write-boundary` only for a task/parallel boundary and
   `#tier-classification-and-escalation` only for a tier gap. Follow autonomy
   policy `#phase-ownership`, `#experimental-parallel-execution` when opted in,
-  `#durable-run-checkpoint`, `#required-gates`, `#failure-budgets`,
+  `#durable-run-checkpoint`, `#hard-stop-categories`,
+  `#operator-decisions-and-local-tactics`, `#required-gates`, `#failure-budgets`,
   `#scheduler-failure-handling`, `#terminal-fallback`, `#run-state`, and
   `#terminal-states`, plus execute-loop
   `#planning-redesign-boundary`, `#fresh-feature-tasking-boundary`, and the
@@ -77,7 +77,7 @@ state, not a second task registry.
   waves, Foundation dependencies, and hard runtime scopes.
 - During the Foundation phase, `/autonomous` owns promotion, selection, and
   final lifecycle decisions only for indexed `feature: "FT-000"` records. After
-  the Foundation gate is `done`, `/autopilot` owns those scheduler decisions
+  Foundation is `not_required` or its gate is `done`, `/autopilot` owns those scheduler decisions
   only for product records. `/exe` owns `ready -> in_progress` for the concrete
   task selected by either scheduler. Neither phase may adopt or mutate the other
   phase's tasks.
@@ -87,20 +87,18 @@ state, not a second task registry.
 - The active scheduler writes every task closure/failure/blocking decision,
   status, and evidence link to the authoritative `.task.json` before any sync
   boundary.
-- `/mb-sync` reconciles already-written state once per wave unless an explicit
-  current-wave durable-state dependency requires an early sync; it never
-  chooses closure or promotion.
-- Required reviews, lint, doctor, and
-  `tier-policy.md#tier-obligations` gates are not bypassed.
+- Reconcile changed state at the wave boundary or earlier for a real
+  dependency or explicit request. `/mb-sync` never chooses closure or promotion.
+- Distinguish optional procedures from required outcomes under autonomy policy
+  `#required-gates`. A named skill recommends a route, not a mandatory launch.
 - Preserve failure budgets and all existing terminal states; do not add a
   scheduler, status, lifecycle, or assumption registry.
 </hard_invariants>
 
 <operator_decisions>
-Unattended mode never answers a material operator branch. It may apply a
-material target decision only when it is already fixed by Constitution, an
-explicit accepted operator decision or policy, an active accepted ADR, an
-authoritative canonical spec, or clarified product sources.
+Apply the shared autonomy policy. Use a delegated decision within scope.
+Any material architectural fork requires the specific decision already
+accepted. Otherwise halt before dependent work, even under broad autonomy.
 
 Runtime observations, production code, and mapped baseline may establish
 current behavior, constraints, and compatibility or migration evidence; they do
@@ -114,23 +112,23 @@ delta, not an authority conflict. If the accepted target and applicable
 constraints yield one unambiguous route, record it in the existing owning
 artifact and continue without re-asking. Conflicting target authorities or an
 unresolved material compatibility, migration, or irreversible-behavior branch
-must halt through the existing route below.
+outside authority must halt through the existing route below.
 
-For a product-feature semantic finding, apply autonomy policy through
-`/feature-doctor FT-<NNN>` instead of choosing its repair route. Preserve the
-doctor's handoff in existing run state.
+For a product-feature semantic finding, validate governing intent. Recommend
+`/feature-doctor FT-<NNN>` when unclear. Preserve the doctor's handoff in
+existing run state when needed for continuation.
 
-For every other operator decision:
-- record the exact question, affected scope/tasks, current evidence, and owner
-  in the existing run status/decision log and owning blocker artifact;
+For any remaining operator decision:
+- record the exact question, affected scope/tasks, current evidence and owner
+  in existing run state, linking any owning blocker artifact;
 - do not infer acceptance;
 - stop before affected writes or promotion with
   `HALT_CLARIFICATION_REQUIRED` for product/feature clarification or
   `HALT_BLOCKING_QUESTIONS` for design/contract/operator decisions;
 - name its existing owning resume skill.
 
-After the operator answer is durably applied by the owning skill and its gates
-pass, resume from the recorded boundary without replaying completed work.
+After the decision is applied at its source and affected prerequisites hold,
+resume from the recorded boundary without replaying completed work.
 Implementation tactics already inside authoritative scope remain agent choices,
 not operator branches.
 </operator_decisions>
@@ -143,44 +141,43 @@ contract.
 </agent_discretion>
 
 <required_outputs>
-## Contract sequence
+## Recommended route
 
-Run the canonical gates in this order, skipping a child only when its own input
-contract proves it already complete:
+Use current outcomes directly. Combine or omit procedures as appropriate.
+Preserve actual dependencies, phase ownership and operator exclusions.
 
-1. Pre-queue health: `node .memory-bank/scripts/mb-lint.mjs`, then plain `/mb-doctor`.
-   Strict doctor is not used before a real executable queue.
+1. Pre-queue health: plain `/mb-doctor` with lint. Reserve strict diagnostics
+   for a real executable queue.
 2. Product/design:
-   - if the input names tools/skills/CLIs, run `/find-skills`, auto-use only
-     already installed project skills, and record missing ones as recommendations
-     without installing them;
-   - inspect Constitution: use `ratified|partial` principles or an explicitly
-     accepted `skipped|framework-default` decision; otherwise do not start an
-     unattended Constitution interview and let the owning Product/Design gate
-     halt on the unresolved governance decision;
+   - when tool discovery helps, use `/find-skills`. Auto-use only installed
+     project skills, never install missing ones without authorization;
+   - apply current Constitution principles, including applicable defaults.
+     Do not infer ratification or interview consent. Halt only for a material
+     governance decision still outside authority;
    - `/write-prd` when PRD is not complete/current;
    - `/spec-auto --init`;
    - `/prd-to-features`;
-   - `/review-feat-plan` until `APPROVE`, within review budget;
-   - `/spec-design`;
+   - recommend `/review-feat-plan`, especially for high-risk or large scope;
+   - `/spec-design` for an initial backbone, reconcile an existing one in place
+     under the planning redesign boundary;
    - required Foundation route below;
 3. Foundation when `Foundation Required: true`:
    - `/foundation-to-tasks`;
-   - lint plus `/mb-doctor --strict` for the FT-000 queue;
+   - assess FT-000 readiness, preferably with `/mb-doctor --strict`;
    - execute the bounded FT-000 phase under `## Foundation execution and
      resume` below; do not invoke `/autopilot` and do not select or mutate a
      product task;
    - continue only when every required FT-000 task, including the named final
-     gate task, is `done` and the post-boundary gates pass.
+     gate task, is `done` and affected durable state is consistent.
    When Foundation is not required, require truthful `not_required` anchors and
    create no FT-000 queue.
 4. Product tasking:
    - apply execute-loop `#fresh-feature-tasking-boundary` to every product
-     feature except `FT-000`; it runs `/spec-auto FT-<NNN>` when design is due,
-     then tasking and review, until each has current-revision `APPROVE`, within
-     the review budget;
-   - lint plus `/mb-doctor --strict` after the real product queue exists.
-5. Delegate the strict-ready product queue to default full-queue `/autopilot`.
+     feature except `FT-000`. Recommend `/spec-auto FT-<NNN>` for missing
+     local design, `/feature-to-tasks` for tasking and `/review-tasks-plan`
+     for independent review, within the review budget;
+   - check actual readiness, preferably with `/mb-doctor --strict`.
+5. Hand off the eligible product queue to the installed `/autopilot` contract.
 
 ### Review repair cycles
 
@@ -194,53 +191,50 @@ completed `repair -> re-review` cycles per surface.
 - Keep compact counters only for surfaces actually reviewed in the existing
   `## Review gates` section of `.protocols/AUTONOMOUS-RUN/status.md`; do not add
   a file, template, schema, policy field, or registry.
-- `APPROVE` continues the recorded flow. On `REJECT` with fewer than `5`
-  completed cycles, follow its named repair route, then re-review.
-- When that route is `/feature-doctor FT-<NNN>`, run its bounded triage first.
-  A doctor halt consumes no repair cycle. If no operator decision is required,
-  follow its repair owner and count the cycle only after the subsequent
-  re-review.
+- `APPROVE` supports continuation while current. On `REJECT` follow the
+  named repair route. A `/feature-doctor` halt consumes no cycle. Re-review
+  is recommended after repair. Confirm real blockers are resolved before
+  continuing even if re-review is skipped.
 - On `REJECT` after completed cycle `5`, record existing
   `HALT_REVIEW_REJECT`, the latest findings, and the named repair owner. Do not
   enter another automatic repair cycle.
-- On resume, read the recorded counter; never reset it. A surface at `5` stays
-  exhausted. Operator-directed repair returns to the same review with that
-  counter preserved, and only `APPROVE` continues the recorded flow.
+- On resume, never reset the counter. After an exhausted `REJECT` require
+  operator-directed repair and proof of resolution. Require independent
+  approval only when binding policy or the assignment requires it.
 
-Missing/failing lint or doctor uses `HALT_QUALITY_GATES`.
+Unresolved structural or quality blockers use `HALT_QUALITY_GATES`.
 
 ## Foundation execution and resume
 
-`/autonomous` directly owns only indexed FT-000 records in this phase. Follow
-`/foundation-to-tasks`, tier policy, autonomy policy, and the existing
-`/mb-sync` boundary; never invoke `/autopilot` or mutate a product task.
+`/autonomous` directly owns only indexed FT-000 records in this phase. Apply
+tier and autonomy policies and the `/mb-sync` reconciliation boundary.
+Never invoke `/autopilot` or mutate a product task here.
 
 Before new work, reconcile every FT-000 `in_progress` task from its
-authoritative record and current-attempt protocol/handoff/verdict. Resume the
-first incomplete required child action without replaying a possibly completed
-unsafe side effect; ambiguity or conflicting product-task ownership uses the
+authoritative record and current-attempt protocol, actual handoff, omissions,
+decisions and any verdict. Resume the first incomplete authorized action
+without replaying a possibly completed unsafe side effect. Ambiguity
+or conflicting product-task ownership uses the
 existing exact halt contract.
 
-With no unresolved FT-000 task and a current strict-doctor pass, execute the
+With no stranded FT-000 attempt and current readiness confirmed, execute the
 remaining FT-000 dependency order sequentially under tier policy until the
 named final gate is `done`. Before each selected task, record exact next action
-`/exe <TASK_ID>` in the existing outer run plan/status; `/exe` prepares the tier
-protocol and writes `ready -> in_progress`. Foundation resume uses that outer
+in the existing outer run plan/status. `/exe <TASK_ID>` prepares
+the protocol and writes `ready -> in_progress`. Foundation resume uses that outer
 run state plus task protocols; the `/autopilot` checkpoint remains inactive and
 outer `STATE` remains `RUNNING` until product handoff.
 
 ## Product scheduler delegation and resume
 
-After the Foundation gate is `done`, delegate the reviewed, strict-ready product
-queue to installed `/autopilot`, the only detailed product scheduler. Reuse the
-existing run state and durable evidence without resetting counters, attempts,
+After Foundation is `not_required` or its named gate is `done`, entrust the
+ready product queue to installed `/autopilot`, the only detailed product
+scheduler. Reuse the existing run state and durable evidence without resetting counters, attempts,
 or blockers. Initialize `/autopilot`'s checkpoint only at this handoff; do not
 add Product/Design/Foundation values to its stage vocabulary.
 
-`/autopilot` runs the default `/tech-debt wave <N>` report after each successful
-product wave boundary. `/autonomous` preserves that report handoff and does not
-launch a second report for the same boundary. The report remains advisory and
-does not alter the outer run state or terminal result.
+`/tech-debt wave <N>` is advisory. Reuse a scheduler report if one exists.
+Do not require a report or run a second review for the same boundary.
 
 Any `/autopilot` `HALT_*` stops `/autonomous` with the same state, reason,
 evidence, owner, and exact resume route. Do not replace it with a generic halt.
@@ -259,13 +253,13 @@ Use `HALT_FAILURE_BUDGET` or `HALT_BUDGET_EXCEEDED` when exceeded.
 
 `SUCCESS` requires:
 - no `ready|in_progress` tasks and no unresolved blocking work;
-- required REQ/AC lifecycle verified;
-- every task and feature satisfies `tier-policy.md#tier-obligations`, including
-  any exact human checkpoint required for closure;
-- every task-linked product feature has latest task-plan `APPROVE`;
-- every such approval records the current positive Global Backbone Planning
-  Revision;
-- latest lint and `/mb-doctor --strict` pass;
+- current plans for all task-linked product features under the Fresh Feature
+  Tasking Boundary, no unresolved blocking findings and actual readiness;
+- each development task and feature has a valid disposition under tier policy
+  `#closure-authority`, with binding project checkpoints respected;
+- required REQ/AC outcomes are evidenced or explicitly accepted with
+  incomplete verification. Preserve `implemented` for incompletely verified
+  results. Disclose their scope, open checks and accepted risks with `SUCCESS`;
 - run protocol and authoritative task records agree.
 
 Allowed terminal states remain exactly:
@@ -286,8 +280,8 @@ terminal result in `.protocols/AUTONOMOUS-RUN/status.md`:
 - on halt, write the state, reason, evidence paths, any unresolved operator
   questions, and exact resume command; do not claim partial coverage as
   completion;
-- on success, write `SUCCESS` and report the closed queue and final gate
-  evidence.
+- on success, write `SUCCESS` and report the closed queue, actual verification
+  and any accepted gaps. State the next recommended step or completion.
 
 The missing-workflow branch above is response-only because that invocation
 neither creates, reuses, nor changes a run protocol.

@@ -13,6 +13,7 @@ specs, or canonical SDD design specs.
 </objective>
 
 <input_contract>
+Apply `.memory-bank/workflows/execute-loop.md#workflow-discretion`.
 Require `$ARGUMENTS` with one `FT-<NNN>`. Do not auto-select a feature. If the
 ID is absent, ask for it in interactive mode. In unattended flow, halt before
 any write with `HALT_CLARIFICATION_REQUIRED` and report:
@@ -67,33 +68,35 @@ revalidation change after evidenced material risk. Do not invent alternatives
 when authority permits one result.
 
 Interactive flow presents viable alternatives and waits only when an operator
-decision remains. Unattended flow records the recommended option, basis,
-consequences, work surface, exact question, owner, and resume route, then returns
+decision remains. On such a decision, unattended flow records the recommended
+option if any, basis, consequences, work surface, exact question, owner and resume route, then returns
 the caller's existing `HALT_CLARIFICATION_REQUIRED` or
 `HALT_BLOCKING_QUESTIONS`; it never accepts the recommendation. An existing
 authoritative decision may be applied without asking again.
 </operator_decisions>
 
 <required_outputs>
-Create or update only `.protocols/FT-<NNN>/clarification.md` plus the target
-feature doc. Do not create a separate decision log or triage report.
+Edit only the affected feature and, when needed for resumption,
+`.protocols/FT-<NNN>/clarification.md`. No separate log or triage report.
 
-Record each finding, its semantic basis, the option analysis above, remaining
+Report each finding, its semantic basis, the option analysis above, remaining
 decision, `Design impact: none|feature_design_stale|global_design_stale|blocked`,
 `Behavior spec impact: none|refresh_recommended`, and immediate route. Name only
-evidenced likely consumers; `/spec-redesign` owns exact affected features and
-the `none|bounded|global` verdict.
+evidenced likely consumers. `/spec-redesign` owns the rules for determining
+exact impact (`none|bounded|global`). Flag an affected plan for reconciliation under
+`.memory-bank/workflows/execute-loop.md#planning-redesign-boundary`.
+Preserve stale-plan markers until actual reconciliation.
 
 After every accepted answer:
-- append a dated `## Clarifications` entry in the feature;
+- keep a concise dated `## Clarifications` entry for related decisions;
 - apply it to the relevant behavior, actor, data, NFR, edge-case, terminology,
   dependency, or verification section;
 - keep every affected acceptance block linked to at least one existing
   governing `REQ-*` through its exact `- REQ: REQ-<NNN>[, ...]` line;
 - remove contradictory wording;
-- increment `clarification_questions` when a question was asked.
+- if tracking `clarification_questions`, count only actual questions.
 
-If no feature change is required, record the validated basis and route without
+If no feature change is required, report the validated basis and route without
 adding clarification text or metadata. If the resolved finding invalidates
 linked design, preserve `spec_design_links` as historical routing evidence, set a
 misleading `spec_design_status: complete|not_required` to `blocked`, and note
@@ -119,8 +122,7 @@ for unchanged behavior.
 </validation>
 
 <handoff_contract>
-Route to the command owning the first canonical artifact or execution surface
-that must change:
+Recommend the owner of the first artifact or execution surface needing repair:
 - product target, accepted scope, REQ, or pass/fail decision -> `/write-prd`;
 - feature wording, local design reconciliation, task scope/tier/dependencies,
   or planning/proof contract -> `/feature-to-tasks FT-<NNN>`;

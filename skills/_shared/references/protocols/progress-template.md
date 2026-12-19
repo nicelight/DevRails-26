@@ -17,6 +17,7 @@ status: active
 ## Claim-linked RED / GREEN (T2/T3)
 - attempt:
 - applicability: applicable | not applicable
+- skipped probes or gaps (if any):
 - accepted claim locator(s):
 - accepted not-applicable reason and alternative proof:
 - RED command/probe:

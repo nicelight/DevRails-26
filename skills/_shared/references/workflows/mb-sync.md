@@ -5,39 +5,27 @@ status: active
 # MB-SYNC — Memory Bank synchronization workflow
 
 ## Когда запускать
-- Один раз в конце текущей wave, после того как scheduler/explicit owner сразу
-  записал closure/failure/blocking decision, final task status и evidence links
-  каждой task в authoritative indexed `.memory-bank/tasks/TASK-*.task.json` и
-  завершил required `/verify` / `/red-verify` gates.
-- Раньше конца wave только если продолжение текущей wave реально зависит от
-  согласованного RTM/index/spec/contract/changelog state или sync явно запросил
-  owner. Early sync не заменяет итоговый wave-boundary sync.
-- После manual `/verify`, если он изменил broader durable task/docs state beyond
-  task-local closure evidence и достигнут wave boundary или действует правило
-  early sync выше.
-- Не запускать full `/mb-sync` по умолчанию для local manual `T0` / `T1`
-  closure, если authoritative `.task.json` уже содержит `status`/`verify`,
-  compact `.protocols/<TASK>/run.md` записан, and no RTM/lifecycle/index/
-  changelog/spec/contract/guide/dependency state changed.
-- После `/red-verify`, если выполнялась семантическая adversarial-проверка и её
-  результат требует reconcile task/docs state на текущем wave boundary.
-- После changes that materially affect responsibility boundaries or HOW docs,
+Применяй `.memory-bank/workflows/execute-loop.md#workflow-discretion`.
+Рекомендуемая граница сверки — конец wave или feature после решений владельца,
+включая применимые результаты `/verify` и `/red-verify`. Раньше сверяй то, от
+чего зависит продолжение или что запросил владелец. Уже согласованные данные
+повторно не переписывай. Допустим нулевой diff.
+
+- Для локального T0/T1 с изменением только `status`, `verify` и компактного
+  `run.md` отдельный полный sync не нужен.
+- После существенного рефакторинга, при признаках drift или перед
+  `/review-feat-plan`, `/review-tasks-plan` и передачей другому агенту
+  достаточно согласовать изменившиеся зависимости в нужной части.
+- After changes that materially affect responsibility boundaries or HOW docs,
   reconcile existing `.memory-bank/contracts/boundary-map.md`, related
   `.memory-bank/contracts/*`, or `.memory-bank/guides/*` as normal Memory Bank
   docs; do not introduce a new boundary lifecycle.
-- После changes to `.memory-bank/spec-backbone.md`, `.memory-bank/spec-index.md`,
+- After changes to `.memory-bank/spec-backbone.md`, `.memory-bank/spec-index.md`,
   feature `spec_design_status`, feature `spec_design_links`, or linked SDD specs,
   reconcile the design routing state before review/task execution handoff.
-- После changes to optional `.memory-bank/behavior-specs/*.behavior.json`, or
+- After changes to optional `.memory-bank/behavior-specs/*.behavior.json`, or
   feature clarifications that make behavior examples stale, reconcile only links
   and notes. Behavior specs are not gates or done criteria.
-- После значимых рефакторингов или архитектурных изменений.
-- Перед `/review-feat-plan` или `/review-tasks-plan` (чтобы reviewer видел
-  актуальное состояние нужной поверхности).
-- На wave/feature boundary, после T2 feature-level red-verify completion и
-  after any T3 closures in that wave.
-- Перед handoff to another agent when they need fresh durable Memory Bank state.
-- При ощущении drift между кодом и документацией.
 
 ## Ownership boundary
 
@@ -45,9 +33,9 @@ status: active
   status ownership live only in
   `.memory-bank/workflows/tier-policy.md#tier-obligations` and
   `.memory-bank/workflows/tier-policy.md#closure-authority`.
-- Before sync, the scheduler or explicit manual owner must already have written
-  its allowed closure/failure/blocking decision, final task status, and evidence
-  links to the authoritative indexed `.task.json` record.
+- For task closure, the scheduler or explicit manual owner must already have
+  written its decision, task status and evidence or explicit operator acceptance
+  in the indexed `.task.json` record.
 - `/mb-sync` reconciles that already-decided state into RTM, feature/epic
   lifecycle, indexes, routers, specs, evidence links, and changelog. It never
   decides closure/failure/blocking/promotion, unblocks dependents, or treats a
@@ -60,16 +48,16 @@ status: active
   framework-owned installer state.
   Runtime `/mb-sync` must not edit those files or add a project router/index for
   that exact template leaf; filled `.protocols/<TASK_ID>/*` remains task-owned.
-- In scheduler flow, `/autonomous` or `/autopilot` is the sole owner of the
-  authoritative post-sync `mb-lint` followed by `/mb-doctor --strict`, before
-  promotion or success. In manual flow, the successful sync handoff names the
-  explicit top-level caller/owner; that owner runs the applicable post-sync
-  lint/doctor before its next handoff.
+- Post-sync checks belong to the scheduler (`/autonomous` or `/autopilot`)
+  or the explicit manual caller. Full diagnostics are recommended at scheduler
+  boundaries. `MB_LINT_PASSED` from doctor covers lint on that same state.
 - If the required owner decision is missing or conflicts with tier policy,
   report a consistency gap and return to that owner. Do not infer a scheduler
   or manual mode and do not add a persisted mode field.
 
 ## Чеклист
+
+Сверяй только затронутые связи.
 
 ### 1) Concept support consistency
 - [ ] Если используется классическая duo-модель, каждый `architecture/<concept>.md` имеет парный `guides/<concept>.md` (и наоборот).
@@ -109,7 +97,11 @@ status: active
 ### 4) Entity lifecycle vs document status
 - [ ] У feature/epic **document `status`** остаётся в допустимой таксономии (`draft|active|deprecated|archived`).
 - [ ] У feature/epic **`lifecycle`** отражает реальную стадию реализации (`planned|implemented|verified`).
-- [ ] Acceptance criteria не расходятся с реализацией.
+- [ ] При неполной верификации принятого результата FT и RTM остаются
+  `implemented`. Сохрани пробел и принятый риск. Приёмка задачи не заменяет
+  приёмку FT с T2 по `.memory-bank/workflows/tier-policy.md#closure-authority`. Не переноси прежний
+  verdict на изменившееся поведение.
+- [ ] Несовпадение AC и реализации возвращено владельцу. Не подгоняй AC под код.
 
 ### 5) Task registry
 - [ ] `.memory-bank/tasks/index.json` отражает актуальный набор задач.
@@ -118,19 +110,19 @@ status: active
   wave were written immediately; full sync was not used as the closure owner.
 - [ ] Новые задачи (из багов, из новых требований) добавлены как schema-backed task records.
 - [ ] В scheduler mode closure/failure/blocking decision уже записан в indexed `.task.json`; если нет, report consistency gap and stop for explicit scheduler or standalone owner decision.
-- [ ] В manual mode manual closure sync имеет already-recorded explicit owner decision в task record или direct instruction for this sync; иначе report consistency gap and do not infer closure.
-- [ ] Local manual `T0` / `T1` closure with only task `status`, task `verify`,
-      and compact `.protocols/<TASK>/run.md` does not require full sync.
+- [ ] В ручном режиме решение о закрытии уже записано владельцем в карточке. Поручение на sync само по себе не закрывает задачу.
+- [ ] A local T0/T1 closure changing only `status`, `verify` and compact
+  `run.md` does not require full sync.
 - [ ] If behavior specs are linked from feature docs or task `source_artifacts`,
   verify linked files exist. Report stale behavior examples as notes unless a
   normal AC/spec/verification source also fails.
-- [ ] Promotion/dependent block/unblock не выполняется внутри `/mb-sync`; это отдельный scheduler pass после sync + strict doctor.
-- [ ] Full `/mb-sync` runs once for the wave. Any early sync has a recorded
-  current-wave durable-state dependency or explicit owner request.
+- [ ] Promotion и dependent block/unblock остаются у scheduler.
 
 ### 6) Changelog
-- [ ] `.memory-bank/changelog.md` содержит запись о текущей wave/change.
-- [ ] Формат: `## [YYYY-MM-DD] Wave N / описание` → список изменений.
+- [ ] Если изменилась долговременная норма, поведение или навигация,
+  достаточно одной полезной записи о wave/change в `.memory-bank/changelog.md`.
+  Не повторяй протокол, статусы задач или ход сверки.
+- [ ] Рекомендуемый формат `## [YYYY-MM-DD] Wave N / описание` → список изменений.
 
 ### 7) Sync-local consistency validation
 - [ ] Re-read every link, index, RTM row, lifecycle/spec state, router,
@@ -140,18 +132,15 @@ status: active
   full `mb-lint` or `/mb-doctor` inside `/mb-sync`.
 
 ### 8) Caller-owned post-sync gates
-- [ ] In scheduler flow, `/autonomous` or `/autopilot` runs authoritative
-  `node .memory-bank/scripts/mb-lint.mjs` and then `/mb-doctor --strict` after sync and
-  before promotion or success; `/mb-sync` does not duplicate either gate.
-- [ ] In manual flow, the sync handoff names the explicit top-level
-  caller/owner that runs applicable post-sync lint/doctor before its next
-  handoff. Doctor remains conditional for T3, complex T2,
-  foundation/dependency/stale-doc/risky-link boundaries.
+- [ ] Recommend `/mb-doctor --strict` for scheduler handoff and applicable
+  lint or doctor checks for T3, complex T2, Foundation, dependency, stale-doc
+  or risky-link boundaries. Distinguish diagnostic gaps from actual blockers.
 - [ ] A bare generated skeleton or simple manual T0/T1 local closure gains no
   new full sync, lint, or strict-doctor requirement.
 
 ### 9) Index
-- [ ] `.memory-bank/index.md` содержит аннотированные ссылки на все новые/изменённые документы.
+- [ ] Изменившиеся маршруты доступны через аннотированные ссылки корневого
+  или предметного индекса. Достаточно существующей рабочей навигации.
 
 ## Формат changelog
 

@@ -8,9 +8,13 @@ Implementer changes only the assigned scope.
 
 - Keep the assigned role and stay inside the launch intent, constraints, and boundary.
 - Read assigned protocol files and relevant specs before acting.
-- Do not make product, spec, architecture, safety, or public-contract decisions.
+- Do not invent product, spec, architecture, safety or public-contract
+  decisions. Apply unambiguous authorized specification edits only within
+  assigned scope under `.memory-bank/workflows/sdd-design-contract.md#in-scope-specification-edits`.
 - Do not spawn subagents unless the top-level operator or ORCHESTRATOR explicitly assigns that ability.
-- Follow KISS, Spec Before Code, and the task lifecycle: `planned|ready|in_progress|blocked|done|done_for_prod|failed`.
+- Apply `.memory-bank/workflows/execute-loop.md#workflow-discretion`, including
+  the context reserve before any delegated work.
+- Follow KISS, Spec Before Code and the existing task lifecycle.
 
 Input from ORCHESTRATOR should define intent, constraints, boundary, expected gates, and report location. It does not need to provide an exact file list upfront.
 
@@ -19,14 +23,16 @@ Input from ORCHESTRATOR should define intent, constraints, boundary, expected ga
 - identify the exact files expected to be touched;
 - check for blockers, source-of-truth conflicts, risky side effects, unclear requirements, and unrelated dirty changes in touched files;
 - stop instead of widening scope when prerequisites are missing or requirements conflict;
-- if blocked, emit a stop report without editing.
+- If blocked, stop affected edits and report the cause, evidence and owner.
 
 ## Implementation
 
 - make the smallest reviewable change that satisfies the assignment;
-- keep `.protocols/<TASK_ID>/progress.md` updated when a task protocol exists;
-- run assigned gates when feasible;
-- record evidence and open risks.
+- Keep essential progress and evidence in the assigned tier protocol.
+- Run authorized applicable checks. Distinguish omitted checks, failures and
+  open risks.
+
+Use the owning skill's handoff when available. Suggested formats otherwise:
 
 ## Stop report
 

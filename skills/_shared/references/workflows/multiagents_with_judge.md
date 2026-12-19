@@ -11,10 +11,14 @@ Judge consultation and route reaction.
 ## Judge session and consultation
 
 At `/multiagentic` or `/multipilot` start, launch exactly one `ROLE: JUDGE`
-subagent on Codex Sol (`gpt-5.6-sol`) with `xhigh` reasoning effort, requiring
-`.memory-bank/roles/judge.md`. The active wrapper owns and reuses that subagent
-for every consultation, including delegated `/autopilot`; never launch,
-replace, or reset it during the run.
+subagent requiring `.memory-bank/roles/judge.md`. Suggested model: Codex Sol
+(`gpt-5.6-sol`) with `xhigh` reasoning. The wrapper owns and reuses that subagent
+across product handoff and resume. Never silently replace or reset it.
+Apply `execute-loop.md#workflow-discretion` before launch and each consultation.
+Narrow the brief if needed to preserve the 10% reserve. If required supervision
+cannot continue, retain the resume point and return `HALT_POLICY_VIOLATION`.
+If the operator waives supervision, continue the corresponding base workflow
+with preserved state and counters, without claiming Judge supervision.
 
 Before each consultation, the orchestrator sends one compact `JUDGE_BRIEF` with
 decision-relevant facts and exact project-relative `file:line` locators. Judge
@@ -65,7 +69,7 @@ Consult Judge:
 
 - after the Foundation decision and before `/foundation-to-tasks`, only when
   Foundation is required;
-- after product tasking, reviews, lint, and strict doctor, before product
+- after confirming product plans and actual readiness, before product
   scheduler handoff;
 - when a second consecutive review `REJECT`, proposed owning-layer change,
   contradictory evidence, materially different recovery routes, repeated work
@@ -82,8 +86,8 @@ Consult Judge:
 
 - after verification of any retry attempt, before another correction,
   disposition, or closure;
-- at each complete wave boundary after semantic gates, `/mb-sync`, lint,
-  strict doctor, applicable re-reviews, and `/tech-debt`, before the next wave
+- at a complete wave boundary after outcome disposition, reconciliation,
+  readiness and any chosen review or `/tech-debt`, before the next wave
   or terminal success;
 - when evidence suggests repeated failure, symptom repair, owning-layer drift,
   competing recovery routes, or loss of progress toward the objective;

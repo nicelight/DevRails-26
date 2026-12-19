@@ -294,17 +294,26 @@ function assertFreshBootstrap(target) {
 
   assert(
     grillMe.includes('design tree')
-      && grillMe.includes('The **frontier**')
+      && grillMe.includes('**frontier**')
       && grillMe.includes('Finding facts is the agent')
       && grillMe.includes('`.memory-bank/analysis/brief.md`')
       && grillMe.includes('load and apply the installed `creator-vibe` skill')
       && writePrd.includes('`.memory-bank/analysis/brief.md`')
-      && writePrd.includes('request `/grill-me`')
+      && writePrd.includes('`/grill-me`')
       && constitution.includes('`.memory-bank/analysis/brief.md`')
-      && executeLoop.includes('`/grill-me -> /constitution`'),
+      && executeLoop.includes('/grill-me') && executeLoop.includes('/constitution'),
     'Runtime discovery flow lost /grill-me mechanics or durable brief routing.',
   );
 
+  const tier = readTarget(target, '.memory-bank/workflows/tier-policy.md');
+  assert(
+    executeLoop.includes('## Workflow discretion') && executeLoop.includes('10%')
+      && [grillMe, autonomous, autopilot, exe, readTarget(target, '.agents/skills/mb-doctor/SKILL.md')]
+        .every((skill) => skill.includes('execute-loop.md#workflow-discretion'))
+      && tier.includes('operator_acceptance') && tier.includes('accepted_residual_risk')
+      && tier.includes('Operator acceptance (incomplete verification):'),
+    'Runtime discretion, context budget or incomplete verification contract is missing.',
+  );
   assert(
     sddContract.includes('## Evidence and authority')
       && sddContract.includes('## Canonical ownership and coverage')
@@ -322,12 +331,12 @@ function assertFreshBootstrap(target) {
       && executeLoop.includes('`bounded` preserves revision')
       && specRedesign.includes('Do not use revision mismatch as impact proof')
       && specRedesign.includes('Preserve task lifecycle, completed evidence')
-      && specAuto.includes('feature design never owns revision'),
+      && specAuto.includes('preserves Global Backbone `Planning Revision`'),
     'Runtime SDD workflows lost bounded redesign or Planning Revision ownership.',
   );
   assert(
     autopilot.includes('separate fresh Reviewer')
-      && autopilot.includes('Never reuse or resume the `/verify` child for `/red-verify`'),
+      && /Never reuse or\s+resume the `\/verify` child for `\/red-verify`/.test(autopilot),
     'Runtime autopilot lost independent functional and semantic reviewer contexts.',
   );
   assert(
@@ -338,7 +347,7 @@ function assertFreshBootstrap(target) {
   );
   assert(
     multiagentic.includes('Load `/autopilot` and its Judge section')
-      && multiagentic.includes('Delegate the queue to the installed')
+      && multiagentic.includes('installed `/autopilot`')
       && multiagentic.includes('single Judge session')
       && multiagentic.includes('existing Judge target')
       && multiagentic.includes('must not launch or replace it')
@@ -360,11 +369,9 @@ function assertFreshBootstrap(target) {
     'Runtime multiagentic overlay is incomplete or leaked into a base skill.',
   );
   assert(
-    multipilot.includes('Run an already reviewed and strict-ready product queue')
-      && multipilot.includes('installed `/autopilot` `SKILL.md`')
+    multipilot.includes('installed `/autopilot` `SKILL.md`')
       && multipilot.includes('multiagents_with_judge.md#judge-session-and-consultation')
       && multipilot.includes('`#autopilot-with-judge`')
-      && multipilot.includes('Delegate the queue to the installed `/autopilot`')
       && multipilot.includes('existing Judge target')
       && multipilot.includes('must not launch or replace')
       && multipilot.includes('Act as `/multipilot`')
@@ -377,9 +384,11 @@ function assertFreshBootstrap(target) {
       && specRedesign.includes('whose planning needs repair')
       && featureToTasks.includes('removes `PLANNING_RECONCILIATION_REQUIRED`')
       && reviewTasksPlan.includes('blocks review')
-      && autopilot.includes('makes only that')
-      && exe.includes('only the selected feature')
-      && autonomyPolicy.includes('only that feature is withheld')
+      && executeLoop.includes('Planning Revision: <N>')
+      && executeLoop.includes('REVIEWED_PLANNING_REVISION')
+      && [autopilot, exe, autonomyPolicy].every((text) => text.includes('execute-loop.md#fresh-feature-tasking-boundary'))
+      && exe.includes('PLANNING_RECONCILIATION_REQUIRED')
+      && autonomyPolicy.includes('that feature is withheld')
       && !autopilot.includes('every previous product task-plan approval is stale')
       && !exe.includes('every previous product task-plan approval is stale')
       && !autonomyPolicy.includes('makes every product task-plan approval stale'),
@@ -391,9 +400,7 @@ function assertFreshBootstrap(target) {
       && featureDoctor.includes('`/spec-redesign` owns')
       && reviewTasksPlan.includes('unresolved feature-related semantic finding to `/feature-doctor')
       && verify.includes('preserving the evidence-required functional')
-      && autonomous.includes("doctor's handoff in existing run state")
-      && autopilot.includes('persist its handoff')
-      && autonomyPolicy.includes('semantic finding through `/feature-doctor FT-<NNN>` before repair')
+      && [autonomous, autopilot, autonomyPolicy].every((text) => text.includes('/feature-doctor'))
       && executeLoop.includes('reported feature-related semantic findings'),
     'Runtime feature-doctor triage or autonomous recommendation contract is incomplete.',
   );
@@ -444,6 +451,9 @@ function assertSync(target) {
   managed.forEach((rel) => writeTarget(target, rel, `${snapshots.get(rel).trimEnd()}\n<!-- stale -->\n`));
 
   const projectFiles = new Map([
+    ['.memory-bank/constitution.md', '# Accepted project policy\n'],
+    ['.memory-bank/mbb/index.md', '# Local rules\n7. Refactor MB every 5–10 updates (split, merge, archive).\n'],
+    ['AGENTS.md.bak', readTarget(target, 'AGENTS.md.bak')],
     ['.memory-bank/tasks/index.json', '{"version":1,"tasks":[]}\n'],
     ['.memory-bank/contracts/boundary-map.md', '# Project boundary map\n'],
     ['.protocols/TASK-999-T1-FT-999-W1/run.md', '# Task-owned state\n'],
@@ -463,6 +473,12 @@ function assertSync(target) {
   rmSync(targetPath(target, 'PAPERCUTS/TECHDEBTS'), { recursive: true, force: true });
 
   const firstOutput = runInstaller(['--bootstrap', '--sync', '--target', target, '--yes']);
+  const oldGuide = snapshots.get('AGENTS.md').trimEnd() + '\n<!-- stale -->\n';
+  assert(
+    readTarget(target, 'AGENTS.md.bak.1') === oldGuide && firstOutput.includes('AGENTS.md.bak.1')
+      && firstOutput.includes('Перенесите') && firstOutput.includes('mbb/index.md сохранены'),
+    'Sync lost the previous guide or omitted project migration guidance.', firstOutput,
+  );
   snapshots.forEach((expected, rel) => {
     assert(readTarget(target, rel) === expected, `Full sync did not restore ${rel}.`, firstOutput);
   });
@@ -478,6 +494,7 @@ function assertSync(target) {
   assert(firstOutput.includes('[Sync report]'), 'Full sync omitted its report.', firstOutput);
 
   const secondOutput = runInstaller(['--bootstrap', '--sync', '--target', target, '--yes']);
+  assert(!existsSync(targetPath(target, 'AGENTS.md.bak.2')), 'Unchanged guide was backed up again.');
   snapshots.forEach((expected, rel) => {
     assert(readTarget(target, rel) === expected, `Idempotent sync changed ${rel}.`, secondOutput);
   });
@@ -513,6 +530,74 @@ function assertSync(target) {
   );
 }
 
+function assertTaskForms(target) {
+  const mb = '.memory-bank';
+  const docs = (rel, content) => writeTarget(target, `${mb}/${rel}`,
+    `---\ndescription: Fixture.\nstatus: active\n---\n${content}\n`);
+  docs('spec-backbone.md', '# Spec Backbone\n## Global Backbone Status\n- Status: minimal\n- Planning Revision: 1\n- Not applicable areas:\n  - storage: not_applicable - stateless');
+  docs('foundation.md', '# Foundation\n## Gate Anchors\n- Foundation Required: false\n- Foundation Requirement: REQ-000\n- Foundation Pseudo-Feature: FT-000\n- Foundation Gate Task: not_required');
+  docs('requirements.md', '# Requirements\n- REQ-001: fixture');
+  docs('features/FT-001-example.md', '# Feature\n## Acceptance Criteria\n### FT-001-AC-001\n- REQ: REQ-001\n- Criterion: visible\n- Verification: observe');
+  const schema = JSON.parse(readTarget(target, `${mb}/schemas/task.schema.json`));
+  const id = 'TASK-101-T1-FT-001-W1';
+  const record = {
+    id, title: 'Show fixture', status: 'ready', wave: 'W1', feature: 'FT-001',
+    tier: 'T1', reqs: ['REQ-001'], depends_on: [], verify: [],
+  };
+  assert(JSON.stringify(schema.required.slice().sort()) === JSON.stringify(Object.keys(record).sort()),
+    'Unexpected unconditional task fields.');
+  const proof = `${mb}/features/FT-001-example.md#FT-001-AC-001`;
+  const short = { ...record, source_artifacts: [proof] };
+  const full = {
+    ...short, touched_files: [], gates: [], docs: [], evidence_required: [],
+    normative_inputs: [], constraints: [], invariants: [], verification_targets: [],
+  };
+  const save = (card) => {
+    const file = `${card.id}.task.json`;
+    writeTarget(target, `${mb}/tasks/index.json`, JSON.stringify({ version: 1, tasks: [{ id: card.id, file }] }));
+    writeTarget(target, `${mb}/tasks/${file}`, JSON.stringify(card));
+  };
+  const check = (expected = 'MB_LINT_PASSED', error = false) => {
+    const result = runTargetScript(target, `${mb}/scripts/mb-doctor.mjs`, ['--strict', '--json']);
+    const report = JSON.parse(result.stdout);
+    assert(result.status === (error ? 1 : 0) && report.findings.some(({ code }) => code === expected),
+      `Expected deployed doctor finding ${expected}`, result.output);
+  };
+  save(full);
+  check();
+  save(short);
+  check();
+  save(record);
+  check('FEATURE_ACCEPTANCE_UNCOVERED', true);
+  for (const invalid of [{ gates: {} }, { docs: null }, { verify: undefined }]) {
+    save({ ...short, ...invalid });
+    check('MB_LINT_FAILED', true);
+  }
+  const t2 = {
+    ...short, id: id.replace('-T1-', '-T2-'), tier: 'T2', purpose: 'Show fixture', success_outcome: 'Visible',
+    touched_files: ['src/view.js'], normative_inputs: ['.memory-bank/architecture/system-architecture.md'],
+    verification_targets: ['FT-001-AC-001 fixture'], evidence_required: ['FT-001-AC-001 RED: absent; GREEN: visible'],
+  };
+  save(t2);
+  check();
+  save({ ...t2, evidence_required: undefined });
+  check('TASK_ACCEPTANCE_PROOF_MISSING', true);
+  save({ ...t2, touched_files: undefined });
+  check('TASK_HANDOFF_INCOMPLETE', true);
+
+  save({ ...short, status: 'done' });
+  writeTarget(target, `.protocols/${id}/run.md`, readTarget(target, `${mb}/templates/protocols/compact-run-template.md`));
+  check('TASK_COMPACT_VERDICT_MISSING', true);
+  save({ ...short, status: 'done', verify: [{
+    operator_acceptance: 'I accept the change.', unverified: ['Browser test'], accepted_residual_risk: ['Rendering regression'],
+  }] });
+  check('TASK_OPERATOR_ACCEPTANCE');
+  runInstaller(['--bootstrap', '--sync', '--target', target, '--yes']);
+  assertRuntimeParity(target);
+  assertCanonicalCopies(target);
+  check('TASK_OPERATOR_ACCEPTANCE');
+}
+
 try {
   assertCollisionSafety();
   assertDiscoveryCommandMigration();
@@ -523,12 +608,31 @@ try {
   assertRuntimeParity(target);
   assert(!existsSync(targetPath(target, '.memory-bank')), 'Install-only created Memory Bank.');
 
-  runInstaller(['--bootstrap', '--target', target, '--yes']);
+  const original = '# My project\r\n\r\n## Docs First\r\nUse approved rules.\r\n';
+  writeTarget(target, 'AGENTS.md', original);
+  const output = runInstaller(['--bootstrap', '--target', target, '--yes']);
+  assert(readTarget(target, 'AGENTS.md.bak') === original && output.includes('AGENTS.md.bak'),
+    'Bootstrap did not preserve the complete project guide.', output);
   assertFreshBootstrap(target);
+  assertTaskForms(target);
   assertSync(target);
 
   const skeletonOnlyTarget = join(tempRoot, 'skeleton-only');
-  runInstaller(['--bootstrap-only', '--target', skeletonOnlyTarget, '--yes']);
+  const guide = read(join(referenceRoot, 'deployable', 'AGENTS.md'));
+  const mixed = guide + '\n## Preserved Previous AGENTS.md\n\n' + original;
+  writeTarget(skeletonOnlyTarget, 'AGENTS.md', mixed);
+  writeTarget(skeletonOnlyTarget, 'CLAUDE.md', mixed);
+  writeTarget(skeletonOnlyTarget, 'GEMINI.md', original);
+  const bootstrapOnly = runInstaller(['--bootstrap-only', '--target', skeletonOnlyTarget, '--yes']);
+  assert(
+    readTarget(skeletonOnlyTarget, 'AGENTS.md.bak') === mixed
+      && readTarget(skeletonOnlyTarget, 'AGENTS.md') === guide
+      && readTarget(skeletonOnlyTarget, 'CLAUDE.md') === guide
+      && readTarget(skeletonOnlyTarget, 'GEMINI.md') === original
+      && bootstrapOnly.includes('Перенесите нужные правила из AGENTS.md.bak')
+      && !bootstrapOnly.includes('Следующий шаг: /start'),
+    'Bootstrap-only failed to preserve project guidance or gave incorrect handoff.', bootstrapOnly,
+  );
   assert(existsSync(targetPath(skeletonOnlyTarget, '.memory-bank/tasks/index.json')), 'Bootstrap-only omitted Memory Bank.');
   runtimeRoots.forEach((runtimeRoot) => {
     assert(runtimeSkillNames(skeletonOnlyTarget, runtimeRoot).length === 0, 'Bootstrap-only installed runtime skills.');

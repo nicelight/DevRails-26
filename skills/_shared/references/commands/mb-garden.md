@@ -1,5 +1,5 @@
 ---
-description: Регулярное обслуживание Memory Bank: линт, чистка, архивация, устранение drift.
+description: Обслуживание Memory Bank при изменениях или признаках drift.
 status: active
 ---
 # /mb-garden — Memory Bank maintenance
@@ -12,6 +12,8 @@ mechanical links, indexes и routers. Semantic, destructive и owner-owned
 
 <process>
 
+Примени `.memory-bank/workflows/execute-loop.md#workflow-discretion`.
+Ограничь сверку запросом и признаками drift.
 ## 1) Read-only scan и classification
 
 - Сначала проведи read-only scan. До классификации findings ничего не меняй.
@@ -32,8 +34,8 @@ mechanical links, indexes и routers. Semantic, destructive и owner-owned
 - Сверь `.memory-bank/skills/index.md` с реально установленными
   `.agents/skills/*/SKILL.md` и `.claude/skills/*/SKILL.md`. Реестр должен
   использовать canonical runtime command names без второй alias/package surface.
-- Если есть `.memory-bank/scripts/mb-lint.mjs`, initial lint можно использовать как
-  read-only источник findings. Он не заменяет final lint после edits.
+- `node .memory-bank/scripts/mb-lint.mjs` можно использовать как read-only
+  источник findings. Он отражает состояние на момент запуска.
 - Раздели findings на две группы:
   - automatic: только stale/broken links и несогласованные index/router entries,
     для которых существует один однозначный target и не требуется менять смысл;
@@ -69,7 +71,7 @@ mechanical links, indexes и routers. Semantic, destructive и owner-owned
 - Внутри read-only-first, automatic-only и bounded-write ограничений агент
   выбирает search/read order, инструменты, inspection depth, способ grouping
   findings, batch или последовательную mechanical mutation и минимальный набор
-  достаточных проверок до final lint.
+  достаточных проверок.
 - Не выполняй scan, edit или validation только ради заполнения процесса.
   Останавливайся, когда automatic findings исчерпаны, а оставшиеся findings
   требуют owner decision или другого owning workflow.
@@ -78,25 +80,23 @@ mechanical links, indexes и routers. Semantic, destructive и owner-owned
 
 - Cosmetic или mechanical garden cleanup сам по себе не запускает `/mb-sync`.
 - Если finding требует broader durable-state reconciliation уже принятого owner
-  decision, останови дальнейшую garden mutation и верни handoff существующему
-  `/mb-sync` как отдельному owner. Не вызывай и не пересказывай его contract.
-- Если до такого handoff garden уже сделал mechanical edits, всё равно выполни
-  final lint по итоговому garden-owned state.
+  decision, передай затронутую часть для согласования по `/mb-sync`.
+  Не принимай решений вне полномочий garden.
 
 ## 5) Final validation
 
-- После любого фактического garden edit запусти final
-  `node .memory-bank/scripts/mb-lint.mjs` по полностью изменённому final state, если script
-  доступен. Если он недоступен, явно укажи это в handoff. Initial lint не
-  считается final validation.
+- После фактических правок рекомендуется
+  `node .memory-bank/scripts/mb-lint.mjs` на итоговом состоянии.
+  `MB_LINT_PASSED` от doctor на том же состоянии покрывает lint.
+  Initial lint не подтверждает состояние после правок.
 - `mb-doctor` запускай только на уже существующей readiness/risk boundary:
   default mode как health check, когда он релевантен; `--strict` — только после
   появления реальной executable queue и перед scheduler/autopilot execution.
   Readiness findings принадлежат doctor; не дублируй его checks и не создавай
   applicability matrix.
-- Не запускай review по расписанию или только из-за garden run. Concrete
-  planning/spec/task drift направляй существующему `/review-feat-plan` или
-  `/review-tasks-plan`, когда finding принадлежит их review scope.
+- Не запускай review по расписанию или только из-за garden run. При
+  подтверждённом drift можно рекомендовать `/review-feat-plan` или
+  `/review-tasks-plan` в пределах их полномочий.
 
 ## 6) Handoff
 
@@ -105,5 +105,5 @@ mechanical links, indexes и routers. Semantic, destructive и owner-owned
 - Отдельно перечисли unresolved blockers и точный owner/resume route.
 - Невыполненные archive/move/delete/merge items являются blockers, а не
   reported changes.
-- Для чисто cosmetic/mechanical cleanup явно укажи, что `/mb-sync` не нужен.
+- Укажи один рекомендуемый следующий шаг или завершение.
 </process>

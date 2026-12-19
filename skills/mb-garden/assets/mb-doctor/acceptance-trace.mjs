@@ -42,7 +42,7 @@ export function createAcceptanceTraceChecks(context) {
   } = context.readers;
   let featureAcceptanceCache;
 
-  function checkFeatureAcceptanceTrace(records) {
+  function checkFeatureAcceptanceTrace(records, hasOperatorAcceptance) {
     const productRecords = records.filter((record) => (
       typeof record.task.feature === 'string'
       && FT_ID_RE.test(record.task.feature)
@@ -193,7 +193,7 @@ export function createAcceptanceTraceChecks(context) {
         }
       }
   
-      if (record.task.status !== 'done') continue;
+      if (record.task.status !== 'done' || hasOperatorAcceptance(record.task)) continue;
       const governed = proof.filter((entry) => entry.hasContract && entry.valid);
       if (!governed.length) continue;
   
@@ -307,8 +307,8 @@ export function createAcceptanceTraceChecks(context) {
     const verification = readTextIfFile(verificationRel);
     if (
       !(
-        hasConcreteBulletFieldContainingId(progress, 'accepted claim locator(s)', acId)
-        || hasConcreteBulletFieldContainingId(progress, 'accepted claim locator', acId)
+        hasConcreteBulletField(progress, 'accepted claim locator(s)', acId)
+        || hasConcreteBulletField(progress, 'accepted claim locator', acId)
       )
       || !includesExactId(verification, acId)
     ) return false;
@@ -460,18 +460,12 @@ export function createAcceptanceTraceChecks(context) {
     return Boolean(match && isConcreteHandoffValue(match[1]));
   }
   
-  function hasConcreteBulletField(text, label) {
-    const match = String(text ?? '').match(new RegExp(`^-\\s*${escapeRegExp(label)}:\\s*(.+)$`, 'im'));
-    return Boolean(match && isConcreteHandoffValue(match[1]));
-  }
-  
-  function hasConcreteBulletFieldContainingId(text, label, id) {
-    const match = String(text ?? '').match(new RegExp(`^-\\s*${escapeRegExp(label)}:\\s*(.+)$`, 'im'));
-    return Boolean(
-      match
-      && isConcreteHandoffValue(match[1])
-      && includesExactId(match[1], id)
-    );
+  function hasConcreteBulletField(text, label, id) {
+    const field = new RegExp(`^-[ \\t]*${escapeRegExp(label)}:[ \\t]*(.+)$`, 'gim');
+    for (const [, value] of text.matchAll(field)) {
+      if (isConcreteHandoffValue(value) && (!id || includesExactId(value, id))) return true;
+    }
+    return false;
   }
 
   function readTextIfFile(rel) {

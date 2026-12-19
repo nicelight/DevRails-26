@@ -51,10 +51,9 @@ Explorer does not resolve product, acceptance, architecture, contract,
 storage/state, security, tier, task-boundary, dependency, or verification
 ambiguity.
 
-Record every unresolved branch or competing canonical route under `Gaps / stop
-conditions`. When the operator can decide it, the caller must interview the
-operator under the owning workflow before proceeding. A recommendation,
-default, or silence is not acceptance.
+Return material gaps and competing canonical routes under `Gaps / stop
+conditions`. The caller applies
+`.memory-bank/workflows/execute-loop.md#operator-decision-boundary`.
 </operator_decisions>
 
 <agent_discretion>
@@ -126,7 +125,8 @@ For each row:
 
 Use `read_full` for workflow-mandatory sources, small JSON task cards, and
 short specs. Focused ranges are allowed for large documents and code files.
-Estimate read size approximately. Keep output within about 1500 tokens; when
+Estimate reads within the caller’s budget, accounting for the 10% reserve
+when delegating under `.memory-bank/workflows/execute-loop.md#workflow-discretion`. Keep output within about 1500 tokens; when
 mandatory reads exceed the downstream budget, keep them all, split them into
 ordered batches, and return `Status: gaps` with the budget issue.
 

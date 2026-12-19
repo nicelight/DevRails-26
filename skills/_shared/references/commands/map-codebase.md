@@ -11,8 +11,11 @@ status: active
 
 <process>
 
-1) Создай `.tasks/TASK-MB-MAP/`.
-2) Выбери минимально достаточную тактику discovery по фактическому размеру и
+Примени `.memory-bank/workflows/execute-loop.md#workflow-discretion`.
+Актуальный baseline можно использовать повторно. Для локального изменения
+достаточно подтвердить затронутую часть и её связи.
+
+1) Выбери минимально достаточную тактику discovery по фактическому размеру и
 структуре repository:
 - для малого repository или очевидного полного read set используй direct reads
   одним агентом;
@@ -24,11 +27,10 @@ status: active
 - поисковые globs должны матчиться, а evidence должно покрывать применимые code,
   config, CI/tooling, data/state и test surfaces.
 
-Записывай substantive mapping evidence и отчёты в `.tasks/TASK-MB-MAP/`
-независимо от выбранной тактики.
+Развёрнутые свидетельства при необходимости сохраняй в `.tasks/TASK-MB-MAP/`.
+В `.memory-bank/` обновляй только изменившиеся факты и навигацию.
 
-3) Синтезируй evidence-backed as-is current-state baseline `.memory-bank/` по
-чеклисту:
+2) Для baseline применимы следующие области:
 - product
 - architecture (C4)
 - spec-index / spec-backbone / glossary / invariants (только для регистрации
@@ -52,7 +54,7 @@ events/background work, writers/state paths, runtime entrypoints и proof paths
 >
 > Маппинг = **as-is документация** по evidence, а не планирование.
 
-4) Проверь качество baseline:
+3) Проверь качество baseline:
 - отдели facts от inferences и явно привяжи их к evidence;
 - противоречия, недоказанные выводы и неполное покрытие запиши как
   `needs verification` / unresolved evidence;
@@ -68,12 +70,11 @@ events/background work, writers/state paths, runtime entrypoints и proof paths
   unresolved для её downstream owner. Не создавай второй dependency graph или
   обязательный artifact для этого разделения.
 
-5) Заверши immediate handoff:
+4) Заверши immediate handoff:
 - если authoritative PRD/delta уже передан вызывающим workflow, сохрани его как
   downstream input и не спрашивай повторно; верни invoking workflow/current PRD
   owner ссылки на baseline вместе с тем же переданным PRD/delta;
-- если PRD/delta не передан, заверши as-is baseline, запроси его у оператора и
-  остановись;
-- не воспроизводи дальнюю downstream chain и не переходи к roadmap, task
-  generation или execution из `/map-codebase`.
+- если для продолжения нужен отсутствующий PRD/delta, предложи передать его
+  для `/write-prd`. Если поручен только маппинг, сообщи о его завершении.
+  Планирование остаётся у владельца продуктовой задачи.
 </process>

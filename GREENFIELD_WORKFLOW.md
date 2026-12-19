@@ -1,6 +1,9 @@
 # Greenfield Manual + Autopilot Workflow
 
-Эта Mermaid-схема показывает happy path для greenfield проекта: сначала ручная подготовка Memory Bank и JSON task queue, затем выбор между ручным исполнением задач и `/autopilot`.
+Схема показывает рекомендуемый маршрут нового проекта. Стрелки подсказывают
+следующий шаг. Этапы можно сочетать или пропускать в пределах поручения.
+Ревью планов рекомендовано на всех уровнях риска, включая автономную работу.
+При готовых требованиях можно начать с Constitution или PRD.
 
 ```mermaid
 flowchart TD
@@ -9,30 +12,37 @@ flowchart TD
   constitution --> writePrd["/write-prd"]
   writePrd --> specInit["/spec-init"]
   specInit --> prd["/prd-to-features"]
-  prd --> reviewFeat{"High-risk / large work?"}
+  prd --> reviewFeat{"Полезно ревью декомпозиции?"}
   reviewFeat -- "да" --> reviewFeatPlan["/review-feat-plan"]
   reviewFeat -- "нет" --> specDesign["/spec-design"]
   reviewFeatPlan --> specDesign
 
   specDesign --> foundation{"Нужен executable baseline?"}
   foundation -- "да" --> foundationTasks["/foundation-to-tasks"]
-  foundationTasks --> foundationDoctor["/mb-doctor --strict<br/>foundation/task-queue"]
+  foundationTasks --> foundationDoctor["Рекомендуется /mb-doctor --strict<br/>foundation/task-queue"]
   foundationDoctor --> foundationExec["/exe + /verify<br/>FT-000 до final gate done"]
   foundationExec --> tasking["/feature-to-tasks FT-001"]
   foundation -- "нет" --> tasking
 
-  tasking --> reviewTasks["/review-tasks-plan<br/>FT-001<br/>contract readiness"]
-  reviewTasks --> doctorNeeded{"T3, autonomous/autopilot handoff,<br/>or complex T2/foundation/dependency/<br/>stale-doc/risky-link?"}
+  tasking --> currentPlan["План FT-001 согласован с текущей Planning Revision"]
+  currentPlan --> reviewTasks{"Нужен независимый /review-tasks-plan?"}
+  reviewTasks -- "да" --> reviewPlan["Ревью FT-001 и устранение существенных замечаний"]
+  reviewTasks -- "нет" --> doctorNeeded
+  reviewPlan --> doctorNeeded{"T3, autonomous/autopilot handoff,<br/>or complex T2/foundation/dependency/<br/>stale-doc/risky-link?"}
   doctorNeeded -- "да" --> doctor["/mb-doctor<br/>feature/task-queue"]
   doctorNeeded -- "нет" --> mode
   doctor --> mode{"Как выполнять JSON task queue?"}
 
   mode -- "Manual" --> exec["/exe<br/>TASK-NNN-TN-FT-NNN-WN"]
   exec --> fastLane{"T0/T1 fast-lane?<br/>explicit owner + compact evidence"}
-  fastLane -- "да" --> localDone["Task done<br/>compact evidence / no-runnable-check note"]
+  fastLane -- "да" --> localDone["Task done<br/>достаточные локальные результаты"]
   fastLane -- "нет / T2-T3 / uncertainty" --> verify["/verify<br/>TASK-NNN-TN-FT-NNN-WN"]
   localDone --> more
-  verify --> redTask{"Нужен semantic pass?"}
+  verify -- "остался пробел" --> risk{"Оператор принял результат и риск?"}
+  risk -- "да" --> accepted["Закрытие с неполной проверкой<br/>без PASS и verified"]
+  risk -- "нет" --> open["Оставить результат открытым"]
+  accepted --> sync
+  verify -- "подтверждено" --> redTask{"Рекомендуемая смысловая проверка"}
   redTask -- "T3 task" --> redVerify["/red-verify<br/>TASK-NNN-TN-FT-NNN-WN"]
   redTask -- "T2 feature completion" --> redFeature["/red-verify --feature<br/>FT-NNN"]
   redTask -- "нет" --> sync["/mb-sync<br/>boundary when needed"]
@@ -48,20 +58,29 @@ flowchart TD
   scheduler --> terminal{"Queue terminal?"}
   terminal -- "done" --> done
   terminal -- "blocked / failed" --> repair["Исправить findings:<br/>task records / specs"]
-  repair --> reviewTasks
+  repair --> tasking
 ```
 
-`/autonomous` owns the bounded FT-000 phase shown above; `/autopilot` begins
-only at the reviewed product queue and never executes Foundation tasks.
-`/autonomous` tasks one product feature per isolated child context and reviews
-it in a separate fresh context before selecting the next feature.
+`/autonomous` ведёт подготовку продукта и при необходимости исполняет
+`FT-000`. Готовую продуктовую очередь он передаёт `/autopilot`.
+Актуальность плана определяется по его содержанию и ревизии. Отдельный
+контекст для каждой фичи и независимое ревью полезны для сложной работы.
+При делегировании расчёт нагрузки должен оставлять свободными минимум 10%
+полного окна исполнителя после выполнения.
+
 Canonical `/autopilot` and `/autonomous` execution is sequential. Experimental
 parallel execution is available only through explicit `--experimental-parallel`
 with isolated worktrees/sandboxes and pairwise-disjoint hard
 `runtime_context.write_boundary`; advisory `touched_files` does not prove
 independence.
 
-Within task planning, implementation, testing, and verification, agents choose
-their local tactics. A new material product/design/contract/task-boundary/tier/
-dependency/verification branch always returns to the operator; unattended mode
-halts with the existing clarification/blocking state and an exact resume route.
+Однозначные уточнения спецификации во время реализации вносятся напрямую
+в пределах полномочий. Агент сверяет влияние на планы и продолжает работу.
+Существенный архитектурный выбор без конкретного принятого решения требует
+остановки и вопроса оператору даже в автономном режиме.
+
+Пропуск проверки не равен приёмке. Если существенный пробел остаётся,
+закрыть результат можно с явным согласием оператора на неполную проверку
+и конкретный риск. Приёмка задачи не заменяет приёмку фичи. При продолжении
+агент учитывает уже выполненное и отменённое. В ответе остаётся следующий
+рекомендуемый шаг, точка возврата или сообщение о завершении поручения.

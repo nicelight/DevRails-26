@@ -10,12 +10,13 @@ Prepare enough evidence-backed product/domain framing after clarified
 without cutting across the wrong scenario, domain, lifecycle, or boundary.
 
 `/spec-init` is a decomposition-safety gate, not architecture design. Its result
-is `Pre-PRD Spec Status: ready_for_prd|blocked`; the global SDD backbone and
-Foundation Dev Path remain intentionally pending for `/spec-design` after
-`/prd-to-features`.
+is `Pre-PRD Spec Status: ready_for_prd|blocked`. Preserve any accepted global
+backbone and Foundation decision. Until initial design they remain pending.
 </objective>
 
 <input_contract>
+Apply `.memory-bank/workflows/execute-loop.md#workflow-discretion`.
+Reuse current framing and reconcile only changed decomposition inputs.
 Require `.memory-bank/prd.md` with all existing clarified-PRD markers:
 
 ```yaml
@@ -37,7 +38,7 @@ frame truthfully, stop and route to `/write-prd`.
 </input_contract>
 
 <glossary_gate>
-Before any other framing, inspect `.memory-bank/glossary.md`. It is unfilled if
+Inspect `.memory-bank/glossary.md`. It is unfilled if
 missing, empty, or placeholder-only. In that case populate it from the Product
 Brief, clarified PRD, and other authoritative project sources; otherwise
 reconcile existing terms with current evidence.
@@ -63,11 +64,11 @@ the glossary has no placeholders and its `spec-index.md` row matches it.
   `spec-backbone.md#Decomposition Inputs`. `/spec-init` does not create accepted
   module/change-unit nodes, dependency edges, or boundary contracts.
 - Do not turn a later architecture question into a product assumption. Record it
-  for `/spec-design` unless it blocks truthful L1-L3 decomposition now.
+  for initial design or applicable redesign unless it blocks decomposition now.
 </hard_invariants>
 
 <operator_decisions>
-If an unresolved product/domain branch can change actors, core scenarios,
+If an unresolved operator-owned branch can change actors, core scenarios,
 non-goals, entity/business-rule ownership, lifecycles, boundary hints,
 constraints, risks, or feature/epic cuts, ask the operator before setting
 `ready_for_prd`.
@@ -77,8 +78,8 @@ questions, explain decomposition impact, and optionally recommend an option.
 Do not run a fixed framing questionnaire. A recommendation is not a decision.
 Do not re-ask matters settled by authoritative PRD/Constitution/spec evidence.
 
-In unattended flow, use only an already accepted authoritative decision. If
-none exists, record the question and affected decomposition inputs, set
+In unattended flow, if a required operator decision is missing, record
+the question and affected decomposition inputs, set
 `Pre-PRD Spec Status: blocked`, and halt with `HALT_BLOCKING_QUESTIONS`.
 
 After every accepted answer, apply the decision to its existing owning
@@ -128,13 +129,11 @@ When `.memory-bank/user-scenarios.md` is created, preserve this minimum shape:
 - Notes:
 ```
 
-The review status is required only for a created scenario artifact. When a
-decomposition decision is scenario-sensitive, missing review state or
-`draft|blocked` scenarios are not authoritative: interactive flow asks an
-adaptive operator question, while unattended flow records the affected input,
-sets `Pre-PRD Spec Status: blocked`, and uses the existing blocking halt. If no
-decomposition decision depends on scenarios, do not create or demand a
-decorative scenario review.
+A created scenario artifact needs review status. Missing review or
+`draft|blocked` scenarios cannot settle a scenario-sensitive choice. Use
+another authoritative basis when sufficient, otherwise ask or halt with the
+affected input and `Pre-PRD Spec Status: blocked`. Do not require decorative
+scenario reviews.
 
 Keep `spec-index.md` to:
 - Purpose;
@@ -168,15 +167,15 @@ Keep `spec-backbone.md` parseable with:
 - Stop conditions:
 
 ## Handoff To /spec-design
-- Global Backbone Status: intentionally pending until /spec-design
-- Downstream readiness: tasking and autonomous execution wait for /spec-design
+- Global Backbone Status: pending before initial design, otherwise current status
+- Downstream readiness: tasking requires a ready backbone and Foundation path
 - Backbone areas to revisit:
 - Candidate specs:
 ```
 </required_outputs>
 
 <agent_discretion>
-After the mandatory glossary gate, choose evidence-reading order, tools,
+Choose evidence-reading order, tools,
 analysis shape, question grouping, and the minimum artifact set. Treat
 actors/scenarios, domain/lifecycle, constraints, non-goals, risks, boundaries,
 and invariants as coverage criteria rather than a mandatory sequence. Do not
@@ -191,16 +190,12 @@ scenario-sensitive inputs are reviewed or otherwise authoritative, accepted
 answers were applied consistently, the glossary is filled and its registry row
 is consistent, and no architecture/foundation decision was silently made.
 
-At this boundary, a non-strict doctor warning that Global Backbone Status is
-not ready is expected: `/spec-design` has not run yet.
+Before initial design, a non-strict doctor warning about global readiness is expected.
 </validation>
 
 <handoff_contract>
-In the final chat response, report the pre-PRD status, artifacts changed,
-decomposition inputs, blockers, and that global backbone/foundation readiness
-remains owned by `/spec-design`.
-
-- `ready_for_prd` -> `/prd-to-features`.
+Report framing status and changed inputs. Recommend the next applicable step:
+- `ready_for_prd` -> `/prd-to-features`;
 - `blocked` -> resolve the recorded product/domain decision through
   `/write-prd` or focused discussion, then rerun `/spec-init`.
 </handoff_contract>

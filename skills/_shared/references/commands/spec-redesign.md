@@ -11,10 +11,11 @@ surfaces. Do not replay initial architecture discovery.
 </objective>
 
 <input_contract>
+Apply `.memory-bank/workflows/execute-loop.md#workflow-discretion`.
 Require:
 - Global Backbone Status `complete|minimal` with positive `Planning Revision`;
 - the accepted change or exact unresolved operator decision;
-- current canonical specs, feature links, task plans/cards, and review evidence
+- current canonical specs, feature links, task plans/cards and any review evidence
   needed to trace consumers and planning impact;
 - `.memory-bank/workflows/sdd-design-contract.md`;
 - `.memory-bank/workflows/execute-loop.md#planning-redesign-boundary` and
@@ -56,7 +57,7 @@ they were preserved, exact affected features, Planning Revision before/after,
 and Foundation impact. If the impact boundary cannot be proved, return blocked
 without changing revision.
 
-Reconcile `bounded|global` affected features one at a time through the Fresh
+Route affected `bounded|global` plans to reconciliation under the Fresh
 Feature Tasking Boundary. For `bounded`, add
 `PLANNING_RECONCILIATION_REQUIRED` only to affected task-linked feature bodies
 whose planning needs repair; do not change feature frontmatter, Global Backbone
@@ -78,15 +79,14 @@ Apply Shared Validation from the SDD Design Contract, then verify:
 - task statuses, completed evidence, protocols, and unaffected approvals are
   unchanged;
 - every bounded feature whose planning needs repair has the marker and a
-  sequential reconciliation/review route; unaffected work remains eligible.
+  reconciliation route. Unaffected work remains eligible.
 </validation>
 
 <handoff_contract>
 Report changed contracts, impact verdict and evidence, Planning Revision
-before/after, affected features, Foundation impact, blockers, and one next
-command:
+before/after, affected features, Foundation impact, blockers and one recommendation:
 - `none` -> resume the prior owner;
 - `bounded|global` -> next affected `/spec-auto FT-<NNN>` when feature design
-  needs reconciliation, otherwise fresh `/feature-to-tasks FT-<NNN>`;
+  needs reconciliation, otherwise `/feature-to-tasks FT-<NNN>`;
 - blocked -> obtain the named decision/evidence and rerun `/spec-redesign`.
 </handoff_contract>

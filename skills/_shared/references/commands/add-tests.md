@@ -11,7 +11,9 @@ workflow of its own.
 </objective>
 
 <input_contract>
-Require one explicit `TASK-NNN-TN-FT-NNN-WN` that:
+Apply `.memory-bank/workflows/execute-loop.md#workflow-discretion` to
+permissions, omissions and the next step. Require one concrete
+`TASK-NNN-TN-FT-NNN-WN` that:
 - resolves uniquely through `.memory-bank/tasks/index.json`;
 - has `status: in_progress`;
 - has an outcome/AC/REQ/spec boundary covering the proposed test behavior.
@@ -29,22 +31,20 @@ configuration needed for the chosen check.
   outcome and inside hard allowed/forbidden scopes; record the deviation.
 - Do not weaken assertions, disable failures, introduce decorative tests, or
   substitute screenshots for behavior proof.
-- Do not create or modify `.memory-bank/testing/`; accepted shared testing-spec
-  changes route through `/spec-redesign`, Foundation detail through
-  `/foundation-to-tasks`, and feature detail through `/feature-to-tasks`.
+- For spec edits beyond the test assignment, recommend the existing owner:
+  `/spec-redesign` for shared changes, `/foundation-to-tasks` for Foundation
+  detail or `/feature-to-tasks` for product detail.
 - `/add-tests` does not own task closure or scheduler transitions.
 </hard_invariants>
 
 <operator_decisions>
 If useful coverage requires a new product behavior, contract, state/data,
 security/compatibility rule, task-boundary/tier change, external dependency, or
-verification-policy choice not already settled, stop and surface the exact
-decision.
-
-Interactive flow asks the operator and resumes only after the owning
-feature/spec/task plan is durably repaired. Unattended flow returns the blocker
-to the scheduler without choosing and names `/feature-to-tasks FT-<NNN>`,
-`/spec-redesign`, or `/feature-doctor FT-<NNN>` as the applicable resume route.
+verification-policy choice beyond authority, stop the affected work. This
+includes any material architectural fork without a settled concrete answer.
+Ask the operator or return the blocker to the unattended scheduler with
+the exact question and owning resume route. Resume once the governing
+decision is applied and relevant inputs are consistent.
 A recommendation is not an accepted decision.
 </operator_decisions>
 
@@ -61,20 +61,19 @@ category or put browser/e2e first.
 - exact commands/results and substantive artifacts in the existing task's
   tier-selected paths:
   - T0/T1 -> `.protocols/<TASK_ID>/run.md`;
-  - T2/T3 -> full protocol state plus `.tasks/<TASK_ID>/` evidence;
+  - T2/T3 -> current protocol and applicable `.tasks/<TASK_ID>/` evidence;
 - recorded actual test files, advisory deviations, hard-scope compliance,
   flakiness evidence when relevant, and remaining blockers.
 </required_outputs>
 
 <validation>
-Confirm the added tests fail for the meaningful regression they target when
-practical, pass against the implementation, prove the task-scoped outcome, and
-do not authorize or encode an unresolved product/design decision.
+Prefer observing the meaningful regression fail and the implementation
+pass. Report actual coverage and unverified behavior separately. Never
+authorize or encode an unresolved product/design decision.
 </validation>
 
 <handoff_contract>
-Return immediately to `/exe`, `/verify`, the scheduler, or the explicit task
-owner under `.memory-bank/workflows/tier-policy.md#closure-authority`.
-Out-of-scope coverage routes to normal `/feature-to-tasks FT-<NNN>` planning
-instead of being smuggled into the current task.
+Return evidence to the executor, verifier, scheduler or explicit task owner
+under `.memory-bank/workflows/tier-policy.md#closure-authority`.
+Recommend the relevant planning owner for out-of-scope coverage.
 </handoff_contract>

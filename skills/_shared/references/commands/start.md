@@ -1,13 +1,13 @@
 ---
-description: Default DevRails entrypoint when the first operator prompt names no skill and implies no unambiguous workflow action; resolves current durable state and routes one owning skill.
+description: Resolve the next useful DevRails action from the request and durable project state when the workflow route is unclear.
 status: active
 ---
 # /start — Resolve next workflow owner
 
 <objective>
-Resolve the current authoritative workflow state and invoke exactly one next
-owning skill. If no route or target is authoritative, ask one focused operator
-question and stop.
+Resolve the current state and recommend the next useful action. Continue
+within the assignment when authorized. Ask a focused question only for a
+missing decision outside your authority.
 </objective>
 
 <input_contract>
@@ -29,7 +29,8 @@ bootstrap logic, copy helpers, install dependencies, or create the skeleton.
 After external bootstrap, rerun `/start`.
 
 When `.memory-bank/` exists, read `.memory-bank/index.md`,
-`.memory-bank/workflows/execute-loop.md#interactive-mode-you-stay`, and only
+`.memory-bank/workflows/execute-loop.md#workflow-discretion`,
+the interactive route as needed, and only
 the product, PRD, baseline, spec/foundation, feature, task, review, protocol, or
 handoff records needed to resolve the current incomplete boundary. File
 existence and conversation memory are not workflow state; use authoritative
@@ -41,25 +42,24 @@ statuses, verdicts, Planning Revision, dependencies, and durable handoffs.
   its mutations and handoff.
 - Select no unattended mode without an explicit operator instruction.
 - Do not create roadmap or task state without a clarified PRD/delta.
-- Do not bypass an existing review, Foundation, dependency, doctor, tier, or
-  operator-decision gate.
-- Do not choose among multiple eligible features or tasks without an
-  authoritative target.
+- Respect scope, dependencies, Foundation, project policy and material
+  architecture stops. A suggested review or diagnostic is not a prerequisite.
+- Choose among eligible targets only within delegated scope.
 </hard_invariants>
 
 <routing_contract>
-Prefer a valid unfinished durable handoff or resume route. Otherwise select the
-first incomplete boundary in the interactive execute-loop whose prerequisites
-are satisfied. Substantial existing code without a current evidence-backed
-baseline routes to `/map-codebase` before new product planning.
+Resume a valid unfinished handoff within the request. Check current planning
+under `.memory-bank/workflows/execute-loop.md#fresh-feature-tasking-boundary`,
+the card, actual changes and unresolved decisions. Preserve explicit skips
+and operator-accepted gaps. For new planning on substantial existing code,
+`/map-codebase` can supply missing baseline evidence.
 
-Invoke the one selected owning skill and stop routing. If the owner or target
-depends on an unresolved operator choice, ask that one question and stop. Do
-not output or execute a downstream chain.
+Otherwise recommend the most useful next action from the interactive route.
+Reuse current work. A local correction may go straight to the affected spec
+or task. Do not restart discovery or design just to follow the sequence.
 </routing_contract>
 
 <validation>
-Confirm that the selected owner matches authoritative state, all earlier gates
-remain satisfied, and the result contains only one invoked skill or one blocking
-operator question.
+The recommendation identifies its purpose and relevant target, the precise
+resume condition for a blocker, or completion if no work remains.
 </validation>

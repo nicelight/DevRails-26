@@ -11,24 +11,25 @@ Stress-test a raw or uncertain product idea until the operator and agent share
 a clear understanding. Keep the settled result in
 `.memory-bank/analysis/brief.md` for `/constitution` and `/write-prd`.
 
+Follow `.memory-bank/workflows/execute-loop.md#workflow-discretion`.
+An authoritative product source can go straight to PRD work without discovery.
 Read the existing brief and relevant project evidence when present. If only
 legacy `.memory-bank/analysis/product-brief.md` or
 `.memory-bank/analysis/brainstorming/BR-*.md` exists, use it as migration
-context. Before interpreting product intent, sources, or operator answers,
+context. Where product intent depends on taste, experience or implicit choices,
 load and apply the installed `creator-vibe` skill.
 </objective>
 
 <grilling>
-Map the subject as a **design tree**: every decision branches into the
+A useful method is a **design tree**: every decision branches into the
 decisions that depend on it.
 
-Work in **rounds**. The **frontier** is every decision whose prerequisites are
-settled: the questions that can be asked now without guessing. Ask the whole
-frontier in one round, numbering each question and giving a recommended
-answer. A question that depends on another open question belongs to a later
-round.
+In **rounds**, the **frontier** is every decision whose prerequisites are
+settled. Consider asking the whole frontier together, numbering the questions
+and giving recommended answers. Defer dependent questions until their
+prerequisites are settled.
 
-Format each question like this:
+Suggested format:
 
 ```
 ❓ **Q1** - **<question title>**: <question body>
@@ -36,29 +37,29 @@ Format each question like this:
 ➡️ <recommended answer>
 ```
 
-Each answer reshapes the tree. Recompute the frontier before the next round.
+Each answer can change which questions are useful next.
 
 Finding facts is the agent's job. Use repository evidence, tools, research,
 and bounded exploration as useful rather than asking the operator for facts
 that can be discovered. Running research delays only the dependent branches.
-Product decisions remain the operator's and require an explicit answer.
+Obtain explicit answers for unresolved operator-owned choices.
 
 Use intent, users, problem, desired outcome, value, product direction, MVP
 boundary, non-goals, success, constraints, risks, assumptions, and open
 questions as a coverage lens, not a fixed questionnaire.
 
-The session ends when the frontier is empty. Ask the operator to confirm that
-the understanding is shared before advancing.
+When material questions are settled, a final confirmation of shared
+understanding can resolve any remaining doubt.
 </grilling>
 
 <durable_output>
-After each answered round, create or update
-`.memory-bank/analysis/index.md` and `.memory-bank/analysis/brief.md` so the
-session can resume without chat history. Keep material current findings,
+Keep `.memory-bank/analysis/brief.md` resumable when decisions, findings or
+open questions change. Update `.memory-bank/analysis/index.md` only for
+changed routing or decision state. Keep material current findings,
 sources, explicit decisions and rationale, constraints, rejected or deferred
 directions, and open questions; do not preserve the interview transcript.
 
-Use this minimum brief shape:
+Suggested brief shape (omit empty sections, retain metadata and `## Decision`):
 
 ```md
 ---
@@ -83,9 +84,9 @@ blocked
 ```
 
 Keep recommendations and unresolved choices separate from accepted decisions.
-After the operator confirms shared understanding, set `status: active`,
-`decision: proceed`, and the final `## Decision` to `proceed`. Update the
-analysis index with the brief link, decision, and immediate next command.
+Set `status: active`, `decision: proceed` and `## Decision` to `proceed`
+when authoritative input settles the scope and any required confirmation is
+obtained. Keep the brief link and decision current in the analysis index.
 </durable_output>
 
 <agent_discretion>
@@ -96,7 +97,7 @@ Keep a clear concept short; explore a genuinely divergent problem more deeply.
 </agent_discretion>
 
 <handoff_contract>
-A confirmed brief with `decision: proceed` hands off to `/write-prd` when
-project principles are already `ratified|partial|skipped`; otherwise it hands
-off to `/constitution`. A blocked brief continues through `/grill-me`.
+For `decision: proceed` recommend `/write-prd`, or `/constitution` first
+if unresolved governing principles matter. For a blocked brief, name the
+question needed to resume `/grill-me`.
 </handoff_contract>

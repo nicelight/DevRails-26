@@ -2,16 +2,15 @@
 description: Initial global SDD backbone and Foundation Dev Path decision after PRD decomposition.
 status: active
 ---
-# /spec-design - Global SDD backbone gate
+# /spec-design - Initial global SDD backbone
 
 <objective>
-Create the initial mandatory global architecture/design backbone after
-`/prd-to-features` has created the product feature set and before product task
-design.
+Establish the initial global architecture/design backbone after product
+decomposition and before product task design.
 
 The outcome is a compact set of technical decisions, boundaries, and canonical
 contracts that constrains later agents without prescribing implementation. The
-gate is mandatory but adaptive in depth:
+required result varies in depth:
 - local/simple pressure may produce a valid `minimal` backbone with explicit
   `not_applicable` rationale;
 - shared-boundary, contract, state/data, runtime, security, or strict pressure
@@ -23,8 +22,9 @@ creates task records, implementation plans, `REQ-000`, or `FT-000`.
 </objective>
 
 <input_contract>
-Run after `/prd-to-features` with no argument. If a successful positive-revision
-backbone already exists, route changes to `/spec-redesign`.
+Apply `.memory-bank/workflows/execute-loop.md#workflow-discretion`.
+Use the current product decomposition. For an accepted positive-revision
+backbone, reuse it or apply the redesign rules to a real delta.
 
 Require the clarified product feature set, pre-design backbone/registry, and
 relevant accepted/current evidence. Load and apply
@@ -34,20 +34,20 @@ semantic validation.
 </input_contract>
 
 <hard_invariants>
-- Do not skip this gate, even for local/simple work.
+- The initial design result is required even when produced inline.
 - Feature docs remain composition roots for behavior and exact applicable spec
   links. Feature-level concern completion and `spec_design_status` normally
   belong to `/feature-to-tasks` or `/spec-auto`.
-- This command owns only initial Planning Revision activation. Accepted
-  backbone changes and later revision decisions belong to `/spec-redesign`.
+- This command owns initial Planning Revision activation. Later changes follow
+  `.memory-bank/workflows/execute-loop.md#planning-redesign-boundary`.
 - Foundation work is product-enabling infrastructure only. Do not move product
   behavior into the foundation path.
 </hard_invariants>
 
 <operator_decisions>
-Apply the shared operator-decision boundary. In interactive mode, ask only for
-unresolved material choices; in unattended mode, block and name `/spec-design`
-as the resume route.
+Apply the shared operator-decision boundary. Without a previously accepted
+concrete decision on a material architecture fork, ask the operator or halt
+unattended with `/spec-design` as the resume route.
 
 When `architecture_style` is unresolved, evidence identifies an
 application-shaped greenfield project, and no accepted decision or concrete
@@ -60,12 +60,11 @@ trade-off; hypothetical future scale or reuse is insufficient.
 
 This recommendation order does not create target authority. Propose one
 coherent initial slice map and its material ownership/boundary choices as part
-of the same focused architecture decision, then obtain one explicit operator
-confirmation rather than a questionnaire per slice. An explicit alternative
-always wins. A previously accepted operator/project policy may authorize this
-preferred style and an evidence-determined slice map only when the evidence
-yields one materially unambiguous decomposition; otherwise unattended mode
-uses the existing blocker below.
+of the same focused architecture decision. If unresolved, seek a single
+operator decision for the map. An explicit alternative
+always wins within governing constraints. Reuse a previously accepted policy
+only if it settles the concrete choice and the evidence leaves one materially
+unambiguous map. Otherwise use the operator-decision route.
 
 Do not force this recommendation onto a library/package, CLI, firmware, data
 pipeline, plugin/protocol system, established brownfield boundary, or genuinely
@@ -76,7 +75,7 @@ still requires an accepted target decision.
 Brownfield special case: when meaningful code exists but a credible mapped
 current-state baseline is missing, ask the operator to choose the immediate
 route unless the accepted scope already proves a strictly local delta:
-- run `/map-codebase` first;
+- establish the relevant baseline, for example via `/map-codebase`;
 - explicitly accept PRD-only drift risk;
 - constrain the work to an evidenced local delta.
 
@@ -125,7 +124,7 @@ Maintain in `spec-backbone.md`:
 |---|---|---|---|
 ```
 
-Required areas:
+Required areas (group common `not_applicable` rationales for minimal design):
 - `architecture_style`, `source_of_truth`, `module_boundaries`;
 - `user_scenarios`, `constraints`, `non_goals`, `domain_model`;
 - `data_flow`, `storage`;
@@ -148,7 +147,9 @@ classification, not a required operator interview.
 ## 4. Foundation Dev Path decision
 
 When the Foundation decision is accepted or already authoritative, create or
-update `.memory-bank/foundation.md` with this parseable shape:
+update `.memory-bank/foundation.md`. Preserve the parseable Gate Anchors.
+For `false` a concise basis for sufficiency is enough. Use the following
+sections for applicable executable paths, pressures and decisions:
 
 ```markdown
 ---
@@ -253,11 +254,10 @@ present and consistent:
 In the final chat response, report backbone status/mode, artifact strategy,
 specs changed, matrix summary, `not_applicable` rationale, affected features,
 Foundation decision, durable operator decisions, Planning Revision before/after,
-blockers, and the immediate next command:
-- ready backbone + `Foundation Required: true` -> `/foundation-to-tasks`;
-- ready backbone + `Foundation Required: false` -> `/feature-to-tasks FT-<NNN>` in
-  manual flow, or `/spec-auto FT-<NNN>` for one autonomous feature;
-- `blocked` -> no downstream handoff; obtain the named operator/owner decision
-  and rerun `/spec-design`;
+blockers and one applicable recommendation:
+- required Foundation -> `/foundation-to-tasks` or resume its existing queue;
+- Foundation not required or complete -> `/feature-to-tasks FT-<NNN>`, or
+  `/spec-auto FT-<NNN>` when separate unattended design is useful;
+- `blocked` -> obtain the named decision to resume initial design;
 - later accepted backbone/contract change -> `/spec-redesign`.
 </handoff_contract>

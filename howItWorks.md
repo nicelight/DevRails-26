@@ -32,11 +32,16 @@ product intent
 .tasks/         substantive evidence, reports и handoffs
 ```
 
-Фреймворк следует KISS: создаётся минимальный набор artifacts и checks,
-достаточный для текущего риска и contract. Это не разрешает пропускать
-correctness, security, compatibility или обязательные verification gates.
+Каркас SDD связывает принятые требования, фичи, спецификации, планы и задачи.
+Маршруты команд ниже показывают рекомендуемый способ работы. Агент может
+совмещать этапы, использовать готовые результаты и продолжать без отдельного
+интервью, ревью или запуска проверки. Это действует и в автономном режиме.
+В ответе остаётся следующий рекомендуемый шаг с целью и конкретным ID, условие
+возобновления или сообщение о завершении поручения.
 
-
+Прямая просьба пропустить процедуру действует и после смены сессии в пределах
+поручения. Если без неё остался существенный пробел, оператор может явно
+принять результат и риск неполной проверки. Подробности в разделе 13.
 
 ### Свобода тактики
 
@@ -57,21 +62,21 @@ operations используются как coverage criteria, а не как о�
 
 ### Граница operator decisions
 
-Material branch остаётся у оператора, если она может изменить product behavior,
-scope/acceptance, architecture, public/component/API/event/data contract,
-state/storage ownership, security/compliance, compatibility, Foundation path,
-task boundary, tier, dependencies или verification policy.
+Технические решения агент принимает в пределах поручения. При существенной
+архитектурной развилке без принятого конкретного решения он останавливает
+зависимую работу даже при широкой автономии. Это особенно важно для владения
+данными, публичных контрактов, совместимости и пути миграции. За пределами
+полномочий уточняются также цель, границы, критерии приёмки и опасные действия.
 
 В interactive flow skill задаёт адаптивный вопрос и может рекомендовать
 вариант. Recommendation, framework default, reversible choice и молчание не
 являются принятым решением. Уже однозначное authoritative evidence не требует
 декоративного интервью.
 
-В unattended flow агент не выбирает за оператора. Для feature-related semantic
-finding `/feature-doctor` записывает рекомендуемый contract-correct вариант,
-основание, последствия и work surface. Затем flow завершается через
-существующий `HALT_CLARIFICATION_REQUIRED` или `HALT_BLOCKING_QUESTIONS` с
-точным interactive resume skill.
+Если нужно решение оператора, в unattended остаются вопрос, основание,
+затронутая работа и точка возврата с `HALT_CLARIFICATION_REQUIRED` или
+`HALT_BLOCKING_QUESTIONS`. При разногласии о смысле фичи полезен `/feature-doctor`.
+Его рекомендация сама по себе не даёт согласия.
 
 ## 2. Описание всех команд в проекте 
 
@@ -172,13 +177,21 @@ Bootstrap разворачивает role contracts в `.memory-bank/roles/`; `A
 
 | Role | Назначение | Ограничение |
 |---|---|---|
-| `GENERAL` | самостоятельная top-level работа одним агентом | запускает subagents только по требованию active skill или оператора |
+| `GENERAL` | самостоятельная top-level работа одним агентом | делегирует в пределах полномочий, если это полезно |
 | `ORCHESTRATOR` | strategy, decomposition, delegation, risk control и final judgment | не выполняет executor work без явного разрешения |
-| `ARCHITECT` | проектирование practical KISS architecture/specs с proposal-level cost/risk analysis | canonical changes выполняет через owning runtime skill |
+| `ARCHITECT` | проектирование practical KISS architecture/specs с proposal-level cost/risk analysis | соблюдает границы записи и владения спецификацией |
 | `Explorer` | bounded read-only discovery и optional `/context-manifest` routing | delegated read-only role, не принимает product/design decisions |
 | `Implementer` | bounded implementation с preflight и evidence | останавливается при scope/spec conflict |
-| `Reviewer` | independent read-only critique | не исправляет reviewed work |
+| `Reviewer` | независимая оценка | может сохранить предписанный отчёт или вердикт, не исправляет проверяемую работу |
 | `Judge` | read-only оценка orchestration route для `/multiagentic` или `/multipilot` | не владеет artifacts, lifecycle, retries или terminal state |
+
+Перед каждым поручением, включая повторное, агент смотрит доступные данные
+о ёмкости и заполнении своего окна и окна исполнителя. Он оценивает объём
+добавляемой истории, задания, чтений, результатов инструментов, самой работы
+и ответа. У исполнителя должно остаться не менее **10% полной ёмкости**.
+Например, при окне 100 тысяч токенов и занятых 64 тысячах на задание остаётся
+до 26 тысяч. Если оно больше, его можно разделить или передать в свежий
+контекст. При отсутствии метрик используется осторожная оценка.
 
 Роль фиксируется при назначении и не меняется по ходу работы. Delegated agent
 не становится `GENERAL` или `ORCHESTRATOR` автоматически. Lifecycle ownership
@@ -255,7 +268,7 @@ Installer:
 1. предлагает выбрать или создать target directory;
 2. проверяет writable state, git status, `.memory-bank/` и `AGENTS.md`;
 3. показывает warnings и запрашивает confirmation;
-4. при существующем `AGENTS.md` предлагает replace или merge policy;
+4. предупреждает о сохранении прежнего `AGENTS.md` перед заменой, если файлы различаются,
 5. готовит временную vendored copy source repo;
 6. проверяет все выбранные runtime skill paths в `.agents/skills/` и
    `.claude/skills/` до первой записи;
@@ -263,6 +276,10 @@ Installer:
    `.claude/skills/`;
 8. создаёт fresh Memory Bank или выполняет sync существующей установки;
 9. удаляет temporary repo.
+
+При замене отличающегося файла прежняя версия сохраняется рядом как `AGENTS.md.bak` или под очередным
+свободным именем. Установщик показывает путь. Перенесите актуальные правила
+проекта из этого файла в новый `AGENTS.md` вручную.
 
 Preflight разрешает замену только пустого directory, DevRails-generated skill
 directory или точного legacy generated proxy. Любой другой совпадающий
@@ -438,7 +455,7 @@ existing PRD --------------------> /write-prd
   -> /write-prd
   -> /spec-init
   -> /prd-to-features
-  -> /review-feat-plan when high-risk|large|autonomous
+  -> optional /review-feat-plan, especially for high-risk, large or autonomous work
   -> /spec-design
   -> Foundation route
   -> feature tasking route
@@ -461,17 +478,15 @@ interpreting product intent, sources, or operator answers; the lens preserves
 intent but never supplies an accepted decision or requirement. `/spec-init`
 owns initial glossary creation and reconciliation.
 
-4. `/spec-init` first verifies and reconciles the project glossary, creating it
-   when missing or placeholder-only. It then owns decomposition-safety framing,
-   not architecture, and writes `Pre-PRD Spec Status: ready_for_prd|blocked` in
-   `spec-backbone.md`.
+4. `/spec-init` reconciles relevant terminology and decomposition inputs.
+   It records `Pre-PRD Spec Status: ready_for_prd|blocked` in `spec-backbone.md`.
+   Architecture decisions belong to design.
 5. `/prd-to-features` owns L1-L3 product decomposition: product, stable `REQ-*`, epics и
    product `FT-*`. It does not create task records or testing policy.
-6. `/review-feat-plan` independently checks PRD -> REQ -> EP -> FT. It is
-   required for high-risk, large и autonomous work and recommended for small
-   manual work.
-7. `/spec-design` creates the initial global SDD backbone and Foundation Dev
-   Path decision. Later accepted backbone/contract changes use `/spec-redesign`.
+6. `/review-feat-plan` independently checks PRD -> REQ -> EP -> FT.
+   It is recommended especially for high-risk, large and autonomous work.
+7. `/spec-design` guides initial global SDD design and the Foundation decision.
+   Later changes can use `/spec-redesign` or a direct scoped edit.
 
 ### Brownfield
 
@@ -509,7 +524,7 @@ Product task handoff разрешён только когда весь durable b
 - все material operator decisions записаны в существующих owning artifacts;
 - required Foundation final gate закрыт.
 
-`blocked` status или unanswered material branch запрещает task generation.
+Неразрешённое решение блокирует только зависящие от него задачи.
 
 ## 9. SDD backbone и canonical specs
 
@@ -528,12 +543,19 @@ Architecture artifact strategy: single-file | split-core-docs |
 ```
 
 `Planning Revision: 0` означает, что successful global backbone ещё не создан.
-Первый successful `/spec-design` устанавливает `1`. После этого
-`/spec-redesign` увеличивает revision только при доказанном изменении durable
-planning semantics с product-wide impact. Bounded change сохраняет revision и
-перепланирует только затронутые features. Task statuses и completed evidence
-не меняются; affected features проходят tasking и review последовательно, по
-одной feature на fresh context.
+Первая принятая основа получает ревизию 1. При уточнении спеки в ходе
+разработки можно сразу исправить её у владельца и проверить затронутые ссылки.
+Для однозначной правки не надо заново проходить `/spec-design` или вызывать
+`/spec-redesign`. Если меняется смысл планирования, действует тот же анализ
+влияния. `none` сохраняет планы, `bounded` затрагивает только названные фичи,
+`global` повышает ревизию один раз при доказанном влиянии на весь продукт.
+Статусы задач и завершённые свидетельства сохраняются.
+
+Готовый план `tasks/plans/IMPL-FT-<NNN>.md` содержит строку `Planning Revision: <N>`.
+Для прежнего плана без строки подходит актуальный отчёт `APPROVE` с совпадающим
+`REVIEWED_PLANNING_REVISION`. Признак `PLANNING_RECONCILIATION_REQUIRED`,
+незавершённая правка или существенное расхождение требуют актуализации
+даже при совпадении номера. Отсутствие ревью само по себе работу не блокирует.
 
 Backbone Area Matrix использует только:
 
@@ -601,10 +623,8 @@ implementation, compatibility и rollout.
 
 Новый leaf module, edge или consumer неизменного contract не меняет Planning
 Revision. Если новый consumer делает ещё не выполненную incompatible provider
-task локально устаревшей, `/exe` возвращает только её feature в
-`/feature-to-tasks -> /review-tasks-plan`; approvals других features остаются
-действующими. Только доказанное product-wide изменение через `/spec-redesign`
-увеличивает Planning Revision; features обрабатываются последовательно.
+task локально устаревшей, достаточно согласовать план её фичи с контрактом
+и потребителями. Остальные планы остаются действующими.
 
 `AD-* Verification` называет project-native mechanical check только для
 повторяемого, high-blast/security-sensitive или дешёво однозначного нарушения.
@@ -756,7 +776,7 @@ composition root и создаёт только slice roots, необходим�
 или speculative shared abstractions. Foundation tasks получают применимые
 architecture/boundary specs через существующие direct link fields.
 
-Перед выполнением FT-000 queue обязателен `/mb-doctor --strict`. Product
+Для FT-000 полезен `/mb-doctor --strict` перед выполнением очереди. Product
 tasking продолжается только после `done` final gate. `FT-000` не участвует в
 T2 product feature-completion semantics.
 
@@ -766,14 +786,14 @@ T2 product feature-completion semantics.
 
 ```text
 /feature-to-tasks FT-<NNN>
-  -> /review-tasks-plan FT-<NNN>
+  -> optional /review-tasks-plan FT-<NNN>
   -> conditional /mb-doctor
   -> /exe <TASK_ID> или /autopilot
 ```
 
-`/feature-to-tasks` всегда работает только с одной явной feature в отдельной
-fresh session. Multi-feature flow завершает её durable handoff и review до
-запуска нового изолированного контекста для следующей feature.
+`/feature-to-tasks` работает с одной фичей за вызов. Свежий контекст полезен
+для сложного плана. Обычно агент сам определяет границы задач и может продолжать
+без отдельного согласования разбиения или запуска ревью.
 
 `/feature-doctor FT-<NNN>` принимает feature-related finding от planning или
 verification, проверяет его основание и определяет canonical repair owner. В
@@ -791,7 +811,7 @@ reuse | extend | create | not_applicable | block
 
 Затем он создаёт или reconciles:
 
-- `.protocols/FT-<NNN>/plan.md` и `decision-log.md`;
+- `.protocols/FT-<NNN>/plan.md` и `decision-log.md`, если нужны для продолжения,
 - `.memory-bank/tasks/plans/IMPL-FT-<NNN>.md`;
 - subject-based canonical specs и feature links;
 - optional behavior examples;
@@ -855,7 +875,12 @@ planned | ready | in_progress | blocked | done | done_for_prod | failed
 `done_for_prod` означает, что разработка завершена, а production acceptance
 остаётся для явного запуска после deployment.
 
-Schema-valid пример:
+В каждой карточке обязательны `id`, `title`, `status`, `wave`, `feature`, `tier`,
+`reqs`, `depends_on` и `verify`. Неиспользуемые массивы можно опускать.
+Если есть применимые критерии приёмки, ограничения, проверки или ссылки,
+они остаются в карточке. Прежние полные записи совместимы.
+
+Пример карточки с конкретным критерием приёмки
 
 ```json
 {
@@ -876,24 +901,23 @@ Schema-valid пример:
     }
   ],
   "verify": [],
-  "docs": [],
-  "evidence_required": [],
+  "evidence_required": [
+    "FT-001-AC-001 RED: invalid input accepted. GREEN: rejected with the contract error."
+  ],
   "purpose": "Apply the accepted component boundary contract.",
   "success_outcome": "The boundary behavior is observable and verified.",
-  "anti_goals": [],
+  "anti_goals": ["Change deployment settings"],
   "runtime_context": {
     "write_boundary": ["src/component/", "tests/component/"],
     "forbidden_scope": ["deploy/"],
     "stop_conditions": ["A public contract change becomes necessary."]
   },
   "source_artifacts": [
+    ".memory-bank/features/FT-001-component.md#FT-001-AC-001",
     ".memory-bank/contracts/component-boundary.md"
   ],
-  "normative_inputs": [],
-  "constraints": [],
-  "invariants": [],
   "verification_targets": [
-    "The accepted request and error shapes pass contract tests."
+    "FT-001-AC-001: the contract test asserts the error for invalid input."
   ]
 }
 ```
@@ -937,7 +961,7 @@ evidence. Изменение identity, tier, dependency, AC или material scop
 
 ## 12. Review, lint, doctor и verification ownership
 
-Эти gates не взаимозаменяемы:
+Проверки отвечают на разные вопросы. Команда определяет смысл вердикта, когда её применяют.
 
 | Gate | Проверяет | Не делает |
 |---|---|---|
@@ -949,18 +973,12 @@ evidence. Изменение identity, tier, dependency, AC или material scop
 | `/verify` | task-scoped functional outcome, applicable linked architecture path и evidence | не проверяет всю feature, не чинит implementation/specs |
 | `/red-verify` | adversarial semantic correctness | не заменяет functional PASS и не закрывает scheduler task |
 
-`/review-feat-plan` и `/review-tasks-plan FT-<NNN>` требуют fresh context или
-отдельную fresh session и возвращают findings, а не silently repair.
-
-`/review-feat-plan`, `/review-tasks-plan`, `/verify` и `/red-verify` перед
-verdict устанавливают два разных co-review focuses; на bounded rerun
-неизменные focuses/evidence можно сохранить, остальные обновляются через
-`Codex Luna xhigh`. Основной агент распоряжается findings.
-
-`/verify` также один раз best-effort запускает отдельного read-only code
-co-reviewer через `Codex Luna xhigh` по фактическому change surface. Он
-возвращает только candidate findings; отсутствие запуска не блокирует
-verification и не меняет ownership verdict.
+Для независимой оценки полезен отдельный контекст или сессия.
+`/review-feat-plan`, `/review-tasks-plan`, `/verify` и `/red-verify` могут
+задействовать двух дополнительных рецензентов с разными фокусами, например
+`Codex Luna xhigh`. При повторной оценке можно сохранить применимые выводы.
+`/verify` также может запросить отдельное ревью фактических изменений кода.
+Рецензенты предлагают замечания. Итоговый вердикт выносит владелец проверки.
 
 `/review-tasks-plan` запускает fresh Reviewer с `/architecture-review` только
 если текущее accepted evidence оставляет material uncertainty в ownership,
@@ -1000,7 +1018,7 @@ node .memory-bank/scripts/mb-doctor.mjs --strict --json
 - Strict mode — non-empty executable queue readiness gate. Empty queue — error.
 - JSON mode сохраняет machine-readable `status`, `summary`, `findings`.
 
-Strict doctor обязателен:
+Строгая диагностика помогает проверить готовность очереди в нескольких точках.
 
 - после `/foundation-to-tasks` перед FT-000 execution;
 - перед `/autopilot` и scheduler phase `/autonomous`;
@@ -1008,14 +1026,12 @@ Strict doctor обязателен:
 - после wave-boundary `/mb-sync` перед promotion;
 - перед final scheduler success.
 
-Resume также начинает со strict doctor. Если единственные failing findings
-являются durable следствием точно установленной unfinished checkpoint action,
-scheduler может выполнить только её recovery route и обязан снова получить
-strict PASS до promotion, selection или terminal success.
-
-В manual flow doctor conditional: T3, complex T2, Foundation, dependency,
-stale-doc, risky-link или autonomous handoff. Простая local T0/T1 работа не
-получает mandatory doctor gate по умолчанию.
+При восстановлении важно отличить реальную ошибку от следствия прерванной
+операции. Во втором случае достаточно закончить её и сверить состояние.
+При `MB_LINT_PASSED` запуск doctor уже покрыл lint на том же состоянии.
+Для сложных T2, T3, Foundation, зависимостей, устаревших ссылок и передачи
+очереди диагностика особенно полезна. Отказ от рекомендуемого метода сам по
+себе не запрещает исполнение. Реальные нарушения целостности остаются в силе.
 
 Doctor механически проверяет single-card completeness, tier-appropriate
 protocol и terminal evidence с предусмотренной default/strict severity. Он не
@@ -1026,7 +1042,7 @@ status — scheduler или explicit manual owner.
 `/mb-garden` начинает с read-only scan и classification. Он автоматически
 меняет только однозначные mechanical links, indexes и routers в заранее
 названных transient paths; список можно расширить, назвав path до его edit.
-После фактических edits обязателен final `mb-lint`. Semantic, destructive и
+После правок полезен `mb-lint`. Semantic, destructive и
 canonical choices возвращаются owner/operator. Cosmetic cleanup не запускает
 `/mb-sync`; broader reconciliation уже принятого durable decision получает
 отдельный handoff существующему `/mb-sync`.
@@ -1041,11 +1057,10 @@ T0/T1 могут использовать compact:
 .protocols/<TASK_ID>/run.md
 ```
 
-Compact сокращает protocol depth, но не отменяет task-scoped acceptance
-evidence: заполненные `verification_targets` и `evidence_required` должны быть
-доказаны до closure.
+В компактной записи важны результат и оставшиеся пробелы. Указанные в задаче
+цели проверки сами по себе ничего не доказывают.
 
-T2/T3 требуют full protocol:
+Для T2/T3 предусмотрен подробный протокол
 
 ```text
 .protocols/<TASK_ID>/context.md
@@ -1070,6 +1085,10 @@ Canonical shapes разворачиваются в
 testing task и не меняет `.memory-bank/testing/`.
 
 ### RED → GREEN для задач T2/T3
+
+Это рекомендуемый способ проверки. До правки, которая изменит исходное
+поведение, важно учесть, какое наблюдение уже нельзя будет повторить.
+Отменённая проверка остаётся пропущенной и не даёт `RED_NOT_APPLICABLE`.
 
 Новая или перепланированная задача `T2/T3` заранее связывает конкретное
 требование с проверкой. Для этого используются уже существующие поля
@@ -1177,9 +1196,9 @@ boundary, отсутствие forbidden write path/second source of truth и bu
 responsibility в запрещённом linked rule техническом месте, включая transport,
 generic helper или composition root. Наблюдаемое нарушение даёт `FAIL`;
 отсутствующее или неоднозначное canonical правило — `NEEDS-CLARIFICATION`.
-Оба feature-related результата проходят bounded triage в `/feature-doctor`, а
-не прямой выбор между локальным repair и `/spec-redesign`. Это не full
-architecture audit.
+Если источник расхождения неясен, `/feature-doctor` помогает определить,
+где требуется исправление. При однозначном решении владелец может внести
+локальную правку напрямую.
 
 ### Manual mode
 
@@ -1196,22 +1215,36 @@ authority.
 Если direct task links задают architecture boundaries, point-of-use preflight
 также проверяет write owner, public boundary, source of truth, dependency
 direction и допустимое место orchestration. Проверка ограничена actual change
-surface. Pre-existing current drift может остаться evidence, но необходимость
-изменить accepted target останавливает task и возвращает её в `/spec-redesign`.
+surface. Существующее расхождение кода с принятой целью определяет работу.
+Однозначную правку цели в пределах полномочий можно сразу внести в спеку.
+Существенный нерешённый выбор архитектуры требует решения оператора.
 
-- T0/T1 `/exe` может закрыть task только если current agent — explicit
-  manual top-level closure owner, scope остался local, не возник T2/T3 trigger,
-  hard boundaries соблюдены и compact PASS evidence записан в protocol и
-  task `verify`.
-- Если ownership отсутствует, `/exe` или `/verify` оставляет status без
-  изменения и передаёт closure recommendation owner/scheduler.
-- T2 closure требует full protocol, applicable task/spec gates, `/verify PASS`
-  и explicit owner, который записывает lifecycle decision. Per-task
-  `/red-verify` optional.
-- T2 product feature completion отдельно требует
-  `/red-verify --feature FT-<ID>` и exact
-  `SEMANTIC_VERDICT: semantic-pass` в feature doc.
-- T3 closure требует `/verify PASS`, per-task semantic-pass и explicit owner.
+Владелец закрытия записывает результат в карточку. При локальных T0/T1
+часто достаточно компактной записи исполнителя. Для T2 полезны функциональная
+проверка задачи и смысловая проверка фичи, для T3 обе проверки самой задачи.
+Без полномочий на закрытие исполнитель передаёт факты и рекомендацию владельцу.
+
+### Приёмка при неполной проверке
+
+Просьба «не запускай тесты» отменяет запуск. Если остался существенный пробел,
+оператор может отдельно принять сделанное и связанный риск. Владелец закрытия
+сохраняет решение последним элементом `verify` в карточке. Пример решения владельца ниже.
+
+```json
+{
+  "operator_acceptance": "Владелец принял изменения импорта без прогона на полном архиве",
+  "unverified": ["Импорт архива за год"],
+  "accepted_residual_risk": ["Импорт большого архива может превысить лимит памяти"]
+}
+```
+
+Задача может получить `done` или при обычных условиях `done_for_prod`.
+Для приёмки непроверенной фичи в её документе нужна отдельная строка
+`Operator acceptance (incomplete verification): <решение, пробел и риск>`.
+Приёмка одной задачи на фичу не переносится. В RTM и lifecycle остаётся
+`implemented` для непроверенного результата. В отчёте о завершении, включая
+`SUCCESS`, агент отдельно сообщает, что осталось непроверенным и какой риск
+принят. Пропущенная проверка не получает положительного вердикта.
 
 Manual и scheduler closure authority не смешиваются; Execution Attempt сам по
 себе mode не хранит.
@@ -1242,7 +1275,7 @@ adoption check. Это supporting evidence, а не новый scope или verd
 
 - `planned -> ready` promotion;
 - выбор task и durable checkpoint перед `/exe`;
-- final `done|failed|blocked` decision;
+- final `done|done_for_prod|failed|blocked` decision,
 - dependent blocking/unblocking;
 - retry/failure budgets;
 - terminal queue state.
@@ -1281,10 +1314,10 @@ intermediate `SUCCESS`. `/autopilot` записывает final product-queue re
 RTM, feature/epic lifecycle, spec links, indexes, routers и changelog, но не
 делает closure, failure, blocking или promotion inference.
 
-Full sync выполняется один раз в конце wave. Early sync допустим только если
-current wave реально зависит от reconciled RTM/index/spec/contract/changelog
-state или owner явно его запросил. Local manual T0/T1 closure без broader
-durable changes full sync не требует.
+На границе волны достаточно согласовать затронутые связи. Раньше это полезно,
+если следующая задача опирается на изменённое состояние. Обновляются только
+изменившиеся факты и навигация. Если карточка и протокол уже отражают весь
+результат, дополнительные записи в индексе и changelog не нужны.
 
 ### Failure handling
 
@@ -1292,7 +1325,7 @@ durable changes full sync не требует.
 принятых границах и не повторяет опасное или необратимое действие.
 
 `max_retries_per_task: 2` означает три выполнения: первое и два повторных.
-Попытка считается неудачной только после `VERDICT: FAIL` или обязательного
+Попытка считается неудачной только после `VERDICT: FAIL` или полученного
 `SEMANTIC_VERDICT: semantic-fail`. Если оба результата относятся к одной
 попытке, она всё равно считается один раз. Незавершённый `/exe`, возобновление
 работы, `/debug`, `NEEDS-CLARIFICATION` и `semantic-concern` число попыток не
@@ -1325,22 +1358,17 @@ boundary.
 
 ## 14. Tier policy
 
-| Tier | Scope | Protocol | Manual completion | Scheduler completion |
-|---|---|---|---|---|
-| `T0` | typo, formatting, links, safe docs-only | compact | `/exe` fast lane или optional `/verify` у explicit owner | ordered `/verify`; compact evidence may be enough |
-| `T1` | local function/component/test, low blast radius | compact | local check + explicit-owner closure; `/verify` optional | ordered `/verify`; compact functional evidence may be enough |
-| `T2` | API, contracts, events, state/data/domain, migration, cross-module | full | `/verify PASS` + applicable gates + explicit owner | scheduler task done after functional PASS; feature complete only after feature semantic-pass |
-| `T3` | auth, security, secrets, production/deploy, irreversible/data-loss, payments, compliance | full | functional PASS + task semantic-pass + explicit owner | functional PASS + task semantic-pass |
+| Tier | Характер изменения | Рекомендуемая проверка в обоих режимах |
+|---|---|---|
+| `T0` | Опечатка, формат, ссылка, документация | Компактная сверка изменения |
+| `T1` | Локальная функция, компонент, тест | Локальный тест или проверка результата |
+| `T2` | API, контракты, данные, состояние, миграции, несколько модулей | `/verify` задачи и `/red-verify --feature` готовой фичи |
+| `T3` | Авторизация, секреты, production, потеря данных, платежи | `/verify` и `/red-verify` самой задачи |
 
-Если evidenced scope однозначно триггерит несколько tiers, применяется самый
-высокий triggered tier. Если сам scope или требуемый tier неоднозначен, это
-operator decision: interactive planning спрашивает, unattended planning
-останавливается. «На всякий случай взять выше» не заменяет решение.
-
-Tier входит в task ID, поэтому его нельзя изменить in-place. Higher-tier
-discovery возвращает исходную task в `/feature-to-tasks FT-<NNN>` для controlled
-rebuild/split, затем повторяются `/review-tasks-plan`, applicable doctor и
-`/exe` replacement ID.
+При нескольких подтверждённых основаниях берут наибольший tier. Tier входит
+в ID, поэтому при расширении воздействия меняют план или делят задачу
+с сохранением прежних свидетельств. Для продукта помогает `/feature-to-tasks`,
+для FT-000 — `/foundation-to-tasks`. Продолжают с актуальным ID.
 
 ## 15. Автоматические режимы
 
@@ -1353,18 +1381,14 @@ rebuild/split, затем повторяются `/review-tasks-plan`, applicabl
 - Foundation `not_required` или named gate task `done`, без unresolved FT-000
   work;
 - хотя бы одна indexed product task; FT-000 records остаются read-only history;
-- latest `/review-tasks-plan FT-<NNN>` `APPROVE` для каждой task-linked product
-  feature с `REVIEWED_PLANNING_REVISION`, равным текущей positive Planning
-  Revision;
+- актуальный план каждой выбираемой фичи по правилам раздела 9,
 - complete T2/T3 single-card handoffs;
-- no unresolved operator decision;
-- `/mb-doctor --strict` PASS.
+- нет нерешённых вопросов оператора, от которых зависит запуск.
 
-Отсутствие indexed product tasks нарушает product-queue contract и возвращает
-`HALT_QUALITY_GATES`, после чего нужен reviewed non-empty queue и повторный
-strict readiness gate.
+При пустой очереди `HALT_QUALITY_GATES` указывает на необходимость подготовить
+продуктовые задачи.
 
-Canonical scheduler loop:
+Пример полного маршрута с рекомендуемыми проверками
 
 ```text
 refresh JSON state
@@ -1377,7 +1401,7 @@ refresh JSON state
        -> or record recovery decision and existing exact halt
   -> only with no unresolved in_progress: promotion pass
   -> select one ready task by wave/index order
-  -> strict doctor precondition
+  -> optional strict doctor
   -> checkpoint execute: next action = /exe TASK
   -> /exe: начать попытку -> выполнить проверку -> внести изменения
   -> /verify
@@ -1388,14 +1412,15 @@ refresh JSON state
   -> T2 feature semantic gate when its last task closes
   -> next task in wave
   -> wave-boundary /mb-sync
-  -> lint + strict doctor
-  -> conditional task-plan re-review if planning surface changed
-  -> default `/tech-debt wave <N>` report
+  -> optional strict doctor (includes lint)
+  -> consider task-plan re-review if planning surface changed
+  -> optional /tech-debt wave <N>
   -> next promotion pass
 ```
 
-При возобновлении `/autopilot` сначала заканчивает уже начатый шаг и только
-потом выбирает новую задачу. Завершённые шаги повторно не запускаются:
+При возобновлении `/autopilot` сверяет последнюю попытку, согласованные
+пропуски и риски. Завершённые и отменённые шаги не запускает повторно.
+Для выбранного полного маршрута действуют следующие ориентиры.
 
 - нет результата `/exe` — продолжить через `/exe`;
 - `/exe` передал готовый результат на проверку — продолжить через `/verify`;
@@ -1405,7 +1430,7 @@ refresh JSON state
   через `/red-verify`;
 - этап `diagnose` использует подходящий отчёт `/debug`, после чего выбирается
   повтор или итоговый статус;
-- все обязательные проверки пройдены — закрыть задачу.
+- есть достаточное основание или явная приёмка с риском — закрыть задачу.
 
 Пока для задачи `in_progress` нет подтверждённого продолжения или решения,
 выбирать следующую задачу нельзя. Если состояние попытки неясно или повтор
@@ -1413,10 +1438,9 @@ refresh JSON state
 кто и как должен продолжить работу.
 
 Status/evidence-only closure не вызывает повторный `/review-tasks-plan`.
-Re-review нужен, если изменились task cards, specs, dependencies, tier, scope
-или plan assumptions. Изменение Global Backbone Planning Revision означает уже
-доказанный global impact и инвалидирует reviews всей product queue; features
-повторно проходят fresh tasking и review последовательно.
+Повторное ревью полезно при изменении карточек, спецификаций, зависимостей,
+tier, границ и предпосылок плана. Изменение Global Backbone Planning Revision
+требует сверки продуктовых планов с новой ревизией.
 
 Локальная конкретизация dependency graph Planning Revision не меняет. Если
 point-of-use preflight обнаружил нового релевантного consumer или изменённый
@@ -1429,38 +1453,36 @@ contract, несовместимый с ещё не выполненной provi
 
 ```text
 authoritative Product Brief / PRD / delta
-  -> pre-queue lint + default doctor
+  -> optional default doctor (includes lint)
   -> Constitution decision check
   -> /write-prd
   -> /spec-auto --init
   -> /prd-to-features
-  -> /review-feat-plan
+  -> optional /review-feat-plan
   -> /spec-design
   -> autonomous-owned FT-000 queue and final gate through the existing workflow
-  -> for each FT-NNN: isolated /spec-auto FT-NNN when needed
-  -> isolated /feature-to-tasks FT-NNN child
-  -> separate fresh /review-tasks-plan FT-NNN child
-  -> lint + strict doctor
+  -> for each FT-NNN: /spec-auto FT-NNN when needed
+  -> /feature-to-tasks FT-NNN
+  -> optional independent /review-tasks-plan FT-NNN
+  -> optional strict doctor
   -> product queue through canonical /autopilot
   -> terminal state
 ```
 
 `/autonomous` orchestrates child contracts и непосредственно владеет bounded
 FT-000 phase, но не вызывает для неё `/autopilot` и не изменяет product tasks.
-Он завершает tasking и review одной product feature до выбора следующей; child
-не наследует parent/previous-feature conversation. Без isolated child contexts
-flow останавливается и выдаёт точный fresh-session resume route.
-Текущая feature и exact next action живут в existing outer run plan до
-current-revision `APPROVE`; `REJECT` всегда следует named repair owner.
+Контексты можно выбирать по сложности и доступной ёмкости. В плане запуска
+остаются текущая фича и следующее действие. Реальные замечания требуют
+разрешения у владельца проблемы.
 Foundation resume опирается на outer run plan и durable task protocols. После
 доказанного закрытия final Foundation gate `/autonomous` продолжает
 Product/Design и передаёт готовую product queue `/autopilot`.
 Любой `/autopilot` `HALT_*` переносится без замены state/reason/owner/resume
 route. Product queue `SUCCESS` переходит к финальным end-to-end gates.
 `/autonomous` не проводит unattended Constitution interview и не принимает
-missing operator decisions. Для product-feature finding он сначала запускает
-bounded `/feature-doctor`: authority-set route продолжается автоматически, а
-при оставшемся решении run сохраняет рекомендацию doctor и останавливается.
+missing operator decisions. При вопросе о смысле фичи помогает
+`/feature-doctor`. Если требуется решение оператора, агент сохраняет вопрос
+и точку возврата.
 
 Required-workflow preflight выполняется до создания или reuse run protocol.
 Missing path возвращает response-only `HALT_POLICY_VIOLATION` с external
@@ -1532,15 +1554,15 @@ deployed SDD-contract; каждая команда сохраняет собст
 
 | Command | Owns | Не владеет / handoff |
 |---|---|---|
-| `/spec-init` | glossary gate и pre-PRD decomposition framing | не создаёт architecture/Foundation; затем `/prd-to-features` |
+| `/spec-init` | терминология и подготовка к декомпозиции PRD | не создаёт architecture/Foundation; затем `/prd-to-features` |
 | `/prd-to-features` | product, REQ, epics, product features | не создаёт tasks/testing policy; затем review/design |
-| `/review-feat-plan` | fresh-context `APPROVE|REJECT` PRD decomposition review | не исправляет product docs; затем `/spec-design` или repair |
+| `/review-feat-plan` | optional independent `APPROVE|REJECT` PRD decomposition review | не исправляет product docs; затем `/spec-design` или repair |
 | `/spec-design` | initial global backbone, preferred architecture recommendation и Foundation decision | не меняет accepted backbone; затем Foundation или feature design |
-| `/spec-redesign` | accepted backbone/contract change и `none|bounded|global` impact verdict | не создаёт tasks/state; затем только affected sequential reconciliation |
+| `/spec-redesign` | accepted backbone/contract change и `none|bounded|global` impact verdict | не создаёт tasks/state; затем только affected reconciliation |
 | `/spec-auto` | unattended `--init` или одна `FT-*` из authoritative decisions | не спрашивает, не выбирает missing decision и не меняет revision |
 | `/foundation-to-tasks` | minimum FT-000 queue или proven-baseline no-op | не реализует product features; затем strict doctor или product tasking |
 | `/feature-to-tasks` | feature canonical coverage, IMPL plan, behavior examples и JSON tasks | не выполняет tasks; затем `/review-tasks-plan` |
-| `/review-tasks-plan` | fresh-context `APPROVE|REJECT` runnable planning review | не чинит specs/cards/status; затем doctor/execution или repair |
+| `/review-tasks-plan` | optional independent `APPROVE|REJECT` runnable planning review | не чинит specs/cards/status; затем doctor/execution или repair |
 | `/architecture-review` | bounded C4 L1-L3 и architecture verdict для одной feature | read-only; не возвращает итоговый planning verdict и не создаёт отдельный artifact |
 | `/kiss-architect` | Architect proposal preflight для architecture/spec design, findings и corrections | не меняет active role или workflow authority; canonical edits передаёт owning skill |
 | `/technical-premortem` | read-only technical pre-mortem принятого изменения перед реализацией | optional manual planning-to-execution или post-debug handoff; не является workflow gate |
@@ -1549,7 +1571,7 @@ deployed SDD-contract; каждая команда сохраняет собст
 
 | Command | Owns | Не владеет / handoff |
 |---|---|---|
-| `/exe` | выполняет одну выбранную задачу и записывает результаты проверок | не закрывает задачу за планировщик и сам не запускает следующую команду |
+| `/exe` | выполняет одну выбранную задачу и записывает результаты проверок | не закрывает задачу за планировщик и не расширяет поручение |
 | `/add-tests` | cheapest sufficient tests внутри current `in_progress` task | не создаёт testing lifecycle или `.memory-bank/testing/` policy |
 | `/debug` | ищет причину сбоя и рекомендует prevention для подтверждённого повторения | не исправляет код, не принимает recommendation и не меняет статус задачи |
 | `/verify` | независимо проверяет результат одной задачи | не исправляет код или спецификации и не создаёт следующую задачу |
@@ -1557,8 +1579,8 @@ deployed SDD-contract; каждая команда сохраняет собст
 | `/mb-sync` | reconciliation already-decided durable state | не принимает closure/promotion/design decisions |
 | `/mb-garden` | mechanical links/indexes/routers maintenance и final lint | semantic/destructive decisions блокирует; broader reconcile передаёт `/mb-sync` |
 | `/mb-doctor` | deterministic readiness report | не заменяет semantic review или verification |
-| `/tech-debt` | advisory report по подтверждённому техническому долгу в заданной change surface | ничего не исправляет и не меняет workflow state; `/autopilot` запускает его после успешной wave boundary |
-| `/autopilot` | reviewed product queue scheduler и terminal state после Foundation gate | не создаёт PRD/features/initial queue и не выполняет FT-000 |
+| `/tech-debt` | advisory report по подтверждённому техническому долгу в заданной change surface | ничего не исправляет и не меняет workflow state; после волны `/autopilot` может его рекомендовать |
+| `/autopilot` | current product queue scheduler и terminal state после Foundation gate | не создаёт PRD/features/initial queue и не выполняет FT-000 |
 | `/autonomous` | full Product/Design-to-terminal-state orchestration и bounded FT-000 scheduler | не принимает unresolved operator decisions и не копирует product scheduler |
 | `/multiagentic` | `/autonomous` и его delegated `/autopilot` под одним Judge | сохраняет lifecycle, gates и terminal authority базовых contracts |
 | `/multipilot` | standalone `/autopilot` под одним Judge | не запускает `/autonomous`; lifecycle и terminal authority остаются у `/autopilot` |

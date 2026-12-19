@@ -16,10 +16,10 @@ This command plans; it never executes tasks.
 </objective>
 
 <input_contract>
-Accept exactly one product `FT-<NNN>`. Without arguments, ask the operator to
-select one feature in interactive mode; unattended callers must supply it
-explicitly. Reject `FT-000` and every non-single-feature target; Foundation
-tasking belongs to `/foundation-to-tasks`.
+Apply `.memory-bank/workflows/execute-loop.md#workflow-discretion`.
+Resolve exactly one product `FT-<NNN>` from the request or authorized scope.
+Ask or halt if unresolved. Reject `FT-000` and multi-feature targets.
+Foundation tasking belongs to `/foundation-to-tasks`.
 
 Before any durable plan or task write, require:
 - target feature, linked epic, governing REQ/RTM, clarified PRD, and applicable
@@ -41,14 +41,12 @@ Before any durable plan or task write, require:
   `.memory-bank/workflows/tier-policy.md#task-claim-and-dependency-ownership`
   before slicing;
 - available `.memory-bank/schemas/task.schema.json` and remaining applicable
-  tier-policy sections; parse them after boundary acceptance and before drafting
-  task records.
+  tier-policy sections before drafting task records.
 
-Block task drafting when clarification is explicitly `pending|blocked`, feature
-design is `blocked`, a decomposition-relevant unresolved marker remains, global
-backbone/foundation readiness is invalid, or schema/tier policy is unavailable
-or incompatible. `PLANNING_RECONCILIATION_REQUIRED` is an instruction to
-reconcile, not a blocker. Missing clarification metadata alone is allowed.
+Before drafting affected tasks, resolve explicit `pending|blocked` clarification, blocked
+feature design, relevant open markers and backbone/Foundation or schema/tier
+incompatibilities. `PLANNING_RECONCILIATION_REQUIRED` calls for reconciliation.
+Missing clarification metadata alone is allowed.
 </input_contract>
 
 <hard_invariants>
@@ -68,6 +66,10 @@ reconcile, not a blocker. Missing clarification metadata alone is allowed.
   requires an explicit operator request.
 - If repair needs identity, tier, wave, dependency, AC, or material-scope
   changes, report `rebuild_required`; do not hide a new task behind repair.
+- For a local regression against an accepted AC, reuse a suitable active
+  task or add one focused corrective card under the same feature with its own
+  ID, defect and regression check. Reuse the PRD, AC and design. Preserve
+  closed tasks. Changes to existing task boundaries still follow rebuild rules.
 - Every task boundary satisfies
   `.memory-bank/workflows/execute-loop.md#execution-cohesive-task-boundary`.
 - Product feature, architecture slice/module, and task are distinct. A feature
@@ -94,11 +96,12 @@ reconcile, not a blocker. Missing clarification metadata alone is allowed.
 </hard_invariants>
 
 <operator_decisions>
-Any unresolved material branch that can change product behavior, UX/acceptance,
-architecture, component/API/event/data/agent-tool contracts, storage/state,
-security/privacy/compliance, compatibility, task boundaries, tier,
-dependencies, verification strategy, Foundation dependency,
-or canonical spec identity belongs to the operator.
+Choose technical scope, slicing, dependencies and verification within the
+accepted outcome, tier rules and authority. For unresolved operator-owned
+choices affecting behavior, UX/acceptance, component/API/event/data/agent
+contracts, storage/state, security, compatibility, canonical identity or
+Foundation, use the decision route below. A material architectural fork always
+requires an accepted concrete decision.
 
 - Interactive/manual flow asks an adaptive focused question, states what it
   unblocks, and may recommend an option; recommendation/default/silence is not
@@ -107,9 +110,10 @@ or canonical spec identity belongs to the operator.
   Constitution, or Foundation artifact; record it in
   `.protocols/FT-<NNN>/decision-log.md` when useful for handoff, remove
   contradictory wording, and revalidate before task writes.
-- Route accepted shared/global design changes to `/spec-redesign`, PRD-owned
-  acceptance to `/write-prd`, missing REQ/AC decomposition to
-  `/prd-to-features`, and feature-local ambiguity to `/feature-doctor FT-<NNN>`.
+- Apply `.memory-bank/workflows/sdd-design-contract.md#in-scope-specification-edits`
+  to direct corrections. For changes beyond authority recommend `/spec-redesign`
+  for shared design, `/write-prd` for PRD acceptance, `/prd-to-features` for
+  missing decomposition or `/feature-doctor FT-<NNN>` for local ambiguity.
 - Unattended flow records the question and affected scope, writes no affected
   tasks, returns `HALT_CLARIFICATION_REQUIRED` for product clarification or
   `HALT_BLOCKING_QUESTIONS` for design/contract decisions, and names the exact
@@ -128,8 +132,7 @@ policy, the agent chooses:
 - whether a resumable concern note is useful or an in-memory audit is enough;
 - `reuse|extend|create|not_applicable|block` for each applicable concern;
 - the minimal canonical artifact shape;
-- task slicing and, after boundary acceptance, dependency/wave shape and
-  cheapest sufficient verification;
+- task slicing, dependency/wave shape and cheapest sufficient verification;
 - whether 0-3 behavior examples materially reduce real ambiguity.
 
 Architecture, Interfaces/Contracts, Data, state, security, runtime, operations,
@@ -148,16 +151,13 @@ state.
 
 ## Planning artifacts
 
-Create/update only the existing artifacts:
-- `.protocols/FT-<NNN>/plan.md`;
-- `.protocols/FT-<NNN>/decision-log.md`;
-- `.memory-bank/tasks/plans/IMPL-FT-<NNN>.md`.
-
-The implementation plan captures goals, scope/non-goals, cohesive strategy,
-dependencies, expected advisory change surface, tests/gates/UAT, applicable
-Constitution constraints, source/normative inputs, invariants, verification
-targets, and direct canonical links. `.protocols/FT-<NNN>/plan.md` is bounded
-resume state, not another task model.
+Keep `.memory-bank/tasks/plans/IMPL-FT-<NNN>.md` concise. Include shared
+strategy and any goals, non-goals, dependencies, change surface, tests/gates/UAT,
+Constitution constraints, invariants, verification targets and direct links
+needed beyond the cards. A simple plan can contain just standard MB
+frontmatter and the revision binding when the card and links suffice.
+Use `.protocols/FT-<NNN>/plan.md` or
+`decision-log.md` only for necessary resume context or decision provenance.
 
 Reconcile the feature with the canonical graph before handoff. Every
 task-relevant change unit and inter-module interaction must resolve to a
@@ -237,10 +237,19 @@ spec_design_links:
 - `not_required` is only for truly local/simple work with empty links and a
   rationale;
 - unresolved concern means `blocked` and no affected task handoff;
-- no `needed_before_tasks` Backbone Area Matrix row may remain after a
-  successful handoff.
-- Successful reconciliation removes `PLANNING_RECONCILIATION_REQUIRED` even
-  when no artifact change was needed; blocked/incomplete handoff keeps it.
+- resolve any applicable `needed_before_tasks` row before dependent work.
+  Keep unrelated gaps explicit.
+
+## Plan freshness
+
+Successful creation or reconciliation binds the actual plan and indexed
+cards to the current positive backbone revision. Write the standalone line
+`Planning Revision: <N>` in IMPL only after resolving affected changes and
+material findings. Successful reconciliation removes `PLANNING_RECONCILIATION_REQUIRED`.
+An incomplete handoff keeps the marker and must not refresh the binding.
+Apply `.memory-bank/workflows/execute-loop.md#fresh-feature-tasking-boundary`
+to legacy plans and changes. A matching number alone cannot prove local
+freshness or a review verdict.
 
 ## Optional behavior specs
 
@@ -256,10 +265,9 @@ relevant examples as described by the hard invariant above.
 
 ## JSON task records
 
-Before boundary confirmation, use only authoritative feature acceptance,
-current queue constraints, applicable canonical specs/owners,
-`.memory-bank/workflows/execute-loop.md#execution-cohesive-task-boundary`, and
-`.memory-bank/workflows/tier-policy.md#task-claim-and-dependency-ownership`.
+Ground task boundaries in accepted feature criteria, current queue constraints,
+applicable canonical specs and owners, and the loaded task-boundary and claim
+ownership rules.
 Do not persist slicing analysis or let generated detail create authority.
 
 Close the eligible exact claim set before slicing. Add the minimally sufficient
@@ -271,7 +279,7 @@ claims without accepted authority. Material edge/failure outcomes require an AC
 or sourced exclusion; material NFRs require an accepted REQ/AC result and
 verification method.
 
-Run one slicing pass:
+Slicing criteria (order optional):
 1. Enumerate grounded material implementation/change outcomes exposed by exact
    claims and canonical owners.
 2. Keep proof, tests, probes, RED/GREEN, and UAT with their implementation task;
@@ -289,24 +297,17 @@ task count. Existing-queue identity, tier, dependency, AC, target/condition, or
 material-scope changes use `rebuild_required`; unresolved authority uses its
 existing blocker route.
 
-In direct interactive use, show the named
-`unmerged implementation outcomes -> justified merges -> final task
-candidates`; attach proof to its candidate and justify each merge with the
-source/code fact that makes the outcomes inseparable.
-Counts alone are insufficient. For a new queue, assign no task IDs, tiers,
-waves, concrete `depends_on`, or record fields before explicit boundary
-acceptance. Wait for acceptance or a specific split/consolidation request;
-apply requests only when contracts and execution cohesion remain valid.
+When useful or requested, preview
+`unmerged implementation outcomes -> justified merges -> final task candidates`.
+Attach proof to its candidate and justify each merge with the source/code
+fact that makes the outcomes inseparable. Counts alone are insufficient.
+Only wait for explicit boundary acceptance when the operator or project
+requires it or an operator-owned choice remains. Do not commit contested
+boundaries. Apply split/consolidation requests only within accepted contracts
+and execution cohesion. Keep analysis transient and limited to relevant
+source, code and proof. Never silently re-slice an existing queue.
 
-After acceptance, persist the concise boundary outline in
-`.protocols/FT-<NNN>/plan.md` as the first durable task-planning write.
-Unattended orchestration performs the same pass without the operator checkpoint.
-Keep slicing limited to direct sources and enough code/proof surface for the
-boundary decision; do not persist a check/report or perform a full audit.
-Slicing never silently changes an existing indexed queue.
-
-After the boundary pass is accepted interactively or completed unattended,
-parse `.memory-bank/schemas/task.schema.json` and read
+Use `.memory-bank/schemas/task.schema.json` and
 `.memory-bank/workflows/tier-policy.md#tier-classification-and-escalation`,
 `#hard-write-boundary`, `#task-scoped-acceptance-evidence`,
 `#claim-linked-red--green-for-t2t3`, `#tier-obligations`, and
@@ -337,9 +338,10 @@ Additionally require:
 - when a linked runtime/state rule requires reproducibility, carry its known
   initial state, safe rerun, observable result, and cleanup/isolation proof;
   do not infer this process for simple/stateless work;
-- populate fields only with task-relevant grounded evidence; leave optional
-  fields empty/absent. T2/T3 records satisfy tier obligations and carry advisory
-  expected change surface and/or a justified hard write scope;
+- always include `id`, `title`, `status`, `wave`, `feature`, `tier`, `reqs`,
+  `depends_on` and `verify`. Omit empty optional arrays. Preserve every
+  applicable locator, constraint and proof obligation. T2/T3 records carry
+  advisory expected change surface and/or a justified hard write scope;
 - an AC-linked mapping retains its exact `FT-<NNN>-AC-<NNN>` ID. A
   not-applicable mapping uses `<AC-ID> RED_NOT_APPLICABLE: <reason>;
   alternative proof: <proof>` and the tier-policy justification rule;
@@ -354,8 +356,8 @@ Before handoff:
   entry;
 - verify ID/tier/feature/wave consistency, concrete REQ links, valid Foundation
   dependencies, existing/acyclic dependencies, and legal initial statuses;
-- verify the positive Planning Revision remained unchanged during feature/task
-  reconciliation;
+- verify the positive Planning Revision stayed current and the reconciled
+  IMPL binding matches the plan, cards and affected canonical sources;
 - verify task-relevant modules, edges, exact contract headings, and affected
   consumers are complete and consistent with the accepted architecture;
 - map every stable feature AC locator and governing REQ to at least one task
@@ -388,14 +390,16 @@ In the final chat response, report:
 - final design status and specs reused/extended/created;
 - task records created/updated;
 - blockers/questions or `none`;
-- immediate next step.
+- one recommended next step.
 
-- Successful single-feature result -> `/review-tasks-plan FT-<NNN>`.
+- Successful plan -> recommend `/review-tasks-plan FT-<NNN>`, especially
+  for risky or unattended work. Without a project or operator requirement,
+  review is optional at every tier. If skipped, recommend a relevant
+  `/mb-doctor` check or `/exe <TASK_ID>` for an eligible task.
 - Blocked PRD-owned target/scope/pass-fail decision -> `/write-prd`;
   feature-local product clarification -> `/feature-doctor
   FT-<NNN>`; missing REQ/AC decomposition -> `/prd-to-features`; blocked
   shared/global decision -> `/spec-redesign`.
 
-Conditional `/mb-doctor` and execution happen only after the task-plan review;
-they are not performed by this command.
+This planning skill does not execute tasks or issue a review verdict.
 </handoff_contract>

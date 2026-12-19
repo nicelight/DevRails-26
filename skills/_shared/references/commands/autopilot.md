@@ -1,5 +1,5 @@
 ---
-description: Sequentially execute an already reviewed and strict-ready indexed product JSON task queue to a terminal state.
+description: Sequentially execute a current indexed product JSON task queue to a terminal state.
 status: active
 ---
 # /autopilot - Run an existing product JSON task queue
@@ -15,6 +15,10 @@ is not `FT-000`. FT-000 records are read-only Foundation history.
 </objective>
 
 <input_contract>
+Apply `.memory-bank/workflows/execute-loop.md#workflow-discretion`, including
+delegation capacity, skips and user-facing handoff. The scheduler owns the
+actual queue decisions. Named commands describe recommended ways to obtain
+the outcomes within each skill's authority.
 Require:
 - non-empty `.memory-bank/tasks/index.json` and resolving schema-valid
   `.memory-bank/tasks/*.task.json` records;
@@ -25,7 +29,8 @@ Require:
   `#hard-write-boundary` only for a task/parallel boundary and
   `#tier-classification-and-escalation` only for a tier gap;
 - load autonomy policy `#phase-ownership`, `#experimental-parallel-execution` when
-  opted in, `#durable-run-checkpoint`, `#required-gates`, `#failure-budgets`,
+  opted in, `#durable-run-checkpoint`, `#hard-stop-categories`,
+  `#operator-decisions-and-local-tactics`, `#required-gates`, `#failure-budgets`,
   `#scheduler-failure-handling`, `#terminal-fallback`, `#run-state`, and
   `#terminal-states`;
 - valid Global Backbone Status and Foundation anchors/dependencies; when
@@ -33,18 +38,17 @@ Require:
   remains `planned|ready|in_progress|blocked`;
 - positive integer Global Backbone `Planning Revision`;
 - at least one indexed product task whose `feature` is not `FT-000`;
-- classify each task-linked feature as eligible only when its body lacks
-  `PLANNING_RECONCILIATION_REQUIRED` and its latest `/review-tasks-plan`
-  `APPROVE` has exact `REVIEWED_PLANNING_REVISION: <N>` equal to the current
-  Planning Revision;
+- classify each task-linked feature by current plan and real blockers under
+  `.memory-bank/workflows/execute-loop.md#fresh-feature-tasking-boundary`.
+  Plan review is recommended at every tier. Absence of an advisory approval
+  does not block eligibility;
 - no unresolved blocking operator decision;
-- invoke `node .memory-bank/scripts/mb-doctor.mjs --strict` before the run, including resume,
-  and before every later task selection required below. A new run requires
-  `PASS`. A resumed run also requires `PASS` unless its only failing findings
-  are the durable consequences of the exact unfinished scheduler checkpoint
-  being recovered; in that case permit only that recovery action, then require
-  `PASS` again before promotion, selection, or terminal success. Any unrelated
-  finding uses the existing quality halt.
+- assess readiness before the run, on resume and before later selections.
+  Recommend `node .memory-bank/scripts/mb-doctor.mjs --strict` under autonomy
+  policy `#required-gates`. Distinguish actual blockers from diagnostic gaps.
+  When a real gap is solely the consequence of the exact unfinished checkpoint,
+  permit only that recovery action, then reassess before promotion, selection
+  or success. Unrelated blocking gaps use the applicable halt.
 
 Every product task must preserve JSON schema, matching ID/tier/feature/wave segments,
 legal lifecycle, valid dependencies, feature existence, product `W1+`/reserved
@@ -58,12 +62,13 @@ acceptance work. During development, exclude them from promotion, selection,
 unfinished/deadlock checks, and success gates. Leave them `planned` for explicit
 `/exe <TASK_ID>` after production deployment.
 
-For mixed work, write `done_for_prod` after development gates pass when only production acceptance remains; historical `verify` entries do not create queue work.
+For mixed work apply `tier-policy.md#closure-authority` to `done_for_prod`.
+Historical `verify` entries do not create queue work.
 
 If no product record exists, return
 `HALT_QUALITY_GATES: no schema-backed product task records found in .memory-bank/tasks/index.json`
-and route the next explicit product feature to a fresh
-`/feature-to-tasks FT-<NNN>` session. If the Foundation gate is unfinished or
+and recommend `/feature-to-tasks FT-<NNN>` for the next explicit product
+feature. If the Foundation gate is unfinished or
 any FT-000 work remains unresolved, return `HALT_QUALITY_GATES` with
 `/autonomous` as the Foundation execution/resume owner.
 Missing/invalid tier is `HALT_POLICY_VIOLATION`; clarification/design/Foundation/
@@ -71,10 +76,10 @@ handoff/readiness gaps use the applicable clarification or quality halt and
 repair route.
 
 A missing/invalid Global Planning Revision halts all product work and routes
-`/spec-design`; it does not prove feature impact. With a valid revision, a
-missing/mismatched approval or reconciliation marker makes only that
-task-linked feature ineligible. Keep task statuses unchanged and reconcile
-ineligible features one at a time through the Fresh Feature Tasking Boundary.
+repair through the design owner. With a valid revision, a stale plan or
+reconciliation marker makes only that task-linked feature ineligible.
+Keep task statuses unchanged and reconcile affected plans individually
+under the Fresh Feature Tasking Boundary.
 </input_contract>
 
 <hard_invariants>
@@ -91,13 +96,12 @@ ineligible features one at a time through the Fresh Feature Tasking Boundary.
   verification, lifecycle decision, and evidence write before selecting the
   next.
 - Do not promote, select, resume, or verify a task whose feature is ineligible;
-  checkpoint its local reconciliation/review route instead.
-- Run each selected task in a fresh child execution context/session. Resume an
-  interrupted task only from reconciled durable evidence, not from inherited
-  conversational state.
-- Run `/verify` and every required `/red-verify` in separate fresh Reviewer
-  child contexts. Never reuse or resume the `/verify` child for `/red-verify`;
-  the semantic reviewer reads durable project evidence in its own context.
+  checkpoint its local repair route instead.
+- Prefer a fresh context for each task. Resume from reconciled durable
+  evidence, never inherited conversational state. For independent `/verify`
+  and `/red-verify` prefer separate fresh Reviewer contexts.
+  Never reuse or resume the `/verify` child for `/red-verify`. Preserve actual
+  independence without requiring child contexts to start the run.
 - `--experimental-parallel` remains opt-in and follows autonomy policy exactly:
   isolated worktrees/sandboxes plus pairwise-disjoint non-empty hard
   `write_boundary`; never infer independence from `touched_files`. Fallback
@@ -106,21 +110,19 @@ ineligible features one at a time through the Fresh Feature Tasking Boundary.
   `.task.json` before `/mb-sync`.
 - `/debug` is supporting evidence; `/autopilot` owns its invocation, retry
   decision, and lifecycle disposition.
-- Full `/mb-sync` runs once at the wave boundary. Early sync requires a real
-  current-wave RTM/index/spec/contract/changelog dependency or explicit owner
-  request and does not replace the boundary sync.
-- After a successful wave-boundary gate, run `/tech-debt wave <N>` by default.
-  Its report is advisory: it never changes task state, queue state, gates,
-  blockers, terminal state, or resume routing.
+- Reconcile changed state at wave boundaries or earlier on a real current
+  dependency or owner request. Reuse current work. Recommend `/mb-sync`.
+- Consider `/tech-debt wave <N>` when useful. Its advisory result or absence
+  never changes lifecycle, gates, terminal state, or resume authority.
 - Do not add a schema, lifecycle, scheduler, registry, or persisted mode field.
 </hard_invariants>
 
 <operator_decisions>
-The scheduler may apply only decisions already fixed in authoritative artifacts.
-Apply autonomy policy to an unresolved product-feature semantic finding: invoke
-`/feature-doctor FT-<NNN>` under the current checkpoint stage and follow or
-persist its handoff. Leave affected work non-closed and do not promote
-dependents.
+Apply accepted decisions and delegated authority under autonomy policy.
+A material architectural fork requires a previously accepted concrete decision.
+For product-feature semantic findings validate governing intent. Recommend
+`/feature-doctor FT-<NNN>` for unclear semantics. If used, follow or persist
+its handoff. Keep affected work open and withhold dependents until resolved.
 
 For another operator decision, record its question, affected state, evidence,
 and owner; stop with the applicable halt and exact owning resume skill.
@@ -152,8 +154,9 @@ in the task schema or use another stage vocabulary.
 At scheduler start, after interruption, and before every promotion/selection
 cycle, revalidate the input contract, then reread the run checkpoint and durable
 task evidence. Recovery order is checkpoint, `in_progress` tasks, then
-promotion/selection. Do not overwrite a checkpoint or start new work until
-durable evidence proves the earlier action complete or safely superseded.
+promotion/selection. Reconcile applicable skips, permissions and risk
+acceptances before dispatch. Do not overwrite a checkpoint or start new work
+until durable evidence proves the earlier action complete or safely superseded.
 
 ### Checkpoint recovery
 
@@ -176,17 +179,18 @@ still names scheduler work, even when no task is `in_progress`:
    unsuccessful-attempt count, failure evidence, next action, and expected
    `/debug` report, then resumes `### Diagnostic recovery`. Reuse only a report
    bound to the current attempt and change surface.
-4. A `red-verify` checkpoint whose exact next action is
-   `/red-verify --feature FT-<ID>` reconciles the feature document and current
-   verdict. Resume that child only if semantic-pass is absent and replay is
-   safe; after its durable verdict, checkpoint the derived next action.
-5. A `wave-boundary` checkpoint resumes the first incomplete boundary action in
-   canonical order: required feature/T3 gates, `/mb-sync`, lint, strict doctor,
-   planning-surface-triggered task-plan reviews, `/tech-debt wave <N>`, then
-   selection. Use `last durable child verdict/handoff` plus the referenced
-   artifacts to skip completed actions; do not replace the checkpoint with
-   `selection` until every required gate passes and the advisory report action
-   is durably reconciled.
+4. A feature `red-verify` checkpoint (current task `none`) identifies
+   the FT in its next action. Reconcile the feature document and current
+   evidence or explicit feature-level acceptance under tier policy
+   `#closure-authority`. Resume the reviewer only when still needed, permitted
+   and safe. Preserve a quality halt for an unresolved verification gap.
+   Checkpoint the derived next action.
+5. A `wave-boundary` checkpoint resumes the first incomplete applicable action:
+   feature/T3 dispositions, reconciliation, readiness, planning changes,
+   any chosen `/tech-debt wave <N>` report, then selection. Use
+   `last durable child verdict/handoff` and linked artifacts to skip completed
+   actions. Reconcile explicitly omitted steps without launching them.
+   Confirm actual prerequisites before returning to selection.
    If `next action` names `/tech-debt`, reconcile its existing report path or
    inspect the current-scope report evidence before invoking it again. If the
    prior side effect is ambiguous, record an unavailable advisory handoff and
@@ -216,19 +220,20 @@ unresolved, do not write `planned -> ready` and do not select a different
    - no current `/exe` handoff and no evidence of a possibly completed
      unsafe/non-idempotent execution -> checkpoint `execute`, then
      `/exe <TASK_ID>`; otherwise use the recovery halt in step 4;
-   - current forward `/exe` handoff routing to `/verify` but no functional
-     verdict -> checkpoint `verify`, then `/verify <TASK_ID>`;
-   - an `/exe` handoff naming a blocker or repair owner -> apply its named route
-     under tier policy;
-   - T3 functional `PASS` but no task semantic-pass -> checkpoint `red-verify`,
-     then `/red-verify <TASK_ID>`;
-   - every tier-required gate already passes -> checkpoint `closure`, then the
-     scheduler writes the lifecycle decision and evidence immediately and
-     updates the checkpoint from the authoritative task record;
-   - functional FAIL, semantic-fail, NEEDS-CLARIFICATION, semantic-concern, or
-     an execution blocker -> apply
-     `.memory-bank/workflows/autonomy-policy.md#scheduler-failure-handling`
-     without inventing another route.
+   - blocking `/exe` handoff, functional FAIL, semantic-fail,
+     NEEDS-CLARIFICATION or semantic-concern -> reconcile the finding under
+     `.memory-bank/workflows/autonomy-policy.md#scheduler-failure-handling`;
+   - forward handoff -> assess outstanding proof against current evidence,
+     exclusions and actual authority under `tier-policy.md#closure-authority`.
+     When appropriate, checkpoint `verify` for `/verify <TASK_ID>` or, after
+     functional proof for T3, `red-verify` for `/red-verify <TASK_ID>`;
+   - sufficient evidence (including compact local T0/T1 where eligible) or
+     applicable explicit acceptance and no remaining blocker -> checkpoint
+     `closure`. Write lifecycle and evidence immediately and update the
+     checkpoint from the authoritative task record;
+   - unresolved material verification gap -> retain the open result and use
+     `HALT_QUALITY_GATES` with the exact evidence/acceptance route. Do not
+     count an omission as a failed attempt or replay a skipped check.
 4. If current attempt, stage, or safe replay cannot be
    proved, invoke no child and promote/select no work. Record the recovery
    decision, conflicting or missing evidence, owner, and exact resume route,
@@ -244,8 +249,8 @@ failure evidence supports neither
 a safe task-local correction nor disposition, checkpoint `current task`,
 `current stage: diagnose`, last durable evidence, exact next action, and the
 expected
-`.tasks/<TASK_ID>/<TASK_ID>-S-DEBUG-final-report-docs-01.md`, then invoke
-`/debug <TASK_ID>` in a fresh child context.
+`.tasks/<TASK_ID>/<TASK_ID>-S-DEBUG-final-report-docs-01.md` when using
+`/debug <TASK_ID>`. Prefer a fresh context.
 
 On resume, prove the unsuccessful-attempt count and reuse only a matching
 current-attempt report; never replay an ambiguously completed mutating probe.
@@ -265,58 +270,50 @@ selection loop:
 1. checkpoint `current task: none`, `current stage: selection`, and the next
    promotion/selection action;
 2. run a separate product promotion pass, writing `planned -> ready` only for
-   eligible features when every dependency is `done|done_for_prod` and no blocking review,
-   bug, decision, or unresolved semantic concern remains; write dependent
+   eligible features when every dependency is `done|done_for_prod` and no
+   unresolved blocking finding, bug or decision remains. Write dependent
    blocking decisions only to affected records;
 3. select one eligible product `ready` task by earliest wave and stable index
    order;
-4. require current strict-doctor PASS, then checkpoint the selected task at
-   `execute` with exact `next action: /exe <TASK_ID>` and invoke `/exe`; `/exe`
-   prepares/reconciles the tier protocol and writes `ready -> in_progress`;
-5. after `/exe` writes its durable handoff, follow its recorded route; only a
-   forward handoff runs `verify`, required T3 `red-verify`, and scheduler-owned
-   `closure` in order;
-6. write the final closure/failure/blocking decision and evidence, then update
-   the checkpoint from the authoritative lifecycle/evidence write only after
-   `tier-policy.md#tier-obligations` permits it; concerns remain non-done, and
+4. confirm readiness, then checkpoint the selected task at `execute` with
+   exact `next action: /exe <TASK_ID>`. The executor prepares or reconciles
+   the tier protocol and writes `ready -> in_progress`;
+5. apply the same handoff, evidence and closure decisions as in task recovery.
+   Only a forward handoff can advance to verification or closure;
+6. write the final closure/failure/blocking decision and evidence, including
+   any explicit incomplete acceptance under `tier-policy.md#closure-authority`,
+   then update the checkpoint. Unresolved findings prevent normal closure, and
    failures/blockers follow the referenced autonomy-policy contract;
-7. when this closes the last task of a non-FT-000 feature containing T2 work,
-   checkpoint `current task: none`, `current stage: red-verify`, the lifecycle
-   write as last durable evidence, and exact
-   `next action: /red-verify --feature FT-<ID>`; run that child and require
-   feature-doc semantic-pass before feature completion, then update the
-   checkpoint from its durable verdict;
+7. when this closes the last implementation task of a product feature with T2,
+   checkpoint `current task: none`, `current stage: red-verify` and the
+   lifecycle write as last durable evidence. Name the actual next action.
+   Recommend `/red-verify --feature FT-<ID>`. Require adequate feature-level
+   evidence or separate explicit feature acceptance under tier policy.
+   An unresolved gap uses the same quality halt. Update the checkpoint
+   from the durable feature disposition;
 8. continue eligible work in the wave without ordinary per-task full sync.
 
 At each wave boundary:
 1. checkpoint `current task: none` and `current stage: wave-boundary`;
-2. resolve required T2 feature and T3 task semantic gates;
-3. run `/mb-sync` once for authoritative already-written state, updating the
-   checkpoint only after its durable handoff;
-4. run lint then the strict doctor;
-5. rerun `/review-tasks-plan FT-<NNN>` only for product features whose
-   verdict-relevant specs/claims, task outcome/slicing/proof obligations,
-   dependencies, tier, scope, or plan assumptions changed; a current `APPROVE`
-   survives status/evidence-only closure and mechanically equivalent
-   locator/traceability corrections that preserve the canonical owner and claim
-   and pass applicable deterministic checks;
-   if Global Backbone Planning Revision changed, stop the boundary and use the
+2. confirm due T2 feature and T3 task dispositions under tier policy;
+3. reconcile affected durable state. Reuse prior work when current;
+4. check readiness, preferably with the strict doctor including lint;
+5. reconcile affected plans. Recommend `/review-tasks-plan FT-<NNN>` for
+   changed verdict-relevant specs/claims, task outcome/slicing/proof
+   obligations, dependencies, tier, scope, or plan assumptions. An existing
+   `APPROVE` survives status/evidence-only closure or mechanically equivalent
+   locators preserving the canonical owner and claim.
+   If Global Backbone Planning Revision changed, stop the boundary and use the
    global-revision stale-planning route from the input contract instead;
-6. only after all triggered gates pass, checkpoint the existing
-   `wave-boundary` stage with exact next action `/tech-debt wave <N>` and run
-   `/tech-debt wave <N>` by default. Record its report path in the existing
-   durable child handoff before continuing. If report creation is unavailable,
-   record the existing advisory handoff and continue; a report finding or an
-   unavailable advisory report does not become a queue halt or lifecycle
-   decision.
-7. only after the report action is durably reconciled, run the next
-   recovery-first cycle and then the next promotion/dependent-
-   blocking pass.
+6. if taking the advisory report step, checkpoint `wave-boundary` with next
+   action `/tech-debt wave <N>` and retain its handoff or unavailability.
+   No report is needed merely to advance;
+7. start the next recovery-first cycle and promotion/dependent-blocking pass.
 
 Autonomy policy owns retry eligibility, `failed|blocked` mapping, failed-task
 BUG/follow-up evidence, dependent blocking, and failure budgets. A
 schema-backed follow-up created through the normal planning owner is considered
-in the same run only after its review and readiness gates pass; verifiers do
+in the same run only after its plan and dependencies are ready. Verifiers do
 not create it independently.
 
 If recovery leaves no unresolved product `in_progress` task and no eligible
@@ -324,8 +321,8 @@ product `ready` task remains:
 - preserve any already-recorded specific `HALT_*` state, reason, owner, and
   resume route as required by autonomy policy;
 - ineligible task-linked features remain -> `HALT_QUALITY_GATES` with the first
-  feature's `/feature-to-tasks FT-<NNN>` or `/review-tasks-plan FT-<NNN>` route;
-- all development work closed -> run final review coverage and success checks;
+  feature's concrete repair owner and route;
+- all development work closed -> check final plan coverage and success;
 - only when every unfinished product record is non-runnable solely because its
   task dependencies are unfinished -> record exact dependency evidence and
   `HALT_DEPENDENCY_DEADLOCK`;
@@ -340,11 +337,11 @@ token/time/run budgets plus terminal vocabulary from autonomy policy/run status.
 Do not claim success unless:
 - no product task is `ready|in_progress` and no blocking product queue work
   remains;
-- every task-linked product feature has latest final `APPROVE`;
-- every such `APPROVE` records the current positive Planning Revision;
-- all task and feature gates in `tier-policy.md#tier-obligations` pass, and
-  Foundation remains `not_required` or its named gate task remains `done`;
-- latest lint plus strict doctor pass;
+- all task-linked product plans are current and blocking findings resolved;
+- all development task and feature outcomes meet `tier-policy.md#closure-authority`,
+  including any explicit operator acceptance of incomplete verification;
+- Foundation remains `not_required` or its named gate task remains `done`;
+- actual readiness, consistency and binding project checks are satisfied;
 - run protocol matches authoritative JSON records.
 
 Terminal states remain:
@@ -353,7 +350,8 @@ Terminal states remain:
 
 <handoff_contract>
 Record terminal `STATE`, reason, evidence, unresolved decisions, and exact
-resume route in `.protocols/AUTONOMOUS-RUN/status.md`. `/autopilot` does not
-route back into PRD/design/task generation except through an explicit halt with
-a named repair owner.
+resume route in `.protocols/AUTONOMOUS-RUN/status.md`. Report any incomplete
+verification and expressly accepted risks even on `SUCCESS`. Recommend the
+next action or state completion. New product/design/planning work outside
+this queue requires an explicit halt with its repair owner.
 </handoff_contract>

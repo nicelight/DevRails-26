@@ -1,25 +1,25 @@
 ---
-description: Two independent co-review focuses with model-pinned refresh for existing review and verification commands.
+description: Optional independent co-review perspectives for review and verification.
 status: active
 ---
 # Semantic pack: finding-adjudication
 
-Before the calling skill's verdict:
+Use additional review when it can change the judgment within the assignment.
+Apply `.memory-bank/workflows/execute-loop.md#workflow-discretion` before
+each delegation, including follow-ups.
 
-- On a full review, establish and record two different review focuses most
-  likely to add useful information for the current target. This pack does not
-  prescribe them.
+- Consider two different focuses likely to add useful information. Choose
+  the number, model and effort to suit the target, authority and context.
 - Retain a prior focus only when the calling skill permits reuse and its report
   proves the focus, target, scope, and governing evidence unchanged.
-- For each unretained focus, launch one fresh co-reviewer on model `Codex Luna`
-  with reasoning effort `xhigh`.
+- For new perspectives, consider a fresh co-reviewer per focus
+  (suggested: `Codex Luna` with `xhigh` reasoning effort).
 - Give each launched co-reviewer the same target, governing evidence, and scope
   plus its selected focus. Do not expose one focus's findings to the other.
 - Ask for evidence-backed candidate findings. Use returned findings at your
   discretion under the calling skill's existing contracts.
 
-If a co-reviewer does not launch, retry it once. After the second failed launch,
-continue without it. Do not substitute another model.
+If launch fails, retry once if useful or proceed without a co-reviewer.
 
 The caller owns the final judgment. Agreement is not a vote. This pack creates
 no separate artifact, gate, lifecycle, status, verdict, or handoff.

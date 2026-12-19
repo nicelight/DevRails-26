@@ -1,5 +1,5 @@
 ---
-description: Bounded C4 and architecture review of one feature's task-planning surface for a fresh Reviewer.
+description: Bounded C4 and architecture review of one feature's task-planning surface for an independent Reviewer.
 status: active
 ---
 # /architecture-review - Feature architecture review
@@ -11,6 +11,7 @@ compact Reviewer report to the calling reviewer.
 </objective>
 
 <input_contract>
+Apply `.memory-bank/workflows/execute-loop.md#workflow-discretion`.
 Require one `FT-<NNN>` plus its product, relevant epic, feature, implementation
 plan, and indexed tasks. Include applicable direct architecture/spec links;
 their absence is valid when canonical evidence shows none applies to the

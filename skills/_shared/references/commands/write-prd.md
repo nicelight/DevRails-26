@@ -24,20 +24,19 @@ Read `.memory-bank/constitution.md`. Read only relevant optional context from
 discovery, product/requirements, glossary/invariants, spec-backbone,
 spec-index, canonical contracts/states/runbooks/testing docs, and `$ARGUMENTS`.
 
-Before writing, record whether `prd.md` or `.memory-bank/prd.md` already
-exists; this selects the handoff route.
-
-If no product source exists, stop and request `/grill-me` or explicit source text. If
-the Constitution is missing, ask for `/constitution` or explicit permission to
-continue without ratified project principles.
+Apply `.memory-bank/workflows/execute-loop.md#workflow-discretion`.
+For a product delta, reconcile only affected PRD content and dependencies.
+An implementation defect against unchanged acceptance needs no PRD update.
+Without a source, request explicit product input or recommend `/grill-me`.
+A missing Constitution needs restoration before declaring it checked.
+Skipping the interview preserves the applicable principles.
 </input_contract>
 
 <creator_vibe_contract>
-Before interpreting PRD sources or interviewing the operator, load and follow
-the installed `creator-vibe` skill. Apply it while reading the discovery brief,
-idea/PRD text, relevant discovery context, and operator answers so the PRD
-preserves the product's intended human experience and distinctive center while
-making behavior and acceptance explicit.
+For new or materially changed ideas that depend on taste, experience or
+implicit intent, apply the installed `creator-vibe` skill to the brief, sources
+and operator answers. Preserve the intended experience and distinctive center
+while making behavior and acceptance explicit.
 
 Creator-vibe is an interpretation lens, not product authority. Constitution,
 authoritative sources, and explicit accepted decisions still govern; inferred
@@ -80,16 +79,16 @@ Never invent or silently interpret a material target or pass/fail parameter.
 If authoritative sources and accepted operator decisions do not settle one,
 keep the existing clarification blocker and resume through `/write-prd`.
 
-Ask the operator whenever a real ambiguity or branch could affect product
-behavior, scope, architecture, data, decomposition, testing, operations,
-security/compliance, or acceptance. Adapt the interview to the evidence: ask
+Ask about unresolved operator-owned choices affecting product behavior,
+scope, architecture, data, decomposition, testing, operations, security,
+compliance or acceptance. Adapt the interview to the evidence: ask
 one question or a small group of tightly related questions, use multiple choice
 or open form, explain impact, and optionally recommend an option. Do not impose
 a question quota, fixed questionnaire, or short-answer word limit. Do not ask
 decorative questions for already-authoritative evidence.
 
-In unattended use, apply only previously accepted authoritative decisions. If
-one is missing, record the question and affected PRD sections and stop with
+In unattended use, if a required operator decision is missing, record
+the question and affected PRD sections and stop with
 `HALT_BLOCKING_QUESTIONS` or `HALT_CLARIFICATION_REQUIRED`.
 </operator_decisions>
 
@@ -106,16 +105,16 @@ constitution_checked: true
 ---
 ```
 
-Use the repository's stronger local template when present; otherwise cover:
+Use a stronger project template when required. Otherwise cover applicable topics:
 Source Inputs, Product Summary, Goals, Non-goals, Users / Actors, Functional and
 Non-functional Requirements, Data / Domain Model, UX / Interaction Flow,
 Integrations / Dependencies, Edge Cases / Failure Handling, Acceptance
 Criteria, Verification Strategy, Clarifications, and Unresolved Blockers.
 
-For each accepted answer:
-- append a dated `## Clarifications` session entry;
+Keep `## Clarifications` for a complete PRD. For material answers:
+- group related decisions in a concise dated entry with references;
 - apply the decision to the owning PRD section;
-- remove contradictory old wording;
+- remove contradictory old wording and keep any dependent plan repair visible;
 - rerun the Constitution check for affected content.
 
 If a Constitution change is required, record `## Constitution Amendment
@@ -144,9 +143,8 @@ prose. Revalidate source consistency after every accepted decision.
 </validation>
 
 <handoff_contract>
-When an existing PRD was updated, the immediate handoff is `/prd-to-features`
-after `clarification_status: complete` and `constitution_checked: true`.
-When the PRD was created from source input, the immediate handoff is
-`/spec-init` under the same gates. Otherwise answer the recorded operator
-questions or resolve `/constitution`, then rerun `/write-prd`.
+With `clarification_status: complete` and `constitution_checked: true`,
+recommend `/prd-to-features` if decomposition inputs are current, otherwise
+`/spec-init`. For a blocker, name the decision or Constitution repair needed
+to resume `/write-prd`.
 </handoff_contract>

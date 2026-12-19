@@ -1,18 +1,19 @@
 ---
-description: Fresh-context review of PRD decomposition before global SDD design.
+description: Independent review of PRD decomposition or an accepted product delta.
 status: active
 ---
 # /review-feat-plan - Feature plan review
 
 <objective>
-Independently decide whether PRD -> requirements -> epics -> features
-decomposition is ready for `/spec-design`.
+Independently assess product decomposition, including deltas to an
+existing PRD -> requirements -> epics -> features chain.
 
 The verdict vocabulary remains `APPROVE|REJECT`. This review does not inspect
-JSON task design; `/review-tasks-plan` owns that later gate.
+JSON task design. `/review-tasks-plan` owns that assessment.
 </objective>
 
 <input_contract>
+Apply `.memory-bank/workflows/execute-loop.md#workflow-discretion`.
 Read when present and relevant:
 - Constitution, Product Brief, analysis index, and clarified PRD;
 - product, requirements, epics, and product features;
@@ -23,15 +24,15 @@ except for an obvious stale contradiction with the current product plan.
 </input_contract>
 
 <hard_invariants>
-- Use a fresh-context reviewer or separate fresh session.
+- Use an independent reviewer or separate session. Prefer fresh context.
 - Before the verdict, load and apply this installed skill's
   `references/finding-adjudication.md` semantic pack.
 - Reviewer reports findings only. It does not rewrite product decisions or
   choose between ambiguous alternatives.
 - `FT-000` remains reserved for Foundation Dev Path.
-- `REJECT` is blocking; `APPROVE` may include non-blocking notes.
-- High-risk, large, and autonomous flows require `APPROVE`; small manual flows
-  use this gate when required by the operator/Constitution or as recommended.
+- Recommend review especially for high-risk, large and autonomous work.
+  Only project or operator requirements make `APPROVE` mandatory. Unresolved
+  material findings block affected work even if re-review is skipped.
 </hard_invariants>
 
 <operator_decisions>
@@ -43,7 +44,7 @@ applied as the operator's decision.
 
 <required_outputs>
 Create:
-- `.tasks/TASK-MB-REVIEW-FEAT-PLAN/REQUEST.md`;
+- `.tasks/TASK-MB-REVIEW-FEAT-PLAN/REQUEST.md` when a durable request is needed;
 - `.tasks/TASK-MB-REVIEW-FEAT-PLAN/TASK-MB-REVIEW-FEAT-PLAN-<STAGE_ID>-final-report-docs-01.md`.
 
 The report must contain `VERDICT: APPROVE|REJECT`, evidence, blocking findings,
@@ -79,8 +80,8 @@ coverage criteria, not a required reasoning script:
   whether a concrete second product slice has its own observable value and
   acceptance and can be verified or released independently;
 - truthful `clarification_status: pending|blocked` handling;
-- no bypass from analysis to tasking around `/write-prd`, `/spec-init`, `/prd-to-features`,
-  `/spec-design`, or required Foundation Dev Path;
+- a clarified PRD and adequate framing for decomposition. Preserve initial
+  design and Foundation requirements before dependent tasking;
 - `FT-000` reservation;
 - visible Foundation pressure signals for `/spec-design` without creating
   foundation tasks here.
@@ -104,10 +105,11 @@ analysis; route repair to the owning command.
 </validation>
 
 <handoff_contract>
-- `APPROVE` -> `/spec-design`.
-- `REJECT` -> the named owner command, normally `/write-prd`, `/spec-init`,
-  `/prd-to-features`, `/feature-doctor FT-<NNN>`, or `/constitution`; rerun this review
-  after repair.
+- `APPROVE` -> recommend initial `/spec-design`, `/spec-redesign` for changed
+  shared contracts, or local tasking when existing design and Foundation suffice.
+- `REJECT` -> name the repair owner, normally `/write-prd`, `/spec-init`,
+  `/prd-to-features`, `/feature-doctor FT-<NNN>` or `/constitution`.
+  Confirm actual resolution before resuming. Recommend re-review after repair.
 
 Do not restate the full downstream task/execution workflow.
 </handoff_contract>

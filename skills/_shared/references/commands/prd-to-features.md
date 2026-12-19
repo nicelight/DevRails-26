@@ -16,6 +16,7 @@ This command owns product decomposition, not PRD clarification, architecture
 design, testing policy, task generation, or implementation planning.
 </objective>
 
+Apply `.memory-bank/workflows/execute-loop.md#workflow-discretion`.
 <input_contract>
 Require:
 - `.memory-bank/prd.md` with `type: prd`,
@@ -53,27 +54,26 @@ links:
 </hard_invariants>
 
 <operator_decisions>
-The agent may choose ordinary decomposition tactics, but a real ambiguity or
-branch that could materially change product scope, REQ/EP/FT boundaries,
-acceptance, actors, behavior, ownership, or traceability belongs to the
-operator.
+Choose decomposition within the accepted product and delegated scope. Ask
+about remaining operator-owned choices affecting product scope, REQ/EP/FT
+boundaries, acceptance, actors, behavior, ownership or traceability.
 
 In interactive mode, ask one question or a small group of tightly related
 questions, explain what the decomposition choice changes, and optionally
 recommend an option. The recommendation is not accepted without an explicit
-answer. Record accepted decomposition-only decisions in
-`.protocols/PRD-BOOTSTRAP/decision-log.md` and the owning product artifact,
-remove contradictions, then revalidate before deriving dependent docs. If the
-answer changes PRD scope, behavior, acceptance, or another PRD-owned contract,
-route it through `/write-prd` and stop this run before continuing decomposition.
+answer. Apply accepted decomposition decisions in the owning product artifact,
+remove contradictions and revalidate. If the answer changes PRD scope, behavior
+or acceptance, update the PRD through its owner before affected decomposition.
 
-In autonomous mode, use only an already accepted authoritative decision. If
-none exists, record the question/affected artifacts and set terminal state
+In autonomous mode, if a required operator decision is missing, record the
+question and affected artifacts and set terminal state
 `HALT_BLOCKING_QUESTIONS`; do not write the affected decomposition as fact.
 </operator_decisions>
 
 <required_outputs>
-Create `.protocols/PRD-BOOTSTRAP/plan.md` and `decision-log.md` if missing.
+Reconcile only affected product artifacts and links. Use
+`.protocols/PRD-BOOTSTRAP/plan.md` or `decision-log.md` only for needed resume
+state or decision provenance.
 
 Update `product.md` with product identity, core value, audience, primary flow,
 constraints, and non-goals. Update `requirements.md` with stable `REQ-*` IDs,
@@ -84,8 +84,9 @@ source/normative/constraint links when useful. Set epic `status: draft` by
 default; promote it to document `status: active` only after its open questions
 are closed. This document status is not the task lifecycle.
 
-Each feature records:
-- use cases, edge/failure behavior, and `## Acceptance Criteria` with one
+Each feature records its outcome and epic context. Use cases and edge/failure
+behavior may live directly in the relevant AC without separate summaries:
+- `## Acceptance Criteria` with one
   `### FT-<NNN>-AC-<NNN>` block per accepted criterion. Each block names at
   least one governing `REQ-*` on an exact `- REQ: REQ-<NNN>[, ...]` line, the
   observable criterion, and its verification method;
@@ -102,10 +103,7 @@ Each feature records:
 - optional evidence-backed source artifacts, normative inputs,
   constraints/invariants, and verification targets;
 - optional `## Behavior specs` routing only; do not create behavior JSON;
-- `status: draft` by default;
-- an `## SDD Design Gate` note routing immediately to mandatory
-  `/spec-design`, with feature-level canonical design completed later by
-  `/feature-to-tasks` or `/spec-auto` after any required Foundation Gate;
+- document `status: draft` and `lifecycle: planned` for new features by default;
 - candidate canonical links only when grounded in evidence; omit
   `spec_design_status` unless its existing truthful state must be preserved.
 
@@ -122,7 +120,10 @@ or a material NFR lacks an accepted target/criterion or decisive condition,
 stop the affected decomposition. PRD-owned acceptance changes route to
 `/write-prd`; decomposition-only repair remains owned here.
 
-Update `.memory-bank/index.md` with annotated links.
+Update annotated navigation only where it changes. If a delta affects
+existing plans, reconcile under
+`.memory-bank/workflows/execute-loop.md#planning-redesign-boundary`.
+Preserve historical evidence without treating it as proof of changed behavior.
 </required_outputs>
 
 <agent_discretion>
@@ -132,8 +133,8 @@ traceability, independent product value, acceptance cohesion, and downstream
 designability as coverage criteria, not a mandatory reasoning sequence.
 `Smallest coherent` does not mean the fewest features.
 
-Before finalizing the complete product map, run one bounded feature-boundary
-scan. Give focused attention only to candidates where authoritative evidence
+A bounded scan can expose hidden feature boundaries. Focus on candidates
+where authoritative evidence
 shows multiple independently acceptable user outcomes or acceptance clusters,
 distinct lifecycle/release/rollback units, or actor/authority/boundary paths
 that may produce standalone product outcomes. Split only when concrete parts
@@ -162,14 +163,15 @@ Verify:
 - no product feature uses `FT-000`;
 - blockers and optional clarification metadata are truthful;
 - no task or testing-policy artifact was created;
-- global backbone remains pending until `/spec-design`.
+- preserve the accepted backbone or leave it pending before initial design.
 </validation>
 
 <handoff_contract>
-For high-risk, large, or autonomous work, the immediate handoff is mandatory
-fresh-context `/review-feat-plan`. For small manual work it is recommended unless
-the Constitution/operator requires it. After applicable approval, continue to
-`/spec-design`.
+Recommend `/review-feat-plan` especially for high-risk, large or autonomous
+work. Approval is required only by explicit project or operator policy.
+For a ready decomposition, recommend initial `/spec-design`, `/spec-redesign`
+for a changed shared design, or local `/feature-to-tasks FT-<NNN>` when the
+accepted backbone and Foundation path suffice.
 
 If one feature is explicitly pending/blocked, `/feature-doctor FT-<NNN>` may
 resolve it before review/design. Do not copy or recommend the entire downstream

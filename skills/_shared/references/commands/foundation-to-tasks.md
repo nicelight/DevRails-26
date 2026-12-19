@@ -11,15 +11,16 @@ executable walking-skeleton queue, using the normal JSON task model. In
 `FT-000`, or create only the probes needed to prove it.
 </objective>
 
+Apply `.memory-bank/workflows/execute-loop.md#workflow-discretion`.
 <input_contract>
 Supported arguments:
 - no argument: create or reconcile the required foundation queue;
 - `--verify-existing`: verify an existing brownfield executable baseline.
 
 Require:
-- `.memory-bank/foundation.md` produced by `/spec-design`;
-- clarified PRD, requirements, epics, product features, and current Feature
-  Pressure Map;
+- accepted `.memory-bank/foundation.md` with the Foundation decision;
+- clarified PRD, requirements, epics, product features and applicable
+  Feature Pressure Map evidence;
 - `.memory-bank/spec-backbone.md` with Global Backbone Status `complete`, or
   valid `minimal` with explicit not-applicable rationales, and positive integer
   `Planning Revision`;
@@ -46,9 +47,10 @@ Require this parseable anchor block:
 ```
 
 If the initial backbone or Foundation decision is missing/incomplete, route to
-`/spec-design`. If an accepted positive-revision backbone, Foundation decision,
-anchors, or Feature Pressure Map needs change, route to `/spec-redesign` before
-foundation writes.
+the initial design decision. For a change to the accepted backbone, Foundation
+decision, anchors or Feature Pressure Map, apply the redesign rules before
+tasking. Use `.memory-bank/workflows/sdd-design-contract.md#in-scope-specification-edits`
+for authorized corrections.
 </input_contract>
 
 <hard_invariants>
@@ -88,19 +90,19 @@ foundation writes.
 
 <operator_decisions>
 This command consumes the Foundation decision; it does not silently revise it.
-If evidence exposes a new material branch about whether Foundation is required,
-what executable baseline is sufficient, or which architecture, component/API/
-event/data, storage/state, security, compatibility, task-boundary, tier,
-dependency, or verification contract should govern it:
+Within delegated scope choose technical means. For unresolved choices about
+whether Foundation is needed, baseline sufficiency, architecture, component/
+API/event/data contracts, storage/state, security, compatibility, task boundaries,
+tier, dependencies or verification:
 
 - interactive/manual flow asks the operator an adaptive focused question,
   explains the downstream effect, and treats a recommendation/default as not
   accepted until the operator answers;
 - record an accepted answer in the existing owning canonical artifact and
-  `.protocols/FT-000/decision-log.md` when the queue exists, remove
+  `.protocols/FT-000/decision-log.md` when needed for resumption, remove
   contradictory wording, and revalidate the Foundation anchors/spec routes;
 - if the answer changes accepted global design or the Foundation decision,
-  route through `/spec-redesign` before task generation;
+  apply the planning redesign boundary before task generation;
 - unattended flow records the exact question and affected scope, creates no
   affected task records, returns `HALT_BLOCKING_QUESTIONS`, and names
   `/spec-redesign` as the resume route.
@@ -136,10 +138,9 @@ When `Foundation Required: false`:
 - require `Foundation Gate Task: not_required` and concise evidence/rationale;
 - create no `REQ-000`, `FT-000`, foundation plans, protocols, or task records.
 
-For `--verify-existing`, if the baseline is already credibly proven, update the
-existing Foundation decision to the same no-queue state. If evidence is
-insufficient, keep `Foundation Required: true` and create only the minimum
-probe/verification queue.
+For `--verify-existing`, credible baseline evidence supports no queue under
+an accepted `false` decision. For a change to the decision use the redesign
+rules above. When `true`, create only the minimum missing probes and gate.
 
 When `Foundation Required: true`:
 1. Reconcile only the substrate-level canonical specs needed by the proof path.
@@ -167,14 +168,14 @@ When `Foundation Required: true`:
    For an accepted capability-sliced target, preserve its composition root,
    required slice roots, public boundaries, ownership, dependency rules, and
    proof paths; do not design product behavior or additional slices here.
-2. Add/update `REQ-000` in `.memory-bank/requirements.md` as the verified
+2. Add/update `REQ-000` in `.memory-bank/requirements.md` as the verifiable
    executable-baseline requirement.
 3. Create/update `.memory-bank/features/FT-000-foundation.md` with lifecycle
    `planned|implemented|verified`, clarification omitted or `complete`, links
    to Foundation/REQ/specs, and an explicit pseudo-feature note.
-4. Create/update `.protocols/FT-000/plan.md`,
-   `.protocols/FT-000/decision-log.md`, and
-   `.memory-bank/tasks/plans/IMPL-FT-000.md`.
+4. Keep `.memory-bank/tasks/plans/IMPL-FT-000.md` focused on the baseline
+   and gate. Use `.protocols/FT-000/plan.md` and `decision-log.md` only for
+   needed resume context and decision provenance.
 5. Create/reconcile at least one implementation/probe task and exactly one
    final foundation gate task. The final gate depends on every required
    foundation implementation/probe task and proves only the integrated
@@ -198,8 +199,9 @@ Task-record rules:
 - `ready` requires no unmet dependency or blocker; otherwise use `planned`;
 - choose tier only from
   `tier-policy.md#tier-classification-and-escalation`;
-- populate schema fields only from evidence and leave optional grounded-only
-  fields empty/absent rather than inventing filler;
+- always include `id`, `title`, `status`, `wave`, `feature`, `tier`, `reqs`,
+  `depends_on` and `verify`. Omit empty optional arrays. Preserve applicable
+  links, constraints and verification obligations;
 - link task-relevant substrate, architecture, and boundary specs through
   existing link-bearing fields so a Foundation executor can locate every
   accepted composition/slice constraint that applies;
@@ -246,14 +248,13 @@ Do not fabricate or backfill RED/GREEN evidence for historical
 <handoff_contract>
 In the final chat response, report queue action, specs
 reused/extended/created, task IDs, final gate ID or `not_required`, and
-blockers/questions.
+blockers/questions and a recommended next step.
 
-- Queue created/reconciled: stop before execution and hand off immediately to
-  `/mb-doctor --strict` for the FT-000 queue. In an unattended run, return to
-  the `/autonomous`-owned Foundation phase; never hand FT-000 execution to
+- Queue created/reconciled: recommend `/mb-doctor --strict` for the FT-000
+  queue. In an unattended run, return to
+  the `/autonomous`-owned Foundation phase. Never hand FT-000 execution to
   `/autopilot`.
-- No Foundation required/proven brownfield baseline: hand off to
-  `/feature-to-tasks FT-<NNN>`.
+- No Foundation required: recommend `/feature-to-tasks FT-<NNN>`.
 - Unresolved accepted Foundation/design decision: no affected queue handoff;
   `/spec-redesign` is the repair/resume owner.
 </handoff_contract>

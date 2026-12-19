@@ -15,6 +15,7 @@ policies, or tier policy.
 </objective>
 
 <input_contract>
+Apply `.memory-bank/workflows/execute-loop.md#workflow-discretion`.
 Read relevant evidence from:
 - `.memory-bank/constitution.md`;
 - `.memory-bank/analysis/brief.md`, or legacy product-brief and brainstorming
@@ -37,8 +38,7 @@ ratified: null
 last_updated: YYYY-MM-DD
 ```
 
-Missing or blocked discovery brief does not prevent a generic governing-principles
-discussion, but it must be reported as context quality.
+A missing or blocked discovery brief still allows general governance discussion.
 </input_contract>
 
 <hard_invariants>
@@ -47,33 +47,29 @@ discussion, but it must be reported as context quality.
 - Do not invent domain principles, Spec Kit hooks, command aliases, migration
   machinery, governance engines, or a second tier/status model.
 - Do not silently weaken or override existing authoritative rules.
-- An explicit operator skip is supported: keep `framework-default` or set
-  `skipped`, record the skip, and allow `/write-prd` to continue. Absence of an
-  answer is not an explicit skip.
+- An explicit interview skip allows `/write-prd` with existing principles.
+  For defaults, set `skipped` or retain `framework-default` with a concise
+  skip decision. Never downgrade accepted rules or infer a skip from silence.
 </hard_invariants>
 
 <operator_decisions>
-Use an adaptive interview when a governing branch remains unresolved. Cover
-only the topics that lack authoritative answers, while ensuring the resulting
-Constitution addresses the applicable criteria:
+An adaptive interview can resolve open governing branches. Cover only
+applicable topics that lack authoritative answers:
 - project level (`enterprise|medium|junior`); for non-enterprise work, an
   explicit `DO NOT Overengineering`-equivalent principle;
 - architecture priority such as KISS or stability;
 - Definition of Done and required checks;
-- agent autonomy and human checkpoints;
+- scope of standing delegation and human checkpoints. Keep one-off grants
+  scoped to their assignment. General autonomy does not resolve a material
+  architectural fork without a previously accepted concrete decision;
 - applicable critical non-negotiables such as security/privacy, no data loss,
   backward compatibility, performance, accessibility/UX consistency, low
   maintenance, or an operator-defined rule.
 
-In interactive mode, ask exactly one most relevant unresolved governance
-question at a time. Offer exactly two mutually exclusive answer options plus
-`свой вариант`. Put the best-fit option first and end its text with the exact
-phrase `Рекомендую этот вариант`. Briefly explain the impact of each option.
-
-After every accepted answer, apply it to the current Constitution context,
-reassess the remaining unresolved governance branches, and select the next most
-relevant question. Do not reveal a queued questionnaire. Do not impose a pass
-count or an artificial word limit on a custom answer.
+For example, ask the most relevant unresolved question, offer two mutually
+exclusive choices plus `свой вариант`, and label the best fit
+`Рекомендую этот вариант`. Explain impact and adapt the next question to
+accepted answers. Avoid a fixed pass count or artificial answer-length limit.
 
 Recommendations and suggested answers become authoritative only after explicit
 operator acceptance. In unattended use, apply only decisions already fixed by
@@ -88,7 +84,10 @@ accepted evidence and sets `project_principles`:
 - `partial`: some criteria remain open and the operator explicitly chooses to
   proceed;
 - `framework-default`: generated defaults only;
-- `skipped`: the operator explicitly skipped the interview.
+- `skipped`: the operator explicitly skipped the interview on unratified defaults.
+
+Record the ratification date for `ratified|partial` and keep `ratified: null`
+for `framework-default|skipped`.
 
 Edit the file only when durable governing state has changed or the existing
 contract needs repair. Do not append per-run evidence review/history or mirror
@@ -116,13 +115,7 @@ side; record the conflict and keep the dependent handoff blocked.
 </validation>
 
 <handoff_contract>
-In the final chat response, report the evidence used, discovery brief state,
-decisions accepted, resulting `project_principles`, conflicts fixed or
-remaining, and any minimal dependent doc update requiring approval.
-
-When governing conflicts are resolved, the immediate next command is
-`/write-prd`. When a conflict remains, answer the recorded question and rerun
-`/constitution`. An explicit skip also hands off to `/write-prd` with
-`framework-default|skipped` principles and a recommendation to revisit this
-command later.
+Report the resulting `project_principles`, material decisions and conflicts.
+Recommend `/write-prd` when ready, including after an explicit interview skip.
+For a governing conflict name the decision needed to resume `/constitution`.
 </handoff_contract>

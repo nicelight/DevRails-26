@@ -19,7 +19,8 @@ status: active
 - gates:
   - ...
 - claim-linked RED/GREEN evidence:
-  - <claim locator plus progress/artifact paths, accepted not-applicable reason, or none>
+  - <claim locator plus progress/artifact paths and heading, alternative proof or gap>
+- applicable permissions, omissions and unresolved risks for resume:
 - current-attempt reuse candidate locators:
   - <attempt plus protocol/artifact path and heading, or none>
 - superseded/supporting-only receipt locators:

@@ -5,21 +5,23 @@ status: active
 # /multipilot - Current product scheduler with Judge
 
 <objective>
-Run an already reviewed and strict-ready product queue through the installed
+Run an existing product queue through the installed
 `/autopilot`, applying `.memory-bank/workflows/multiagents_with_judge.md` with
 one Judge for the whole run. Keep the base scheduler contract in its installed
 canonical file.
 </objective>
 
 <contract>
+Apply `.memory-bank/workflows/execute-loop.md#workflow-discretion`, including
+the context reserve for every assignment and the user-facing handoff.
+
 1. Establish and retain the single Judge session required by
    `multiagents_with_judge.md#judge-session-and-consultation`.
 2. Read the installed `/autopilot` `SKILL.md` from the active runtime surface
    and apply `multiagents_with_judge.md#judge-session-and-consultation` and
    `#autopilot-with-judge`. Act as `/multipilot`.
-3. Delegate the queue to the installed `/autopilot`; its launch prompt requires
-   the active-runtime `SKILL.md`, both overlay sections, and
-   the existing Judge target. It must use it and must not launch or replace it.
+3. Apply the installed `/autopilot` with both overlay sections and the
+   existing Judge target. The scheduler must not launch or replace it.
    Resume an active product-scheduler phase with the same Judge session.
 4. `/autopilot` owns lifecycle, ownership, gates, budgets, recovery, terminal
    states, and handoffs. The overlay owns Judge consultation and route reaction.

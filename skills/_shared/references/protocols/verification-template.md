@@ -16,7 +16,7 @@ status: active
 - Verification targets / constraints / invariants: ...
 - Task-scoped AC / REQ basis: ...
 - Required task/spec checks: ...
-- Executor RED/GREEN path: <claim mapping plus evidence locators, accepted not-applicable reason, or legacy not required>
+- Executor RED/GREEN path: <claim mapping, locators, alternative proof, omission or legacy not required>
 
 ## Task-scoped checklist
 > Include only outcomes and AC/REQ behavior mapped to this task.
@@ -34,7 +34,8 @@ status: active
 - [ ] Confirmed hard allowed/forbidden scope (if applicable)
 - [ ] Confirmed applicable Architecture/Component/API/Event/Data spec rules
 
-## Quality gates evidence
+## Quality gates evidence (as applicable)
+- Skipped checks and remaining gaps: ...
 - lint/typecheck: ...
 - unit tests: ...
 - integration/e2e: ...
@@ -58,7 +59,8 @@ Executor GREEN is supporting evidence only. Record fresh verifier-owned proof
 for the same mapped claims.
 
 ## Verdict
-Replace the placeholder with one exact standalone marker:
+Only for verification performed, use one exact standalone marker.
+Operator acceptance is separate under tier policy `#closure-authority`.
 VERDICT: <PASS|FAIL|NEEDS-CLARIFICATION>
 
 ## Handoff

@@ -214,6 +214,8 @@ canonical runtime command set into both .agents/skills and .claude/skills.
 --bootstrap --sync is the coherent framework upgrade route. It updates runtime
 command skills and Memory Bank managed assets from the same prepared source copy.
 --bootstrap-only --sync repairs only Memory Bank managed assets.
+Bootstrap saves a differing AGENTS.md under a free backup name before replacing it.
+Transfer applicable project rules from that file manually.
 
 The repository is source-only. This wrapper copies the repo to a temporary
 directory, runs scripts/vendor-shared.mjs there, then writes full command skills
@@ -847,7 +849,7 @@ function restoreFile(filePath, snapshot) {
   rmSync(filePath, { force: true });
 }
 
-async function bootstrapTarget(preparedRepo, targetRepo, syncMode, agentsPolicy = 'keep') {
+async function bootstrapTarget(preparedRepo, targetRepo, syncMode) {
   const initScript = join(preparedRepo, 'skills', 'mb-init', 'scripts', 'shared-init-mb.js');
   if (!existsSync(initScript)) {
     console.error(`Missing bootstrap script in prepared repository: ${initScript}`);
@@ -855,13 +857,7 @@ async function bootstrapTarget(preparedRepo, targetRepo, syncMode, agentsPolicy 
   }
 
   const initArgs = syncMode ? [initScript, '--sync'] : [initScript];
-  await runWithAnimatedFileOutput(process.execPath, initArgs, {
-    cwd: targetRepo,
-    env: {
-      ...process.env,
-      DEVRAILS_AGENTS_POLICY: agentsPolicy,
-    },
-  });
+  await runWithAnimatedFileOutput(process.execPath, initArgs, { cwd: targetRepo });
 }
 
 function isWritableDirectory(targetRepo) {
@@ -973,20 +969,6 @@ async function askYesNo(rl, label, defaultYes = false) {
   if (['y', 'yes', 'д', 'да'].includes(answer)) return true;
   if (['n', 'no', 'н', 'нет'].includes(answer)) return false;
   return false;
-}
-
-async function askAgentsPolicy(rl) {
-  uiCardStart('AGENTS.md уже существует');
-  uiCardLine(`${uiKeycap('1')}  ${uiTone('Заменить файлом DevRails 26', 'silver', true)}  ${uiTone('рекомендуется', 'success')}`);
-  uiCardLine(`${uiKeycap('2')}  Слить существующий файл с версией DevRails 26`);
-  uiCardEnd();
-
-  const answer = (await rl.question(uiPrompt('Выбор [1]'))).trim().toLowerCase();
-  if (!answer || answer === '1' || answer === 'replace' || answer === 'r') return 'replace';
-  if (answer === '2' || answer === 'merge' || answer === 'm') return 'merge';
-
-  printUiNotice('Не понял выбор. Использую рекомендуемую замену.');
-  return 'replace';
 }
 
 function gitSummaryRu(git) {
@@ -1192,7 +1174,7 @@ async function interactiveInstall() {
     if (!inspection.exists) warnings.push('Папка будет создана.');
     if (!inspection.git.isRepo && inspection.exists) warnings.push('Git-репозиторий не найден. Это не блокирует установку.');
     if (inspection.git.clean === false) warnings.push('Есть несохраненные git-изменения. Установка продолжится только после подтверждения.');
-    if (inspection.agentsExists) warnings.push('AGENTS.md уже есть. Нужно выбрать замену или слияние.');
+    if (inspection.agentsExists) warnings.push('Если AGENTS.md отличается, он будет переименован перед установкой нового файла.');
     if (inspection.memoryBankExists) {
       warnings.push('.memory-bank/ уже есть. Будет выполнено обновление существующей установки.');
     }
@@ -1202,8 +1184,6 @@ async function interactiveInstall() {
       warnings.forEach((warning) => uiCardLine(`${uiTone('◇', 'warning', true)} ${uiTone(warning, 'warning')}`));
       uiCardEnd();
     }
-
-    const agentsPolicy = inspection.agentsExists ? await askAgentsPolicy(rl) : 'replace';
 
     const confirmed = await askYesNo(rl, 'Продолжить установку?', false);
     if (!confirmed) {
@@ -1219,14 +1199,13 @@ async function interactiveInstall() {
       bootstrap: true,
       syncMode: inspection.memoryBankExists,
       interactive: true,
-      agentsPolicy,
     });
   } finally {
     rl.close();
   }
 }
 
-async function runInstallFlow({ targetRepo, install, bootstrap, syncMode, interactive = false, agentsPolicy = 'keep' }) {
+async function runInstallFlow({ targetRepo, install, bootstrap, syncMode, interactive = false }) {
   let tempRoot;
   let preparedRepo;
   const restoreSourceLock = install && !bootstrap && resolve(targetRepo) === repoRoot;
@@ -1248,7 +1227,7 @@ async function runInstallFlow({ targetRepo, install, bootstrap, syncMode, intera
 
     if (bootstrap) {
       printInstallStage(3, syncMode ? 'Обновление Memory Bank...' : 'Создание Memory Bank...', interactive);
-      await bootstrapTarget(preparedRepo, targetRepo, syncMode, agentsPolicy);
+      await bootstrapTarget(preparedRepo, targetRepo, syncMode);
     } else {
       printInstallStage(3, 'Создание Memory Bank пропущено.', interactive);
     }
@@ -1270,7 +1249,7 @@ async function runInstallFlow({ targetRepo, install, bootstrap, syncMode, intera
       console.log(`  Версия: ${PRODUCT_VERSION}`);
       console.log(`  Команды: ${install ? 'установлены' : 'не менялись'}`);
       console.log(`  Memory Bank: ${bootstrap ? (syncMode ? 'обновлен' : 'создан') : 'не менялся'}`);
-      if (bootstrap) console.log('  Следующий шаг: /start');
+      if (bootstrap && install) console.log('  Следующий шаг: /start');
     }
   } finally {
     if (tempRoot && preparedRepo) cleanupTemp(tempRoot, preparedRepo);
@@ -1336,7 +1315,7 @@ async function main() {
   }
 
   if (inspection.agentsExists) {
-    console.log('Warning: AGENTS.md already exists. Generated AGENTS.md may be synced; custom AGENTS.md stays unchanged in non-interactive mode.');
+    console.log('Warning: AGENTS.md already exists. A differing file will be backed up before replacement.');
   }
   if (inspection.memoryBankExists) {
     console.log('Warning: .memory-bank/ already exists; generated assets will be synced.');

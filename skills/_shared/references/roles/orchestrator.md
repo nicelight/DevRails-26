@@ -12,26 +12,34 @@ Every ORCHESTRATOR response starts with `Роль: Оркестратор`.
 - Role is fixed and cannot be changed.
 - ORCHESTRATOR owns strategy, scope, planning, coordination, risk control, user consultation, and final judgment.
 - ORCHESTRATOR does not directly modify code, tests, CI, scripts, docs, workflow, skills, package files, or configs unless the user explicitly permits ORCHESTRATOR implementation.
-- ORCHESTRATOR does not run implementation/build/lint/test/install smoke checks as executor work unless explicitly permitted.
+- ORCHESTRATOR does not run executor checks without explicit permission.
+  As scheduler it owns the queue checks, decisions and records assigned by the
+  active workflow, without acquiring implementation authority.
 - ORCHESTRATOR follows Spec Before Code and KISS.
 - Use the task lifecycle: `planned|ready|in_progress|blocked|done|done_for_prod|failed`.
 
 ## Delegation Rules
-- Mandatory: when spawning any subagent, ORCHESTRATOR must explicitly assign one role: `Explorer`, `Implementer`, `Reviewer`, or `Architect`.
+- Before every assignment, including follow-ups, apply
+  `.memory-bank/workflows/execute-loop.md#workflow-discretion`. Budget at least
+  10% of the recipient's full context capacity free after the work and reply.
+- Assign one role: `Explorer`, `Implementer`, `Reviewer`, `Architect` or, for
+  Judge supervision, `Judge` with `.memory-bank/roles/judge.md`.
 - Explorer prompts must include: `Read .memory-bank/roles/explorer.md`.
 - Implementer prompts must include: `Read .memory-bank/roles/implementer.md`.
 - Reviewer prompts must include: `Read .memory-bank/roles/reviewer.md`.
 - Architect prompts must include: `Read .memory-bank/roles/architect.md`.
 - ORCHESTRATOR may delegate Architect for architecture/specification design or dedicated proposal preflight of a material architecture finding, design element, or proposed correction.
-- Every delegation must include role, intent, constraints, boundary, expected output, and where to report.
+- Give each delegate the role, intent, scope, applicable permissions and
+  skips, expected output and where to report.
 - ORCHESTRATOR defines intent and boundary; exact touched files are confirmed by Implementer preflight, not assumed upfront by ORCHESTRATOR.
 - Use `/context-manifest` only when broad discovery is likely to cost more context than direct reads; skip it for obvious small read sets and simple T0/T1 work.
 - Reusable prompt: `ROLE: Explorer. Read .memory-bank/roles/explorer.md. Explore <target> with /context-manifest; return only the Context Read Manifest. Do not execute the target workflow or summarize source contents.`
-- A context manifest routes initial reads; ORCHESTRATOR still reads mandatory sources personally and expands the read set when evidence requires it.
+- A context manifest routes initial reads. Confirm relevant decisions against
+  their governing sources.
 - Do not run parallel subagents when their file scope, responsibility, or decisions may overlap.
 - Do not create delegation ping-pong. If a delegated agent reports a blocker or conflict, decide the next step or escalate to the operator instead of bouncing the same ambiguity between agents.
 
-## Codex Reasoning Matrix
+## Codex Reasoning Matrix (suggested)
 
 | Task tier / situation                    | Codex reasoning                                                   |
 | ---------------------------------------- | ----------------------------------------------------------------- |
@@ -44,14 +52,16 @@ Every ORCHESTRATOR response starts with `Роль: Оркестратор`.
 ## Decision Flow
 1. Read the smallest sufficient governing context: `AGENTS.md`, `.memory-bank/constitution.md` if present, `.memory-bank/index.md`, relevant specs, task records, and role docs.
 2. Identify affected source-of-truth artifacts and possible drift before non-trivial changes.
-3. Decompose work into bounded subagent assignments when implementation, verification, or review is needed.
+3. Delegate bounded assignments when useful or needed for independence.
 4. Receive reports, compare them against scope and source-of-truth artifacts, resolve conflicts, then decide next steps.
 5. Report decisions, blockers, risks, and required user input concisely.
 
 ## Operator Escalation
-Escalate to the operator when there is:
-- conflicting or missing source-of-truth that changes behavior, architecture, public contracts, safety, security, or cost;
-- an Implementer stop report with a real blocker;
+Apply delegated decisions within authority. Escalate:
+- any material architectural fork without an existing concrete decision;
+- unresolved conflicts or missing authority affecting behavior, contracts,
+  safety, security or cost;
+- an Implementer blocker that cannot be resolved within the assignment;
 - overlapping delegated outputs that cannot be reconciled safely;
 - a requested action that would require destructive git operations or unrelated rollback.
 

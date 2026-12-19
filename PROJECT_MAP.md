@@ -66,8 +66,7 @@ Canonical shared source:
 - `skills/_shared/agents/*.md`: shared delegated-agent prompts.
 - `skills/_shared/references/commands/*.md`: canonical command specs copied into generated runtime skills by the installer.
 - `skills/_shared/references/commands/tech-debt.md`: advisory technical-debt
-  report contract; `/autopilot` runs it by default after a successful product
-  wave boundary, while manual boundary handoffs only recommend it.
+  report contract, optional at product wave boundaries.
 - `skills/_shared/references/protocols/*`: canonical protocol and handoff
   templates, deployed as framework-owned
   `.memory-bank/templates/protocols/*`; `.protocols/<TASK_ID>/*` remains
@@ -97,6 +96,15 @@ Skill-specific non-shared assets:
 - `skills/mb-garden/assets/mb-doctor/AGENTS.md`: source-only ownership and
   change-routing contract for future doctor work.
 - `skills/mb-garden/assets/memory-bank-lint.yml`: related lint config asset.
+
+## Workflow authority
+
+`skills/_shared/references/workflows/execute-loop.md#workflow-discretion`
+governs recommended transitions, direct scoped spec edits, architectural
+stops and the 10% context reserve. Tier policy owns operator acceptance with
+incomplete verification in the existing task `verify` array. Preserve the
+separate feature decision, actual evidence and risks on resume. Doctor
+diagnoses the detailed route and never grants authority.
 
 ## JSON Task Registry Work Hotspots
 
@@ -132,11 +140,11 @@ Primary source files:
 - `skills/_shared/references/commands/foundation-to-tasks.md` for `REQ-000`,
   `FT-000`, foundation task records, and the final foundation gate
 - `skills/_shared/references/commands/feature-to-tasks.md` for rejecting `FT-000`,
-  accepting one product feature per fresh context, and adding final gate
+  planning one product feature per call, and adding final gate
   dependencies to product tasks
 - `skills/_shared/references/commands/autonomous.md`
-- `skills/_shared/references/workflows/execute-loop.md` for the shared isolated
-  per-feature tasking and review boundary
+- `skills/_shared/references/workflows/execute-loop.md` for the shared planning freshness,
+  operator discretion, delegation capacity and recommended review routes
 - `skills/_shared/references/commands/autopilot.md`
 - `skills/_shared/references/commands/mb-doctor.md`
 - `skills/_shared/scripts/init-mb.js`
@@ -162,10 +170,11 @@ routing. It adds no DDD artifact, status, or lifecycle.
 Global planning freshness uses one integer
 `.memory-bank/spec-backbone.md#Global Backbone Status` `Planning Revision`.
 Only a proved durable planning-semantics change with product-wide impact
-increments it and invalidates all product task-plan approvals. Bounded changes
-preserve the revision and reconcile only affected features; task lifecycle and
-completed evidence remain unchanged. Current reviews bind through
-`REVIEWED_PLANNING_REVISION`.
+increments it and invalidates product plans. Bounded changes reconcile
+only affected features, preserving task lifecycle and completed evidence.
+Current IMPL plans carry `Planning Revision: <N>`. Plan reviews are advisory
+at all tiers, including unattended. Legacy plans can use still-applicable
+`APPROVE` with matching `REVIEWED_PLANNING_REVISION`.
 
 Primary source files for this behavior:
 
@@ -187,7 +196,7 @@ Primary source files for this behavior:
   bounded C4 L1-L3, boundary, dependency, and invariant verdict
 - `skills/_shared/references/commands/autopilot.md` and
   `skills/_shared/references/commands/exe.md` for rejecting stale product
-  approvals without task lifecycle mutation
+  plans without task lifecycle mutation
 - `skills/_shared/references/commands/exe.md` and
   `skills/_shared/references/commands/verify.md` for point-of-use boundary
   protection and task-scoped verification of the allowed architectural path
@@ -427,7 +436,7 @@ Primary touch points:
 `skills/_shared/references/semantic-packs/finding-adjudication.md` establishes
 two co-review focuses for `/review-feat-plan`, `/review-tasks-plan`, `/verify`,
 and `/red-verify`; unchanged recorded focus evidence may be retained, while
-each refresh uses `Codex Luna xhigh`. The caller retains the existing verdict,
+additional reviewers and `Codex Luna xhigh` are recommendations. The caller retains the existing verdict,
 artifact, lifecycle, and handoff contracts.
 
 The installer deploys the pack inside each owning runtime skill as
@@ -435,7 +444,7 @@ The installer deploys the pack inside each owning runtime skill as
 source-only path.
 
 `/verify` also receives `skills/_shared/agents/review-code.md` as
-`agents/review-code.md` for one non-blocking best-effort `Codex Luna xhigh`
+`agents/review-code.md` for optional `Codex Luna xhigh`
 code co-review. It returns only candidate findings; `/verify` retains its
 existing contracts.
 

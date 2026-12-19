@@ -45,8 +45,9 @@ the skeleton itself.
 </process>
 
 <handoff_contract>
-- After a successful external bootstrap or sync, rerun `/mb-init` to confirm
-  `.memory-bank/` is present.
+- After bootstrap or sync, confirm `.memory-bank/` is present. If the installer
+  saved a previous `AGENTS.md`, point to its reported backup path and remind
+  the operator to transfer relevant project rules manually.
 - If the Memory Bank is present and no sync was requested, make no changes and
   hand off to `/start` only when its `SKILL.md` exists in the active
   `.agents/skills/` or `.claude/skills/` runtime surface. Otherwise report that

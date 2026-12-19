@@ -566,6 +566,86 @@ Flags:
     compactRunPresent,
   );
 
+  const legacyChoices = 'VERDICT: PASS\nVERDICT: FAIL\nVERDICT: BLOCKED\n';
+  for (const [label, content, valid] of [
+    ['legacy-placeholder', legacyChoices, false],
+    ['retry', `${legacyChoices}VERDICT: FAIL\n- result: fixed\nVERDICT: PASS\n`, true],
+  ]) {
+    const report = runCase(label, {
+      foundation: foundationMarkdown(false, 'not_required'),
+      tasks: [task(PRODUCT_FIRST, { status: 'done', verify: [] })],
+      files: [{ rel: `.protocols/${PRODUCT_FIRST}/run.md`, content }],
+    }, ['--strict']);
+    if (valid) expectPass(report, label);
+    else expectFinding(report, 'TASK_COMPACT_VERDICT_MISSING', 'error');
+  }
+
+  const decision = {
+    operator_acceptance: 'I accept the fixture result.',
+    unverified: ['Browser behavior'],
+    accepted_residual_risk: ['Browser regressions'],
+  };
+  for (const [label, verifyEntries] of [
+    ['no-decision', [{ ...decision, operator_acceptance: ' ' }]],
+    ['no-gap', [{ ...decision, unverified: [] }]],
+    ['no-risk', [{ ...decision, accepted_residual_risk: [' '] }]],
+    ['placeholder', [{ ...decision, operator_acceptance: '<decision>' }]],
+    ['stale-decision', [decision, 'Subsequent attempt']],
+  ]) {
+    const report = runCase(label, {
+      foundation: foundationMarkdown(false, 'not_required'),
+      tasks: [task(PRODUCT_T3, { status: 'done', verify: verifyEntries })],
+    }, ['--strict']);
+    expectNoFinding(report, 'TASK_OPERATOR_ACCEPTANCE');
+    expectFinding(report, 'TASK_RED_VERIFY_EVIDENCE_MISSING', 'error');
+  }
+  const unfinished = runCase('unfinished-acceptance', {
+    foundation: foundationMarkdown(false, 'not_required'),
+    tasks: [task(PRODUCT_T3, { status: 'in_progress', verify: [decision] })],
+  }, ['--strict']);
+  expectNoFinding(unfinished, 'TASK_OPERATOR_ACCEPTANCE');
+  expectFinding(unfinished, 'TASK_FULL_PROTOCOL_MISSING', 'error');
+
+  const acceptedTasks = [
+    task(PRODUCT_T2, { status: 'done', verify: [decision] }),
+    task(PRODUCT_T3, { status: 'done_for_prod', verify: [decision] }),
+  ];
+  const featureDecision = 'Operator acceptance (incomplete verification): ';
+  for (const [label, line, accepted] of [
+    ['tasks-only', '', false],
+    ['blank-feature-decision', featureDecision + '\nUnrelated text', false],
+    ['feature-placeholder', featureDecision + '<decision>', false],
+    ['accepted-feature', featureDecision + 'I accept the UI without browser tests and the regression risk.', true],
+  ]) {
+    const report = runCase(label, {
+      foundation: foundationMarkdown(false, 'not_required'),
+      tasks: acceptedTasks,
+      files: [
+        { rel: '.memory-bank/features/FT-001-fixture.md', content: featureMarkdown([{ id: 'FT-001-AC-001' }]) + line },
+        ...acceptedTasks.flatMap(({ id }) => ['progress', 'verification'].map((file) => ({
+          rel: `.protocols/${id}/${file}.md`, content: '',
+        }))),
+      ],
+    }, ['--strict']);
+    expectFinding(report, 'TASK_OPERATOR_ACCEPTANCE', 'warning');
+    expectNoFinding(report, 'TASK_ACCEPTANCE_EVIDENCE_MISSING');
+    expectNoFinding(report, 'TASK_DONE_EVIDENCE_MISSING');
+    expectNoFinding(report, 'TASK_RED_VERIFY_EVIDENCE_MISSING');
+    if (accepted) {
+      expectFinding(report, 'FEATURE_OPERATOR_ACCEPTANCE', 'warning');
+      expectPass(report, label);
+    } else {
+      expectNoFinding(report, 'FEATURE_OPERATOR_ACCEPTANCE');
+      expectFinding(report, 'FEATURE_RED_VERIFY_VERDICT_MISSING', 'error');
+    }
+  }
+  const incompleteCard = runCase('accepted-still-needs-handoff', {
+    foundation: foundationMarkdown(false, 'not_required'),
+    tasks: [{ ...acceptedTasks[1], touched_files: [] }],
+  }, ['--strict']);
+  expectFinding(incompleteCard, 'TASK_OPERATOR_ACCEPTANCE', 'warning');
+  expectFinding(incompleteCard, 'TASK_HANDOFF_INCOMPLETE', 'error');
+
   const validAcceptanceTrace = runCase('valid-acceptance-trace', {
     foundation: foundationMarkdown(false, 'not_required'),
     tasks: [task(PRODUCT_T2)],
@@ -765,6 +845,24 @@ Flags:
   expectPass(validGroupedAcceptanceProof, 'valid grouped acceptance proof');
   expectNoFinding(validGroupedAcceptanceProof, 'TASK_ACCEPTANCE_PROOF_MISSING');
 
+  const acIds = ['FT-001-AC-001', 'FT-001-AC-002'];
+  const separateClaims = runCase('separate-claim-locators', {
+    foundation: foundationMarkdown(false, 'not_required'),
+    tasks: [task(PRODUCT_T2, {
+      status: 'done',
+      sourceArtifacts: [...acIds.map((id) => `.memory-bank/features/FT-001-fixture.md#${id}`), '.memory-bank/contracts/fixture.md'],
+      verificationTargets: acIds.map((id) => `${id} fixture`),
+      evidenceRequired: acIds.map((id) => `${id} RED: absent; GREEN: observed`),
+    })],
+    files: [
+      { rel: '.memory-bank/features/FT-001-fixture.md', content: featureMarkdown(acIds.map((id) => ({ id })), { semanticPass: true }) },
+      { rel: `.protocols/${PRODUCT_T2}/verification.md`, content: acIds.join('\n') + '\nVERDICT: PASS\n' },
+      { rel: `.protocols/${PRODUCT_T2}/progress.md`, content: acIds.map((id) =>
+        `- accepted claim locator(s): ${id}\n- RED observation and evidence: absent\n- GREEN observation and evidence: observed\n`).join('\n') },
+    ],
+  }, ['--strict']);
+  expectPass(separateClaims, 'separate claim locators');
+
   const missingAcceptanceEvidence = runCase('missing-acceptance-evidence', {
     foundation: foundationMarkdown(false, 'not_required'),
     tasks: [task(PRODUCT_T2, { status: 'done' })],
@@ -776,6 +874,7 @@ Flags:
 - accepted claim locator(s): FT-001-AC-001
 - RED observation and evidence:
 - GREEN observation and evidence:
+- Next step: still waiting
 `,
     }],
   }, ['--strict']);

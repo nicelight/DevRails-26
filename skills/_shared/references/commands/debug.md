@@ -13,6 +13,8 @@ implement, verify, or own lifecycle decisions.
 </objective>
 
 <input_contract>
+Apply `.memory-bank/workflows/execute-loop.md#workflow-discretion` to
+omissions, evidence and the user-facing handoff.
 Expected `$ARGUMENTS`: one `TASK-NNN-TN-FT-NNN-WN` with an observed failure
 bound to the current Execution Attempt and actual change surface.
 
@@ -106,10 +108,8 @@ architecture authority was exercised.
 <handoff_contract>
 Return the report path, diagnosis, recurrence, and prevention owner/route when
 present. In manual flow, when the report supports a concrete non-trivial or
-multi-surface correction inside the accepted task boundary, recommend
-`/technical-premortem <TASK_ID>` as the next step instead of `/exe`; its handoff
-returns the later advisory route back to execution. Recommend a separate
-`/exe <TASK_ID>` only for a contained correction that does not need that
-pre-mortem. Otherwise name the existing planning, canonical-change,
-clarification, or evidence owner. `/debug` does not invoke the next command.
+multi-surface correction inside the accepted task boundary, consider
+recommending `/technical-premortem <TASK_ID>`. For a contained correction
+recommend `/exe <TASK_ID>`. Otherwise name the planning, canonical-change,
+clarification or evidence owner. The caller controls continuation.
 </handoff_contract>

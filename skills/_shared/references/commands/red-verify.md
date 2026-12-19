@@ -16,6 +16,9 @@ Zero reportable findings is a normal result of sufficient adversarial coverage.
 </objective>
 
 <input_contract>
+Apply `.memory-bank/workflows/execute-loop.md#workflow-discretion`. Honor
+omissions on every probe and delegation. When this check is skipped, issue
+no semantic verdict. Leave disposition to the lifecycle owner.
 Expected `$ARGUMENTS`:
 - `TASK-NNN-TN-FT-NNN-WN`: per-task semantic verification;
 - `--feature FT-<ID>`: T2 feature-completion semantic verification.
@@ -24,14 +27,14 @@ Reject `--feature FT-000`. Foundation closes through normal FT-000 tasks and
 the final gate.
 
 Load `.memory-bank/workflows/tier-policy.md#tier-obligations` and
-`#closure-authority` for permitted modes, required gates, and lifecycle
+`#closure-authority` for permitted modes, evidence, and lifecycle
 ownership. Apparent scope growth also loads
 `#tier-classification-and-escalation` and routes through tier rebuild before
 semantic verification.
 
 Require indexed task/feature identity, tier policy, task/feature intent and
-mapped REQ/AC, successful functional verification evidence, actual diff/change
-surface, tests/runtime artifacts, tier-selected protocol, direct task-linked
+mapped REQ/AC, actual functional proof, diff/change surface, applicable
+tests/runtime artifacts, current attempt and handoff evidence, direct task-linked
 canonical SDD specs for T2/T3, and only the additional provenance-linked
 context needed to assess system impact.
 
@@ -41,7 +44,7 @@ for semantic-pass.
 </input_contract>
 
 <hard_invariants>
-- Before the semantic verdict, load and apply this installed skill's
+- For additional independent perspectives, consider the installed skill's
   `references/finding-adjudication.md` semantic pack.
 - Use an independent verifier context; do not trust task prose, writer claims,
   or `VERDICT: PASS` as proof of semantic correctness.
@@ -52,9 +55,9 @@ for semantic-pass.
   and a recommended owner action.
 - Manual lifecycle or BUG/follow-up mutation is allowed only under explicit
   standalone ownership and canonical tier policy.
-- T3 semantic-pass does not replace functional PASS.
-- T2 feature semantic-pass must be recorded in the matching feature document;
-  per-task evidence is not a substitute.
+- T3 semantic-pass is not functional proof.
+- Record a T2 feature semantic verdict in the matching feature document.
+  Per-task evidence cannot substitute for a feature verdict.
 - Do not invent a separate failure artifact, status, task schema, or lifecycle.
 </hard_invariants>
 
@@ -72,10 +75,9 @@ verification policy, the verifier does not pick a favorable reading.
   closure/dependents, and repair owner.
 - Do not manufacture an operator question from a speculative, unreachable, or
   immaterial candidate.
-- Interactive flow asks the operator; recommendation/default/silence is not an
-  accepted decision. The answer must be durably applied by
-  `/feature-doctor`, `/feature-to-tasks`, or `/spec-redesign`, then functional and
-  semantic gates rerun as applicable.
+- Return unresolved operator questions to the owner. A recommendation,
+  default or silence is not an accepted decision. Reassess affected evidence
+  after the decision is applied to its canonical source.
 - Unattended flow returns the blocker to the scheduler for
   `HALT_CLARIFICATION_REQUIRED` or `HALT_BLOCKING_QUESTIONS` and names the exact
   resume route.
@@ -192,10 +194,11 @@ replan is required.
   material finding or required operator decision; closure/completion
   eligibility follows the loaded tier-policy sections, applicable human
   checkpoint, and required durable verdict location.
-- `semantic-concern`: a proved realistic material risk or accepted-outcome
-  ambiguity requires an operator-owned decision before normal closure; affected
-  task/feature/dependents remain pending or blocked by the lifecycle owner until
-  an accepted decision/fix and subsequent semantic-pass.
+- `semantic-concern`: a proved realistic material risk or ambiguity needs an
+  operator decision. Hold affected outcomes and dependents until the issue
+  is resolved. Recommend fresh semantic review. For residual verification
+  risk alone apply tier policy `#closure-authority`. Acceptance is never a
+  semantic-pass.
 - `semantic-fail`: evidence proves a material break of an unambiguous accepted
   outcome; recommend failure and BUG/follow-up handling to the active lifecycle
   owner.
@@ -207,7 +210,6 @@ scheduler-owned state.
 
 <handoff_contract>
 Return the semantic verdict, evidence paths, and recommended scheduler/explicit
-owner action. A lifecycle owner records closure/failure/blocking and any
-follow-up task before wave-boundary `/mb-sync`. On ambiguity or design/task gap,
-handoff to the named interactive repair route instead of continuing the wave.
+follow-up task before boundary reconciliation. On ambiguity or design/task gap,
+identify the affected scope and exact repair owner or resume condition.
 </handoff_contract>

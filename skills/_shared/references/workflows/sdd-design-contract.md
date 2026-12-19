@@ -6,13 +6,30 @@ status: active
 
 ## Scope and caller ownership
 
-This contract governs canonical SDD authoring for initial design, accepted
-redesign, and one-feature design. The calling skill owns its inputs, statuses,
-Planning Revision decisions, blockers, validation additions, and handoff.
+Apply `.memory-bank/workflows/execute-loop.md#workflow-discretion` to all SDD
+authoring, including in-scope corrections during execution. The calling skill
+retains its inputs, statuses, Planning Revision authority, blockers, validation
+and handoff.
 
 SDD authoring does not create or mutate task records, implementation plans,
 task lifecycle, protocols, completed evidence, review state, or a parallel
 readiness/freshness model.
+
+## In-scope specification edits
+
+During implementation, an authorized agent may directly correct an existing
+canonical spec when the target or accepted decision is unambiguous. Respect
+write boundaries and ownership. Reconcile only the affected content, consumers,
+links and routing. Never legitimize implementation drift by changing the target.
+Reviewers do not repair the work under review.
+
+Apply `.memory-bank/workflows/execute-loop.md#planning-redesign-boundary`
+when a change can affect planning. Preserve the plan for `none`. For
+`bounded|global`, preserve the required marker or revision change and reconcile
+affected plans before dependent work. Preserve completed evidence without
+carrying verdicts over to changed behavior. No separate design, redesign or
+tasking invocation is required. Stop dependent work for unresolved impact,
+insufficient authority or a material architectural fork.
 
 ## Evidence and authority
 
@@ -41,14 +58,16 @@ when `.memory-bank/user-scenarios.md#Review Status` is parseable with
 `Status: reviewed`. Otherwise obtain review only when that evidence is material;
 never create or promote scenario review decoratively.
 
-Every unresolved material target, ownership, boundary, contract, state/data,
-security, deployment, compatibility/migration, Foundation, verification, or
-irreversible-behavior choice belongs to the operator unless higher authority
-already resolves it. A recommendation, default, silence, or reversible/KISS
-preference is not acceptance. Interactive flow obtains the decision; unattended
-flow records the exact question, impact, owner, and existing blocker/resume route.
-Write an accepted decision to its existing canonical owner, remove contradictory
-active wording, and preserve useful as-is evidence as explicitly current state.
+Within granted authority agents choose technical means and may exercise
+explicitly delegated choices. A material architectural fork always requires a
+previously accepted concrete decision, even under broad delegation. For open
+operator-owned choices about targets, ownership, boundaries, contracts,
+state/data, security, deployment, compatibility/migration, Foundation,
+verification or irreversible behavior, ask or halt unattended with the exact
+question, impact, owner and resume route. A preference, default or silence
+cannot supply consent. Apply decisions to the canonical owner, distinguish
+agent choices from operator decisions, remove contradictory active wording and
+preserve useful as-is evidence as explicitly current state.
 
 ## Canonical ownership and coverage
 
@@ -198,5 +217,5 @@ Before caller-specific handoff, verify within the affected scope:
   cross-slice orchestration, and proof paths remain legible where applicable;
 - affected feature links/status and Foundation evidence remain truthful;
 - no task/plan lifecycle, protocol, completed evidence, or review state changed;
-- applicable project-native link, lint, and readiness checks pass or preserve a
-  named blocker.
+- report actual results of applicable project-native link, lint and readiness
+  checks when run. Retain unresolved material blockers.

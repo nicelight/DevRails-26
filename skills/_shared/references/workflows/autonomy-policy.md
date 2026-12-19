@@ -5,6 +5,8 @@ status: active
 # Autonomy policy
 
 ## Default mode
+- Apply `execute-loop.md#workflow-discretion`, including delegation, context
+  capacity, skips, direct spec repairs and the user-facing next step.
 - Prefer interactive mode unless the user explicitly requested unattended execution.
 - Canonical scheduler execution is sequential: select, execute, verify, and
   record one task before selecting the next.
@@ -15,7 +17,7 @@ status: active
 - `/autonomous` owns Product/Design sequencing and the bounded Foundation
   execution phase. During that phase it may promote/select/close only indexed
   `feature: "FT-000"` records; product records remain untouched.
-- `/autopilot` owns only the reviewed, strict-ready product queue after the
+- `/autopilot` owns only the eligible product queue after the
   Foundation is `not_required` or its named gate task is `done`. It may read
   FT-000 gate/dependency evidence but must not execute or mutate an FT-000
   record.
@@ -57,6 +59,10 @@ status: active
     `/autopilot`;
   - last durable child verdict or handoff path;
   - next action.
+- Preserve relevant authority, omissions, unresolved checks and operator
+  decisions across handoffs. Never schedule an explicitly skipped action on
+  resume. If a checkpoint names it, reassess the needed outcome from the
+  evidence and update the next action, preserving any real blocker.
 - The scheduler checkpoint becomes active when `/autopilot` queue execution
   begins. Before `/autonomous` enters its product scheduler phase,
   Product/Design/Foundation resume is owned by the existing run plan, review
@@ -64,7 +70,7 @@ status: active
   and their task protocols. The scheduler checkpoint block may be absent or
   explicitly inactive; do not invent non-scheduler stage values.
 - Initialize the scheduler checkpoint only at the product handoff, after the
-  Foundation gate is closed and product review/readiness gates pass.
+  Foundation gate is closed and the product queue is ready.
 - Update the checkpoint immediately before a child stage and again after its
   durable handoff or verdict is written. Do not advance it from transient
   conversation state alone.
@@ -80,7 +86,8 @@ status: active
   remains `planned|ready|in_progress|blocked|done|done_for_prod|failed` only in
   indexed task records.
 
-`done_for_prod` closes dependencies and is terminal for development scheduling once development gates pass and only production acceptance remains; it is not a production verdict.
+`done_for_prod` closes dependencies and is terminal for development scheduling
+under `tier-policy.md#closure-authority`. It is not a production verdict.
 
 ## Hard-stop categories
 - security / compliance ambiguity
@@ -89,10 +96,11 @@ status: active
 - secret reads / prod writes / deploys
 
 ## Operator decisions and local tactics
-- Unattended mode may apply a material target decision only when it is already
-  fixed by Constitution, an explicit accepted operator decision or policy, an
-  active accepted ADR, an authoritative canonical spec, or clarified product
-  sources.
+- Apply decisions fixed by Constitution, an explicit operator decision or
+  policy, an active accepted ADR, an authoritative canonical spec, or
+  clarified product sources. Exercise delegated discretion within its scope.
+  Stop on **any material architectural fork** without a previously accepted
+  concrete decision, even under broad delegation.
 - Runtime observations, production code, and mapped baseline may establish
   current behavior, constraints, and compatibility or migration evidence; they
   do not authorize a new target architecture, contract, data ownership, or
@@ -104,40 +112,36 @@ status: active
   constraints yield one unambiguous route, record it in the existing owning
   artifact and continue without re-asking. Conflicting target authorities or an
   unresolved material compatibility, migration, or irreversible-behavior
-  branch must halt through the existing route below.
-- An unresolved material product, UX/acceptance, architecture, API/event/data/
+  branch outside authority must halt through the existing route below.
+- Any unresolved material product, UX/acceptance, architecture, API/event/data/
   state/storage/security/compatibility, Foundation, task-boundary, tier,
-  dependency, or verification branch is not an allowed assumption. Record the
-  exact question and halt with
+  dependency or verification branch beyond authority is not an allowed
+  assumption. Record the exact question and halt with
   `HALT_CLARIFICATION_REQUIRED` or `HALT_BLOCKING_QUESTIONS` plus the owning
   interactive resume skill.
 - A recommendation, framework preference, reversible/conservative default,
   silence, or continued reasoning is not operator consent.
-- Agents may choose low-impact implementation tactics, naming inside an
-  accepted contract, exploration order, tools, and the cheapest sufficient
-  checks when those choices do not change an operator-owned decision or expand
-  the approved scope/tier.
-- Record material applied authoritative decisions and any temporary
-  implementation-only assumption that needs later verification in the existing
-  `.protocols/AUTONOMOUS-RUN/decision-log.md`; do not create an assumption or
-  interview registry.
+- Choose implementation tactics, naming inside an accepted contract,
+  exploration order, tools and sufficient evidence within approved scope/tier.
+- Keep a consequential delegated choice at its canonical owner. Preserve only
+  decision context and assumptions needed for resume in existing run status
+  or `.protocols/AUTONOMOUS-RUN/decision-log.md`. Never attribute an agent
+  choice to the operator.
 
 ## Required gates
-- a task-linked product feature is eligible only when it has no
-  `PLANNING_RECONCILIATION_REQUIRED` marker and its latest
-  `/review-tasks-plan FT-<NNN>` verdict is `APPROVE` with exact
-  `REVIEWED_PLANNING_REVISION: <N>` equal to the current positive Global
-  Planning Revision; only that feature is withheld when this gate fails
-- missing/invalid Global Planning Revision halts all product work for design
-  repair; keep task statuses unchanged
-- mandatory `/mb-doctor --strict` before `/autonomous` selects/promotes FT-000
-  work, before `/autopilot` selects/promotes product work, after `/mb-sync`
-  before further promotion, and before final success
-- tier-appropriate protocol, verification, semantic, closure, and sync gates
-  from `tier-policy.md#tier-obligations` and
-  `tier-policy.md#closure-authority`; the active scheduler writes each allowed
-  lifecycle decision and evidence before the required sync boundary
-- mandatory lint/link consistency before final success, covered by `mb-doctor`
+- Use `execute-loop.md#fresh-feature-tasking-boundary` for current product plan
+  eligibility in selection, resume and success checks. For local gaps only
+  that feature is withheld. Missing/invalid Global Planning Revision halts
+  product work for design repair. Preserve task statuses.
+- Validate actual structural readiness and binding project constraints before
+  selection/promotion, after reconciliation and before success. Recommend
+  `/mb-doctor --strict` at these boundaries. Its `MB_LINT_PASSED` covers lint
+  on the same state. Assess findings by cause. A deviation from recommended
+  procedure alone, unavailable diagnostic or acceptance warning does not halt
+  the workflow. Do not claim a skipped or failing diagnostic passed.
+- Apply `tier-policy.md#tier-obligations` and `tier-policy.md#closure-authority`.
+  Preserve truthful omissions, evidence and explicit risk acceptance.
+  The active scheduler writes each lifecycle decision before reconciliation.
 
 ## Failure budgets
 - max_retries_per_task: 2
@@ -152,8 +156,8 @@ product tasks; `/autonomous` FT-000 Foundation execution keeps its existing
 disposition.
 
 - The current Execution Attempt becomes unsuccessful when `/verify` returns
-  `VERDICT: FAIL` or a required `/red-verify` returns
-  `SEMANTIC_VERDICT: semantic-fail`; both markers count once for that attempt.
+  `VERDICT: FAIL` or `/red-verify` returns
+  `SEMANTIC_VERDICT: semantic-fail` for the task. Count both once per attempt.
   An unfinished `/exe`, replay, resume, `/debug`, multiple findings,
   `NEEDS-CLARIFICATION`, `semantic-concern`, or a blocker without a completed
   correction attempt does not increment the count. `max_retries_per_task: 2`
@@ -163,8 +167,8 @@ disposition.
   tier, dependencies, specs, and hard runtime boundaries, without replaying an
   unsafe or non-idempotent side effect. The task stays `in_progress`. The
   scheduler records the correction basis before re-invoking `/exe`; `/exe` owns
-  attempt creation, resume, and replay safety. Every required gate remains due.
-- `/autopilot` may checkpoint `diagnose` and run a fresh `/debug <TASK_ID>` when
+  attempt creation, resume, and replay safety. Reassess the corrected result.
+- `/autopilot` may checkpoint `diagnose` and use `/debug <TASK_ID>` when
   durable failure evidence supports neither a safe same-task correction nor an
   evidence-based disposition. `/debug` neither increments nor extends the
   retry budget; checkpoint and report recovery remain owned by `/autopilot`.
@@ -179,17 +183,18 @@ disposition.
 - After the third unsuccessful attempt no fourth is permitted. A proven
   upstream or authority gap remains `blocked`; every other task-local or
   inconclusive disposition becomes `failed`.
-- For `/autopilot` product tasks, route every unresolved feature-related
-  semantic finding through `/feature-doctor FT-<NNN>` before repair. Follow its
-  authority-set repair owner or persist its decision handoff and halt. Missing
-  evidence and proved implementation-only failures with fixed semantics retain
-  their direct owners.
+- For product tasks, resolve each feature-related semantic finding against
+  governing intent before repair. Recommend `/feature-doctor FT-<NNN>` when
+  unclear. Respect the identified owner or preserve the decision handoff and
+  halt. Missing evidence and proved implementation-only failures with fixed
+  semantics retain their direct owners.
 - A failed disposition writes `in_progress -> failed` with functional/semantic
-  and diagnostic evidence. Before the next strict doctor, create a
+  and diagnostic evidence. Before the next readiness decision, create a
   `.memory-bank/bugs/` note or route a normal indexed follow-up through its
-  planning owner; same-run follow-up still requires normal review/readiness.
-- `NEEDS-CLARIFICATION`, `semantic-concern`, and execution blockers follow the
-  same evidence mapping and never become `done`.
+  planning owner. Same-run follow-up needs current planning and readiness.
+- `NEEDS-CLARIFICATION` and `semantic-concern` do not establish success.
+  Resolve the underlying issue. For a remaining verification gap only, apply
+  `tier-policy.md#closure-authority`. Execution blockers remain non-done.
 - Mark direct dependents of every `failed|blocked` task `blocked` before another
   promotion pass. Repeat the pass so no downstream task is promoted through a
   failed or blocked dependency.

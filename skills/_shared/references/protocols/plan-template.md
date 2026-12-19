@@ -53,7 +53,7 @@ linked specs/PRD, or repository configuration.
 - No meaningful runnable check: `<not applicable | rationale>`
 
 ## Claim-linked RED / GREEN (T2/T3)
-- applicability: applicable | not applicable
+- expected applicability: applicable | not applicable
 - accepted claim locator(s): <AC / REQ / exact canonical spec anchor>
 - planned test/probe and environment:
 - observable RED:
@@ -66,8 +66,8 @@ linked specs/PRD, or repository configuration.
 - Delegated agent B: scope ...
 
 ## MB-SYNC handoff / owner
-Scheduler or explicit standalone owner performs sync after verification/status
-decision. `/exe` only records handoff notes.
+Reconcile affected state at the applicable boundary under
+`.memory-bank/workflows/tier-policy.md#closure-authority`.
 
 An `explicit standalone owner` exists only when the user directly asked the
 current top-level agent to close the task, or when the top-level
@@ -75,7 +75,7 @@ agent/orchestrator explicitly runs a manual workflow for one TASK and records
 that it owns closure. Subagent prompts do not silently become closure
 owners.
 
-Checklist:
+Where applicable:
 - [ ] Owner identified: scheduler | explicit standalone owner | human | none
 - [ ] Explicit standalone owner basis recorded if manual closure is expected: user direct instruction | top-level manual workflow ownership | n/a
 - [ ] `.memory-bank/` docs needing update (WHY/WHERE, no pseudocode): ...

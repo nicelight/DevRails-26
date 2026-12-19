@@ -83,12 +83,14 @@ const REQUIRED_TASK_FIELDS = [
   'status',
   'wave',
   'feature',
+  'tier',
   'reqs',
   'depends_on',
-  'touched_files',
-  'tier',
-  'gates',
   'verify',
+];
+const OPTIONAL_TASK_FIELDS = [
+  'touched_files',
+  'gates',
   'docs',
   'evidence_required',
   'source_artifacts',
@@ -96,8 +98,6 @@ const REQUIRED_TASK_FIELDS = [
   'constraints',
   'invariants',
   'verification_targets',
-];
-const OPTIONAL_TASK_FIELDS = [
   'purpose',
   'success_outcome',
   'anti_goals',
@@ -1173,22 +1173,10 @@ function checkTaskRecords() {
     checkLegacyTaskRiskKeys(rel, task);
     checkOptionalTaskRuntimeContext(rel, task);
 
-    for (const field of [
-      'reqs',
-      'depends_on',
-      'touched_files',
-      'gates',
-      'verify',
-      'docs',
-      'evidence_required',
-      'source_artifacts',
-      'normative_inputs',
-      'constraints',
-      'invariants',
-      'verification_targets',
-    ]) {
+    for (const field of ['reqs', 'depends_on', 'verify']) {
       checkArrayField(rel, task, field);
     }
+    if (hasOwn(task, 'gates')) checkArrayField(rel, task, 'gates');
     for (const field of [
       'reqs',
       'depends_on',

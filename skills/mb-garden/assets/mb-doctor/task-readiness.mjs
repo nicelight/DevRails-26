@@ -45,10 +45,9 @@ export function createTaskReadinessChecks(context) {
   const { checkFeatureAcceptanceTrace } = context.acceptance;
   const {
     addLegacyTerminalCompatibilitySummary,
-    checkCompactDoneProtocol,
     checkFailedTaskClosure,
-    checkFullProtocolTask,
-    checkTerminalEvidence,
+    checkTerminalProtocol,
+    hasOperatorAcceptance,
   } = context.terminal;
   let featureClarificationCache;
 
@@ -93,16 +92,14 @@ export function createTaskReadinessChecks(context) {
       checkFoundationWave(record);
       checkReadyDependencies(record, records);
       checkInProgressProtocol(record);
-      checkFullProtocolTask(record);
-      checkCompactDoneProtocol(record);
-      checkTerminalEvidence(record);
+      checkTerminalProtocol(record);
       checkReqFeatureLinkage(record);
       checkSddSpecLinkage(record);
       checkArchitectureReferencePresence(record);
       checkSingleCardHandoffCompleteness(record);
     }
   
-    checkFeatureAcceptanceTrace(orderedRecords);
+    checkFeatureAcceptanceTrace(orderedRecords, hasOperatorAcceptance);
     checkFailedTaskClosure(orderedRecords);
     checkT2FeatureSemanticCompletion(orderedRecords);
     checkFailedDependentsBlocked(orderedRecords);
@@ -504,8 +501,13 @@ export function createTaskReadinessChecks(context) {
       const implementationRecords = group.records.filter((record) => !isProductionAcceptanceTask(record));
       if (!implementationRecords.every((record) => DONE_STATUSES.has(record.task.status))) continue;
   
-      const passFiles = featureSemanticPassFiles(group.featureId);
-      if (passFiles.length) continue;
+      const result = featureSemanticCompletion(group.featureId);
+      if (result.acceptance) {
+        addFinding('warning', 'FEATURE_OPERATOR_ACCEPTANCE',
+          `${group.featureId}: operator accepted the feature with incomplete verification and residual risk.`,
+          { path: result.acceptance, details: { feature: group.featureId } });
+      }
+      if (result.pass || result.acceptance) continue;
   
       addFinding(
         severity,
@@ -746,18 +748,24 @@ export function createTaskReadinessChecks(context) {
     return base === featureId || base.startsWith(`${featureId}-`) || base.startsWith(`${featureId}_`);
   }
   
-  function featureSemanticPassFiles(featureId) {
-    return featureMarkdownFiles()
-      .filter((file) => featureFileMatches(file, featureId))
-      .filter((file) => {
-        try {
-          return RED_VERIFY_PASS_RE.test(readText(file));
-        } catch {
-          return false;
+  function featureSemanticCompletion(featureId) {
+    let pass = false;
+    for (const file of featureMarkdownFiles()) {
+      if (!featureFileMatches(file, featureId)) continue;
+      try {
+        const text = readText(file);
+        const decision = text.match(/^Operator acceptance \(incomplete verification\):[ \t]*(.+)$/m);
+        if (decision && isConcreteHandoffValue(decision[1]) && decision[1].trim() !== '...') {
+          return { acceptance: normalizeRel(relativeFromRoot(file)) };
         }
-      });
+        if (RED_VERIFY_PASS_RE.test(text)) pass = true;
+      } catch {
+        // Other checks report unreadable documents.
+      }
+    }
+    return { pass };
   }
-  
+
   function getFeatureClarificationIndex() {
     if (featureClarificationCache) return featureClarificationCache;
   

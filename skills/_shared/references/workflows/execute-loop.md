@@ -4,6 +4,44 @@ status: active
 ---
 # Execute loop (PRD → Feature → Tasks)
 
+## Workflow discretion
+
+Across skills, roles and modes, the routes below are recommendations. Preserve
+the SDD chain from accepted intent through requirements, features and current
+specs to indexed tasks, actual outcomes and a resumable next action. Within
+scope, combine steps, choose the depth and method, reuse current work and skip
+unnecessary procedures. A handoff tells you who can do what next. It neither
+requires a pause nor authorizes work beyond the request.
+
+- Respect an explicit skip, including on resume. Do not repeat the procedure
+  under another name. Carry the instruction forward only where the next actor
+  needs it. A skipped review, test or diagnostic produces no verdict. Apply
+  `tier-policy.md#closure-authority` for explicit operator acceptance with
+  incomplete verification. Preserve known defects and distinguish acceptance
+  from verified success.
+- Concrete project rules, safety, permissions, scope, unresolved target
+  decisions, real dependencies and truthful lifecycle transitions still apply.
+  Skill-specific formats and verdicts govern the operations actually performed.
+  A missing optional report, model or child context does not block progress.
+- During execution an authorized writer may amend the owning spec directly
+  for an unambiguous correction or accepted decision. Check affected consumers,
+  reconcile only changed links, plans and cards, and continue from the current
+  task when still applicable. Use `#planning-redesign-boundary` for a change in
+  planning meaning. No separate design cycle is required. A material
+  architecture choice without a settled answer triggers `#operator-decision-boundary`.
+- Before delegating or reassigning work, check available context capacity and
+  occupancy for yourself and the recipient. Count inherited input, the brief,
+  expected reads, tool results, work and reply. Delegate only if estimated
+  recipient usage after the assignment is at most 90% of its total window
+  (at least 10% free). Without telemetry, estimate conservatively. Narrow or
+  split the assignment, or use a fresh context, if it may not fit.
+- After recording a task outcome, the manual owner or scheduler applies
+  `AGENTS.md#project-knowledge` for context-aware upkeep of priming files.
+- In user-facing workflow handoffs recommend one concrete next action with
+  purpose and relevant ID. For blockers name the decision and resume point.
+  If the request is complete with no useful next step, say so. Keep machine
+  outputs and internal verdict formats intact.
+
 ## Principle: no task explosion
 - `/prd-to-features` creates L1–L3 only (product/requirements/epics/features) and does not
   write testing documentation.
@@ -13,14 +51,13 @@ status: active
   non-functional quality can itself block acceptance or realize a significant
   accepted risk: it closes through an accepted REQ/feature AC or a sourced
   authoritative out-of-scope disposition, then exact task mapping, planned
-  proof, and verified evidence. Missing product targets/scope decisions remain
+  proof, and the actual verification or explicit risk acceptance. Missing product targets/scope decisions remain
   `/write-prd` blockers; agents do not invent them.
 - `/spec-init` creates lightweight pre-PRD framing state in `.memory-bank/spec-backbone.md` after `/write-prd` and before `/prd-to-features`, while `.memory-bank/spec-index.md` remains a pure spec registry/index.
-- `/spec-design` is the mandatory initial post-`/prd-to-features` backbone and
-  Foundation decision gate. Changes to an already accepted positive-revision
-  backbone belong to `/spec-redesign`.
+- `/spec-design` establishes the initial backbone and Foundation decision after
+  product decomposition. `/spec-redesign` guides changes to an accepted backbone.
 - Global Backbone `Planning Revision` starts at `0`, becomes `1` on the first
-  successful `/spec-design`, and changes later only under
+  successful initial design, and changes later only under
   `#planning-redesign-boundary`. Product task-plan `APPROVE` is valid only for
   the current revision.
 - `/foundation-to-tasks` creates normal `FT-000` foundation JSON tasks and the final foundation gate when foundation is required; execute/verify that queue before product feature tasking.
@@ -31,25 +68,20 @@ status: active
 - Simple material-quality methods stay in REQ/AC/task records; a subject spec
   owns only non-trivial reproducible measurement detail. Tasks proving a
   material NFR carry concrete `verification_targets` and `evidence_required`
-  at every tier; compact T0/T1 protocol does not waive that evidence.
+  at every tier, including compact T0/T1 work.
 - Newly created or reconciled `planned|ready` T2/T3 cards map only task-owned
   outcomes and integration delta. Dependency proof is not inherited;
   `evidence_required` stays minimal while required probe method remains in the
   task package. `/review-tasks-plan` rejects missing and excess proof without a
   new workflow stage.
-- Rerun `/feature-to-tasks FT-<NNN>` to reconcile subject-based canonical specs, task cards,
-  and plans.
-- After the current feature task set is decomposed, run
-  `/review-tasks-plan FT-<NNN>` in a fresh-context reviewer / separate fresh
-  session. Then run `/mb-doctor` at the feature/task-queue boundary when the
-  queue has T3 work, autonomous/autopilot handoff, or complex
-  T2/foundation/dependency/stale-doc/risky-link conditions. Simple manual
-  T0/T1 queues do not require `/mb-doctor` by default.
+- For a small bug within an accepted AC, use the matching active task or
+  add one scoped card to its feature, update the plan delta and check the
+  regression. Preserve completed records. No new PRD or system design is due.
 
 ## Planning Redesign Boundary
 
-- `/spec-redesign` changes an already accepted positive-revision backbone or
-  shared contract and returns one impact verdict: `none|bounded|global`.
+- For an accepted backbone or shared contract change, in place or through
+  `/spec-redesign`, determine the planning impact: `none|bounded|global`.
 - Planning Revision increments exactly once only when both are proved: durable
   planning semantics changed, and the change affects product-wide planning.
   Durable semantics are architecture units or ownership, accepted boundaries,
@@ -61,41 +93,34 @@ status: active
   only affected product features. `global` increments revision and affects all
   task-linked product features. Uncertain impact blocks for evidence; it does
   not default to `global`.
-- For `bounded`, `/spec-redesign` writes the exact body marker
+- For `bounded`, write the exact body marker
   `PLANNING_RECONCILIATION_REQUIRED` only in affected task-linked feature docs
   whose planning needs repair. It changes neither Global Backbone Status nor
   Planning Revision.
-- Reconcile affected product features sequentially through
-  `#fresh-feature-tasking-boundary`. Foundation planning is revisited only when
-  its decision or executable baseline contract changed. Preserve task statuses,
-  completed evidence, and unaffected approvals.
-- Promotion, selection, and execution exclude only features with that marker or
-  without a current-revision task-plan `APPROVE`; independent eligible features
-  continue. Add no revision history, registry, lifecycle, schema, or parallel
-  freshness system.
+- Reconcile affected product features under `#fresh-feature-tasking-boundary`.
+  Revisit Foundation only if its decision or executable baseline changed.
+  Preserve task statuses, completed evidence and unaffected approvals.
 
 ## Fresh Feature Tasking Boundary
 
-- When feature design is due, run `/spec-auto FT-<NNN>` first in its own
-  isolated one-feature Architect context; its successful handoff names the
-  feature's tasking context.
-- One fresh context owns exactly one `/feature-to-tasks FT-<NNN>` and ends at its
-  durable handoff. Multi-feature owners process features sequentially, including
-  during experimental-parallel execution.
-- Before launch, the owner resumes its recorded current feature or selects one
-  remaining, then records that feature and the exact next action in its existing
-  orchestration plan.
-- Unattended tasking uses an isolated `ROLE: ARCHITECT` child with only the target
-  command and durable project state, not parent or previous-feature conversation.
-  Success sets a separate fresh `ROLE: Reviewer` `/review-tasks-plan FT-<NNN>`
-  child as the next action.
-- `REJECT` invokes its named repair owner; only `/feature-to-tasks` repair uses a
-  new isolated Architect child. Current-revision `APPROVE` clears the current
-  feature; other halts preserve their owner and route.
-- An unattended caller without isolated child contexts returns
-  `HALT_POLICY_VIOLATION` with fresh tasking, review, and parent-resume routes for
-  the current feature; it never tasks in the parent context. Add no tasking
-  status or registry.
+- For complex work prefer one feature per fresh context. An Architect can use
+  `/spec-auto FT-<NNN>` for missing design and `/feature-to-tasks FT-<NNN>`
+  for the plan and cards. Share applicable decisions and durable state.
+  In a long run keep the current feature and next action in the existing plan.
+- On successful planning or reconciliation, bind the actual plan to the
+  current positive Global Backbone revision with the standalone line
+  `Planning Revision: <N>` in `.memory-bank/tasks/plans/IMPL-FT-<NNN>.md`.
+  Clear `PLANNING_RECONCILIATION_REQUIRED` only after affected plans and cards
+  agree with the target. A legacy plan without that line may use an applicable
+  `APPROVE` report with matching `REVIEWED_PLANNING_REVISION: <N>`.
+- Promotion, selection, execution and resume require current planning.
+  A revision match alone cannot validate a changed plan, unresolved material
+  finding or unfinished reconciliation. Repair the affected scope and leave
+  other eligible features runnable. Do not reset task statuses.
+- Recommend independent `/review-tasks-plan FT-<NNN>`, especially for high
+  risk or unattended work. Neither plan review is a default prerequisite at
+  any tier or in any mode. Address material findings at their named owner.
+  If an independent verdict is requested, use a separate reviewer or session.
 
 ## Execution-Cohesive Task Boundary
 
@@ -115,22 +140,22 @@ create a boundary without a distinct implementation result.
 3) `/write-prd` (creates clarified .memory-bank/prd.md)
 4) `/spec-init` (updates .memory-bank/spec-backbone.md framing and .memory-bank/spec-index.md registry)
 5) `/prd-to-features` (fills L1–L3)
-6) `/review-feat-plan` for high-risk, large, or autonomous-boundary work; optional/recommended for small manual flows
-7) `/spec-design` (mandatory; minimal is valid for local/simple feature-set pressure)
-8) If foundation is required, run `/foundation-to-tasks`, `/mb-doctor --strict`, then execute/verify `FT-000` tasks until the final foundation gate is `done`
+6) Consider `/review-feat-plan`, especially for large or high-risk work
+7) `/spec-design` (minimal is valid for local/simple feature-set pressure)
+8) For required Foundation use `/foundation-to-tasks`, consider `/mb-doctor --strict`,
+and complete `FT-000` work through its final gate (`done`)
 9) Pick one top feature; use `/feature-doctor FT-001` for an explicit feature
    blocker or a semantic finding reported by planning or verification
 10) `/feature-to-tasks FT-001` (resolves feature design concerns through subject-based canonical specs and creates IMPL plan + complete `TASK-NNN-TN-FT-NNN-WN` records for this feature)
-11) Run `/review-tasks-plan FT-001`, then run `/mb-doctor` at the
-feature/task-queue boundary only when T3, autonomous/autopilot handoff, or
-complex T2/foundation/dependency/stale-doc/risky-link conditions apply;
-use `/mb-doctor --strict` before autonomous handoff
+11) Consider `/review-tasks-plan FT-001` and `/mb-doctor` for T3, complex T2,
+Foundation, dependencies, stale docs or risky links. Prefer strict diagnostics
+for an autonomous handoff.
 12) Execute tasks from `.memory-bank/tasks/index.json` and indexed `*.task.json` records one-by-one:
    - run `/exe TASK`, then the verification, semantic, closure, and sync route
      in `tier-policy.md#tier-obligations` and
      `tier-policy.md#closure-authority`; `/exe` owns its detailed
      start/attempt/resume contract
-   - start `/exe` only after the current feature task set has been decomposed and any required/conditional feature/task-queue doctor gate has passed
+   - start with a current feature plan and a runnable task
    - `/exe` reads the indexed task card and direct task-linked canonical specs; structural single-card readiness is owned by `/mb-doctor`, while semantic contradictions remain implementer blockers
    - a required higher tier follows
      `tier-policy.md#tier-classification-and-escalation`
@@ -140,20 +165,20 @@ dependencies, tier, scope, or unresolved plan assumptions. A current `APPROVE`
 survives status/evidence-only closure and mechanically equivalent
 locator/traceability corrections that preserve the canonical owner and claim
 and pass applicable deterministic checks.
-14) Apply `/spec-redesign` and `#planning-redesign-boundary` to accepted
+14) Apply `#planning-redesign-boundary` directly or via `/spec-redesign` to accepted
 backbone/contract changes after initial design.
 
 ## Autonomous end-to-end mode (start and leave)
 1) `/autonomous`
 2) after Product/Design and applicable Foundation planning, it applies
 `#fresh-feature-tasking-boundary`
-3) `/autonomous` directly owns the bounded FT-000 phase through the existing
-`/foundation-to-tasks -> /mb-doctor --strict -> /exe + /verify -> /mb-sync`
-workflow until the final gate is `done`; it never invokes `/autopilot` for
-Foundation and never mutates product tasks in that phase
+3) `/autonomous` directly owns the bounded FT-000 phase until its final gate
+is `done`. The recommended route is
+`/foundation-to-tasks -> /mb-doctor --strict -> /exe + /verify -> /mb-sync`. Never invoke `/autopilot` for Foundation or mutate
+product tasks in that phase
 4) Foundation resume uses the outer run plan plus authoritative FT-000 task
 records/protocols; `/autopilot` scheduler stages begin only at product handoff
-5) after Foundation completion, delegate the reviewed strict-ready product queue
+5) after Foundation completion, hand the current runnable product queue
 to canonical `/autopilot`; `/autonomous` does not copy its product-queue
 recovery, selection, task-stage, wave-boundary, or no-ready algorithm
 6) `/autopilot` owns product promotion, selection, final lifecycle decisions,
@@ -163,17 +188,13 @@ and queue recovery; selected-task `/exe` owns protocol preparation and
 checkpoint, budgets, hard stops, and terminal vocabulary; `mb-sync.md` owns
 boundary reconciliation only
 7) `/autonomous` preserves any scheduler halt unchanged and reports final
-end-to-end `SUCCESS` only after the product queue and all outer gates pass
+end-to-end `SUCCESS` only for completed work. Disclose any operator-accepted
+verification gaps and residual risk.
 
 ## Autonomous executor only
-If JSON task records already exist and `/review-tasks-plan FT-<NNN>` already
-approved every task-linked product feature for the current positive Planning
-Revision, and the Foundation gate is already
-`not_required` or its named gate task is `done`, use:
-- `/autopilot`
-
-`/autopilot` must run the strict doctor before task selection and
-after the wave-boundary `/mb-sync` before promotion.
+Use `/autopilot` for an existing indexed product queue with current planning
+when Foundation is `not_required` or its named gate is `done`. Recommend
+strict doctor before selection and after wave sync to detect drift.
 
 ## Parallel vs sequential
 - Canonical execution is sequential: finish one task's execute/verify/closure
@@ -184,17 +205,17 @@ after the wave-boundary `/mb-sync` before promotion.
   `runtime_context.write_boundary`, isolated worktrees/sandboxes, and the
   remaining autonomy-policy exclusions. If any proof is missing, fall back to
   sequential execution.
-- Each task records its authoritative closure/evidence immediately; full
-  `/mb-sync` remains a wave boundary unless TASK-B requires reconciled durable
-  state or the owner requests an early sync.
+- Write each task decision promptly. Reconcile changed state at the wave
+  boundary or earlier when needed by a dependent task or requested by the
+  owner. Use `/mb-sync` where helpful. Unchanged documents need no edit.
 
 ## Operator-decision boundary
-- Interactive task planning/execution asks the operator whenever a new material
-  product/design/contract/state/data/security/task-boundary/tier/dependency/
-  verification branch is not already settled by authoritative evidence.
-- Unattended execution does not choose for the operator. It records the exact
-  question and stops with the existing clarification/blocking terminal state
-  and the owning interactive resume skill.
-- A recommendation/default is not an accepted decision. Resume only after the
-  answer is durably applied to the existing owning artifact and applicable
-  review/readiness gates pass.
+- Choose technical means within the assignment. Exercise explicit delegated
+  discretion within its limits. Neither silence nor a recommendation is consent.
+- Stop affected work at any material architectural fork unless the concrete
+  choice is already settled. General autonomy never settles that fork.
+  Ask also when an unresolved product target, scope, safety constraint or
+  external effect requires authority you lack.
+- In unattended mode record the exact question and owning resume action and
+  use the existing clarification/blocking halt. Apply the answer to its
+  canonical owner and resume only the affected work.

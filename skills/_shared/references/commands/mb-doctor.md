@@ -1,17 +1,15 @@
 ---
-description: Deterministic Memory Bank readiness gate over mb-lint for autonomous/autopilot execution.
+description: Diagnose Memory Bank structure and execution readiness over mb-lint.
 status: active
 ---
 # /mb-doctor — Memory Bank readiness doctor
 
 ## Objective
-Answer one question:
-
-```text
-Can autonomous/autopilot execution continue safely from the current Memory Bank state?
-```
-
-`mb-doctor` is a readiness gate over `mb-lint`. It does not replace `/review-feat-plan`, `/review-tasks-plan`, `/verify`, or `/red-verify`.
+Report structural issues and missing evidence for the selected diagnostic
+profile. Apply `.memory-bank/workflows/execute-loop.md#workflow-discretion`.
+A diagnostic error alone does not halt the workflow for omitting a recommended
+procedure. Respect actual blockers, dependencies and binding project rules.
+A passing report grants no approval, verification verdict or closure authority.
 
 ## Command
 Use the repository-provided script:
@@ -31,40 +29,40 @@ is present, the script prints help and exits without running readiness checks.
 
 ## Modes
 - Default mode: health report for humans and interactive work. A fresh skeleton with an empty `.memory-bank/tasks/index.json` is valid and reports `TASK_INDEX_EMPTY` as `info`.
-- Strict mode: post-queue executable-readiness gate for every `FT-000`
+- Strict mode: detailed checks for the recommended procedure on a `FT-000`
   foundation queue and for autonomous/autopilot product queues. Empty
   `.memory-bank/tasks/index.json` is an error because there is no executable task queue.
 - JSON mode: machine-readable report for schedulers and agents.
 
-Default mode may emit warnings for incomplete scheduler readiness evidence that should be fixed before unattended execution. These warnings do not invalidate KISS manual closure. Strict mode promotes those readiness gaps to errors where autonomous/autopilot progression would be unsafe.
+Strict mode reports many default warnings as errors. Distinguish a procedural
+gap from a missing outcome, contradictory state or unresolved risk.
 Every non-empty indexed queue requires the current `.memory-bank/foundation.md`
 decision; a missing or incomplete decision is a warning in default mode and an
 error in `--strict`. Empty-index behavior is unchanged.
 
 After `/spec-init` PASS, `.memory-bank/spec-backbone.md` may correctly have `Pre-PRD Spec Status: ready_for_prd` while Global Backbone Status is still absent, `blocked`, or otherwise incomplete. In default mode, report this as "prepared for `/prd-to-features`; Global Backbone Status intentionally pending until `/spec-design`" rather than a fix-now problem. The machine-readable finding code may remain `SPEC_BACKBONE_NOT_READY`; the meaning is downstream task/autonomous readiness, not failure of `/spec-init`.
 
-Use `--strict` after `/foundation-to-tasks` before the `/autonomous`-owned
-`FT-000` phase, before the product-only `/autopilot`, before each applicable
-task-selection pass, and after each `/mb-sync` before promoting dependents or
-declaring success. When the last task of a T2 product feature closes, the
-scheduler must run feature-level `/red-verify --feature FT-<ID>` and record
-semantic-pass before that wave-boundary sync/strict-doctor gate.
+Recommended diagnostic boundaries:
+- After Foundation tasking, before scheduler selection and after synchronization
+  before promotion or completion, use `--strict` for a real queue. For a product
+  feature containing T2, check feature-level evidence after implementation.
+- Prefer the default report for manual work on T3, complex T2, dependencies,
+  handoff freshness or suspect links. Local T0/T1 usually needs neither.
 
-In manual greenfield, `/mb-doctor` is conditional readiness checking, not a
-default gate for simple `T0` / `T1` execution. Skip it by default for local
-manual `T0` / `T1` work. Run it for `T3`, autonomous/autopilot or handoff
-freshness, and complex `T2`/foundation/dependency/stale-doc/risky-link
-cases.
+In a user-facing handoff, identify the affected owner and next recommended
+action, resume condition or completion. Preserve exact CLI and JSON output.
 
-Read `.memory-bank/workflows/tier-policy.md#tier-obligations` and
-`#closure-authority` for the authoritative protocol, verdict, closure, and sync
-rules that these mechanical checks enforce. `/mb-doctor` neither starts tasks
-nor makes lifecycle decisions.
+## Diagnostic checks
 
-## Required checks
-`mb-doctor` must check only readiness-critical conditions:
+Use `.memory-bank/workflows/tier-policy.md#tier-obligations` and
+`#closure-authority` for the actual task and acceptance rules.
 
-- `mb-lint` passes first. A lint error is a doctor error.
+- One doctor run with `MB_LINT_PASSED` covers simultaneous Memory Bank lint
+  on the same state. A lint failure is an error. Missing lint is a warning in
+  default mode and an error in strict mode.
+- Task records always carry `id`, `title`, `status`, `wave`, `feature`, `tier`,
+  `reqs`, `depends_on` and `verify`. Omitted optional arrays count as empty.
+  Tier, AC, NFR and task-specific obligations still apply.
 - In `--strict`, `.memory-bank/constitution.md`, `.memory-bank/index.md`,
   `.memory-bank/spec-index.md`, and `.memory-bank/spec-backbone.md` exist, and
   both index files mention `constitution.md`. Any missing file or missing
@@ -107,13 +105,20 @@ nor makes lifecycle decisions.
   `.protocols/<TASK_ID>/run.md`.
 - `T2` / `T3` `planned` / `ready` tasks do not require protocol files yet.
 - `T2` / `T3` `in_progress` tasks have full protocol files: `context.md`, `plan.md`, `progress.md`, `verification.md`, and `handoff.md`.
-- `T0` / `T1` `done|done_for_prod` tasks have compact `.protocols/<TASK_ID>/run.md` evidence appropriate for their tier.
+- For a `done|done_for_prod` task, a final `verify` entry with concrete
+  `operator_acceptance`, `unverified` and `accepted_residual_risk` per tier policy
+  yields `TASK_OPERATOR_ACCEPTANCE` (warning in both modes) instead of checking
+  that task's closure protocol, retained AC proof and verdicts below. All other
+  structural checks remain. Never infer consent or a passing verdict.
+- Otherwise `T0` / `T1` `done|done_for_prod` tasks have compact `.protocols/<TASK_ID>/run.md` evidence appropriate for their tier. Strict mode looks for a standalone `VERDICT: PASS` outside the legacy template choices.
 - In `--strict`, `T2` `done|done_for_prod` tasks have full protocol files and `PASS` verification evidence/verdict in `task.verify` or protocol/artifacts; per-task red-verify evidence is not required.
-- When every indexed task for a non-`FT-000` feature with at least one `T2`
+- When every implementation task for a non-`FT-000` feature with at least one `T2`
   task is `done|done_for_prod`, the matching feature doc records an exact
   standalone `SEMANTIC_VERDICT: semantic-pass` line from `/red-verify --feature FT-<ID>`.
-  Until it does, `FEATURE_RED_VERIFY_VERDICT_MISSING` is a warning in default
-  mode and an error in `--strict`.
+  A separate concrete feature-level operator acceptance line per tier policy
+  yields `FEATURE_OPERATOR_ACCEPTANCE` (warning in both modes) instead of
+  requiring semantic-pass. Without either, `FEATURE_RED_VERIFY_VERDICT_MISSING`
+  is a warning in default mode and an error in `--strict`.
 - In `--strict`, `T3` `done|done_for_prod` tasks have full protocol files, `PASS` verification evidence/verdict in `task.verify` or protocol/artifacts, and closure-eligible per-task red-verify evidence with `SEMANTIC_VERDICT: semantic-pass`.
 - A terminal `done|failed` task that still carries deprecated
   `runtime_context.allowed_write_scope` is a legacy terminal record. Missing
@@ -123,15 +128,15 @@ nor makes lifecycle decisions.
   `TASK_LEGACY_TERMINAL_COMPATIBILITY` info. All other findings retain their
   normal severity; non-terminal and current `write_boundary` records receive no
   compatibility exemption.
-- A `done|done_for_prod` T3 record with a non-pass red-verify verdict satisfies the mechanical
-  closure-verdict check only when `task.verify` already contains an explicit
+- Legacy T3 closure with a non-pass red-verify verdict retains its mechanical
+  compatibility when `task.verify` already contains an explicit
   `owner_lifecycle_closure` / `manual_explicit_owner` / `decision: done` record,
   `gate_summary.red_verification` starts with `OWNER-ACCEPTED`, and both
   `accepted_evidence` and `accepted_residual_risk` are non-empty. This preserves
   a durable owner decision; `/mb-doctor` does not infer, create, or recommend
   it.
 - `T2` / `T3` `failed` tasks have full protocol files and `FAIL` / `error` evidence/verdict in `task.verify` or protocol/artifacts.
-- In `--strict`, `.memory-bank/spec-backbone.md` records mandatory `/spec-design` status `complete`, or `minimal` with explicit `not_applicable` areas. `blocked`, `unknown`, or missing backbone status is not autonomous-ready.
+- In `--strict`, `.memory-bank/spec-backbone.md` records global design status `complete`, or `minimal` with explicit `not_applicable` areas. `blocked`, `unknown`, or missing backbone status is not autonomous-ready.
 - For `complete`, every `## Backbone Area Matrix` row in `.memory-bank/spec-backbone.md` has status `authoritative` or `not_applicable`; missing, `blocked`, `needed_before_tasks`, `unknown`, `planned`, `candidate`, or any other status is not product autonomous-ready.
 - In `--strict`, a foundation-only task queue whose indexed records are all `feature: "FT-000"` may pass with product contract rows still `needed_before_tasks`. This exception exists only for the foundation/task-queue gate before product `/feature-to-tasks`; product task queues must resolve those rows first.
 - For `minimal`, at least one real child item under `## Global Backbone Status` → `- Not applicable areas:` has `not_applicable` plus rationale. Other `not_applicable` text elsewhere does not satisfy readiness.
@@ -166,8 +171,7 @@ nor makes lifecycle decisions.
   missing structural/presence evidence.
 - `/mb-doctor` does not judge whether a linked spec is semantically applicable,
   whether its concrete block is sufficient, or whether `success_outcome` is a
-  good independent outcome. Fresh-context `/review-tasks-plan` owns those
-  judgments.
+  good independent outcome. Use `/review-tasks-plan` for independent judgment.
 - `/mb-doctor` checks scope-field presence only; `touched_files` remains advisory.
 - In `--strict`, T2/T3 tasks with no architecture/contract/ADR reference in
   richer task fields may report `TASK_ARCH_SPINE_LINK_ABSENT` as a warning. It
@@ -179,7 +183,7 @@ nor makes lifecycle decisions.
 - Obsolete `.memory-bank/tasks/backlog.md` is absent. If present, report `TASK_BACKLOG_MD_PRESENT` as an error.
 
 ## Findings
-Errors block autonomous/autopilot progression:
+Errors fail the selected diagnostic profile:
 
 - `CLI_INVALID_ARGUMENT` for any unsupported CLI argument
 - `MB_LINT_SCRIPT_MISSING` in `--strict`

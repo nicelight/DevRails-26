@@ -39,6 +39,29 @@ export function createTerminalCompatibilityChecks(context) {
   } = context.readers;
   const legacyTerminalGaps = new Map();
 
+  function hasOperatorAcceptance(task) {
+    if (!DONE_STATUSES.has(task.status) || !Array.isArray(task.verify)) return false;
+    const entry = task.verify.at(-1);
+    const concrete = (value) => typeof value === 'string' && value.trim().length > 0
+      && !/^(?:tbd|todo|none|n\/a|\.{3}|<[^>]+>|\{\{[^}]+\}\})$/i.test(value.trim());
+    const filled = (items) => Array.isArray(items) && items.length > 0 && items.every(concrete);
+    return isPlainObject(entry) && concrete(entry.operator_acceptance)
+      && filled(entry.unverified) && filled(entry.accepted_residual_risk);
+  }
+
+  function checkTerminalProtocol(record) {
+    const { task, id, rel } = record;
+    if (hasOperatorAcceptance(task)) {
+      addFinding('warning', 'TASK_OPERATOR_ACCEPTANCE',
+        `${id}: operator accepted the result with incomplete verification and residual risk.`,
+        { path: rel, task_id: id });
+      return;
+    }
+    checkFullProtocolTask(record);
+    checkCompactDoneProtocol(record);
+    checkTerminalEvidence(record);
+  }
+
   function checkFullProtocolTask(record) {
     const { id, rel, task } = record;
     if (!FULL_PROTOCOL_TIERS.has(task.tier)) return;
@@ -134,7 +157,10 @@ export function createTerminalCompatibilityChecks(context) {
       return;
     }
   
-    const hasCompactPassVerdict = hasPassingVerdict(text);
+    // Older templates listed all three choices as actual verdict lines.
+    const hasCompactPassVerdict = PASS_EVIDENCE_RE.test(
+      text.replace(/^VERDICT: PASS\nVERDICT: FAIL\nVERDICT: BLOCKED$/gm, '')
+    );
   
     if (options.strict && !hasCompactPassVerdict) {
       addFinding('error', 'TASK_COMPACT_VERDICT_MISSING', `${runRel}: strict mode requires VERDICT: PASS for a ${task.status} ${task.tier} task.`, {
@@ -248,10 +274,6 @@ export function createTerminalCompatibilityChecks(context) {
   function hasTaskStatusEvidence(task, status) {
     if (!Array.isArray(task.verify)) return false;
     return task.verify.some((entry) => hasStatusEvidenceMarker(entry, status));
-  }
-  
-  function hasPassingVerdict(text) {
-    return PASS_EVIDENCE_RE.test(String(text ?? '').replace(/\r\n/g, '\n'));
   }
   
   function hasEvidenceContent(text) {
@@ -415,9 +437,8 @@ export function createTerminalCompatibilityChecks(context) {
 
   return {
     addLegacyTerminalCompatibilitySummary,
-    checkCompactDoneProtocol,
     checkFailedTaskClosure,
-    checkFullProtocolTask,
-    checkTerminalEvidence,
+    checkTerminalProtocol,
+    hasOperatorAcceptance,
   };
 }

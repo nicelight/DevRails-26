@@ -66,4 +66,4 @@ external bootstrap, rerun `/start` in the target repository.
 ## If `.memory-bank/` Exists
 
 Use the generated `/start` command. It resolves authoritative runtime
-state and invokes one owning skill; do not duplicate its routing contract here.
+state and recommends the next action within the request. Keep routing there.

@@ -11,21 +11,19 @@ state. `/mb-sync` synchronizes decisions; it does not make them.
 </objective>
 
 <input_contract>
-Read and follow `.memory-bank/workflows/mb-sync.md` plus only the changed or
+Apply `.memory-bank/workflows/execute-loop.md#workflow-discretion` and
+`.memory-bank/workflows/mb-sync.md`. Read only changed or
 referenced Memory Bank/task/evidence surfaces needed for this boundary.
 
-Normal boundary is once at the end of the current wave, after the scheduler or
-explicit owner has written every closure/failure/blocking decision, final task
-status, and evidence link to indexed `.task.json` records. Early sync requires
-a recorded current-wave dependency on reconciled RTM/index/spec/contract/
-changelog state or an explicit owner request; it does not replace the final
-wave-boundary sync.
+Prefer wave-boundary reconciliation after the owner records task decisions,
+statuses and evidence. Reconcile earlier for dependent work or explicit
+requests. Already consistent state needs no edits.
 
 In manual flow, the invocation or its durable context identifies the explicit
 top-level caller/owner that will own applicable post-sync gates and the next
 handoff.
 
-Do not require full sync for a local manual T0/T1 closure when only task
+Do not require full sync for a local T0/T1 closure when only task
 `status`, task `verify`, and compact `.protocols/<TASK>/run.md` changed.
 </input_contract>
 
@@ -40,8 +38,8 @@ Do not require full sync for a local manual T0/T1 closure when only task
   `planned -> ready`, dependent unblock, or dependent block when the explicit
   owner decision is absent.
 - In scheduler mode, sync only state already written by `/autopilot` or
-  `/autonomous`. In manual mode, require an already-recorded explicit owner
-  decision or a direct instruction for this sync.
+  `/autonomous`. A manual sync request grants no closure authority. Use only
+  decisions already recorded by the owner.
 - `spec-index.md` remains a pure registry; no decision bodies, feature status
   maps, ownership, or reverse usage are added.
 - Do not create a new task/status/boundary/design lifecycle or guess stale
@@ -72,13 +70,14 @@ missing product/design/lifecycle decisions.
 As applicable, reconcile:
 - task index/records and evidence links;
 - requirements RTM and REQ lifecycle;
-- epic/feature lifecycle separately from document status;
+- epic/feature lifecycle separately from document status. Keep incompletely
+  verified accepted results `implemented` in FT and RTM, preserving residual risk;
 - truthful existing spec-backbone, spec-index, feature design links/status, and
   changed canonical specs without inventing design;
 - accepted `boundary-map.md` links after path/heading changes;
 - behavior-spec links as optional examples only;
 - Memory Bank/root/subfolder routers;
-- `.memory-bank/changelog.md` for the current wave/change.
+- `.memory-bank/changelog.md` for meaningful durable changes only.
 
 Report consistency gaps and promotion eligibility without applying
 scheduler-owned promotion or final lifecycle transitions.
@@ -91,24 +90,17 @@ sync changed, and confirm that they agree with their already-authoritative
 sources. `/mb-sync` does not run full `node .memory-bank/scripts/mb-lint.mjs` or
 `/mb-doctor`.
 
-In scheduler flow, `/autonomous` or `/autopilot` is the sole owner that runs
-authoritative post-sync lint and then `/mb-doctor --strict` before promotion or
-success. In manual flow, the named explicit top-level caller/owner runs the
-applicable post-sync lint/doctor before its next handoff. A bare skeleton or
-task-local manual T0/T1 closure does not gain a new full sync, lint, or strict
-doctor requirement.
+Post-sync diagnostics belong to the scheduler or manual caller. A bare
+skeleton or local T0/T1 closure creates no full sync, lint or strict doctor
+requirement.
 </validation>
 
 <handoff_contract>
-- Successful scheduler wave sync -> return to `/autonomous` or `/autopilot`,
-  which alone runs lint then strict doctor before its separate promotion/
-  dependent-blocking pass. `/autopilot` then runs its default `/tech-debt wave
-  <N>` report after the successful wave-boundary gates; `/mb-sync` does not
-  launch it.
-- Successful manual sync -> return to the named explicit top-level caller/
-  owner, which runs applicable post-sync lint/doctor before its next handoff.
-  When this sync closes a feature or wave, include one advisory
-  `/tech-debt <scope>` recommendation in that operator-visible handoff.
+- Scheduler wave sync -> return to `/autonomous` or `/autopilot` for its
+  readiness and promotion decisions. Recommend `/mb-doctor --strict` for
+  queue diagnostics when relevant.
+- Manual sync -> recommend the next action to the top-level owner.
+  At feature or wave closure, `/tech-debt <scope>` can be useful.
 - Missing owner decision or semantic contradiction -> stop and name the owning
   task/planning/design/closure repair route.
 </handoff_contract>

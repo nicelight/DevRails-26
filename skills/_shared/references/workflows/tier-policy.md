@@ -27,12 +27,11 @@ impact, dependencies, or blast radius trigger it. A non-empty
 
 Tier is embedded in task identity. When execution or verification requires a
 higher tier, stop scope growth, record original/required tier, trigger, partial
-changes/evidence, and split recommendation, then route the original task ID to
-`/feature-to-tasks FT-<NNN>` for controlled rebuild or split. Rerun
-`/review-tasks-plan`, the applicable doctor gate, and `/exe` with the replacement
-task ID. Interactive planning asks the operator when tier is genuinely
-ambiguous; unattended planning records the question and uses the existing
-clarification/blocking halt instead of choosing.
+changes/evidence, and split recommendation. Rebuild or split through the
+planning owner with a replacement ID (`/foundation-to-tasks` for FT-000,
+`/feature-to-tasks` otherwise). Recommend plan review for product work and
+applicable doctor checks before `/exe`. Resolve real ambiguity under
+`execute-loop.md#workflow-discretion`. Never choose below evidenced risk.
 
 ## Hard Write Boundary
 
@@ -89,8 +88,9 @@ obligation. Invented suffixes are invalid.
 
 ## Task-Scoped Acceptance Evidence
 
-Compact protocol changes depth, not acceptance obligations. When any task has
-`verification_targets` or `evidence_required`, closure evidence satisfies them.
+Compact protocol changes depth, not acceptance obligations. Map actual proof
+and any gaps to `verification_targets` and `evidence_required`. Apply
+`#closure-authority` to unresolved checks.
 A newly created or reconciled `planned|ready` T2/T3 task maps its task-owned
 proof scope through `verification_targets`; its `evidence_required` follows the
 claim-linked contract below.
@@ -115,16 +115,18 @@ A shared probe must distinguish each claim result. Tier, convenience, or a
 missing harness does not justify `RED_NOT_APPLICABLE`; its reason explains why
 claim absence cannot or should not be observed without falsifying the task.
 
-After `ready -> in_progress`, initial execution obtains honest
+Recommended for initial execution after `ready -> in_progress`: obtain honest
 pre-implementation RED for each applicable claim before changing its production
 behavior, then claim-equivalent GREEN. Setup, syntax, unrelated, or artificial
 failure is not RED. Pre-implementation GREEN is preserved and prevents an
 unneeded production change for that claim. `/exe` owns task start, Execution
 Attempt, retry execution, resume/replay safety, and evidence-recording mechanics
-and returns the ordinary handoff to `/verify`; autonomy policy owns scheduler
-retry eligibility and disposition.
+and recommends `/verify`. Autonomy policy owns scheduler retry eligibility
+and disposition. Before losing a baseline, disclose any resulting proof gap.
+Respect skips even on resume. A skipped probe is neither RED nor a reason
+for `RED_NOT_APPLICABLE`.
 
-`/verify` independently proves the current task outcome. RED/GREEN,
+When used, `/verify` independently proves the current task outcome. RED/GREEN,
 pre-implementation GREEN, and accepted alternative proof remain supporting
 execution evidence and do not change verdict semantics; pre-implementation
 GREEN alone is neither `PASS` nor `NEEDS-CLARIFICATION`. T3 proof covers every
@@ -133,47 +135,41 @@ material risk, in already authorized isolated/disposable state with safe rerun
 and cleanup. `/red-verify` retains its hostile semantic role.
 
 Do not fabricate or backfill this evidence for historical
-`in_progress|done|done_for_prod|failed` tasks. A lifecycle owner does not close a task whose
-current accepted plan requires it until `/verify` confirms the claim-linked
-path. No task field, status, scheduler stage, verdict, protocol family, queue,
-registry, or lifecycle is added.
+`in_progress|done|done_for_prod|failed` tasks. Preserve the planned method
+and distinguish equivalent observations from missing proof.
 
 ## Tier Obligations
 
-The indexed card is the task-scoped execution and verification handoff. Every
+Apply `execute-loop.md#workflow-discretion`. The indexed card is the task-scoped
+execution and verification handoff. Always retain `id`, `title`, `status`,
+`wave`, `feature`, `tier`, `reqs`, `depends_on` and `verify`. Omit other arrays
+only when no applicable content is due. Read omitted arrays as empty. Every
 newly created or reconciled `planned|ready` T2/T3 record has non-empty
 `purpose`, scalar `success_outcome`, direct task-relevant canonical SDD paths,
 grounded scope, concrete REQ linkage, valid dependencies, and at least one real
-gate command or non-empty `verification_targets`. Semantic applicability and
-sufficiency remain fresh-context review concerns.
+gate command or non-empty `verification_targets`. Assess applicability and
+sufficiency against the actual outcome.
 
-- `T0`: compact protocol is allowed; scheduler flow runs `/verify`, while
-  separate manual `/verify` is optional. `/red-verify` is not required.
-  `VERDICT: PASS` or clear compact evidence is required for closure. Full
-  `/mb-sync` is not required when only task `status`, task `verify`, and
-  `.protocols/<TASK>/run.md` changed; run it when broader durable Memory Bank
-  state changed.
-- `T1`: T0 obligations apply, plus the cheapest relevant local
-  lint/typecheck/unit check when available, or a recorded reason that no
-  meaningful runnable check exists.
-- `T2`: full protocol is required; compact-only protocol is invalid. Store any
-  substantive artifacts under `.tasks/<TASK_ID>/`. Task closure requires
-  applicable task/spec gates and `/verify` `VERDICT: PASS`; per-task
-  `/red-verify` is optional. After
-  every task for a product feature is implemented, feature completion requires
-  `/red-verify --feature FT-<ID>` with
-  `SEMANTIC_VERDICT: semantic-pass` recorded in the feature document. `FT-000`
-  does not use product feature-completion semantics. Full `/mb-sync` is due at
-  the wave/feature boundary, or earlier only for a current-wave dependency on
-  reconciled RTM/index/spec/contract/changelog state or an explicit owner
-  request.
-- `T3`: full protocol and `/verify` `VERDICT: PASS` are required; compact-only
-  protocol is invalid. Task closure also requires per-task `/red-verify`
-  `SEMANTIC_VERDICT: semantic-pass`. Full `/mb-sync` is due at the end of the
-  current wave; the T2 early-sync exception applies.
+Recommended evidence by tier for manual and scheduler work:
+- `T0`: compact `run.md` with inspected diff and outcome evidence. No separate
+  `/verify` or `/red-verify` needed for sound local closure. No full `/mb-sync`
+  for isolated changes to status, task `verify` and the compact protocol.
+- `T1`: T0 plus the cheapest relevant local lint/typecheck/unit check when
+  available. Distinguish skipped checks from unavailable or inapplicable ones.
+- `T2`: full protocol, applicable task/spec gates and `/verify` `VERDICT: PASS`.
+  Per-task `/red-verify` is optional. After all implementation tasks for a
+  product feature containing T2 close, use `/red-verify --feature FT-<ID>`
+  and record its `SEMANTIC_VERDICT` in the feature document. FT-000 has
+  no product feature-completion step.
+- `T3`: full protocol, `/verify` `VERDICT: PASS` and per-task `/red-verify`
+  `SEMANTIC_VERDICT: semantic-pass` before closure. Keep T3 isolation and
+  authorization regardless of method.
 
-Only the lifecycle owner below may set `status` to `done|done_for_prod` after obligations pass; use `done_for_prod` only when production acceptance remains.
-`/mb-doctor` checks readiness only at its applicable boundaries.
+Keep substantive artifacts under `.tasks/<TASK_ID>/`. Reconcile affected
+durable state at wave/feature boundaries, earlier when a current dependency
+needs consistent RTM/index/spec/contract/changelog state or the owner requests it.
+No rewrite of unchanged state is needed.
+`/mb-doctor --strict` diagnoses the full recommended procedure.
 
 ## Closure Authority
 
@@ -181,13 +177,47 @@ Closure authority comes from the active outer workflow; an Execution Attempt
 carries no manual/scheduler mode and grants none. No persisted `mode` field is
 used.
 
+For either mode, close only an implemented outcome within scope, with
+sufficient current facts for its claims and risks. Assess T2 feature completion
+separately from its tasks. Equivalent evidence may suffice without the
+recommended procedure. A required independent judgment needs real independent
+evidence. Never infer a verdict from a template, stale report or omitted check.
+
+If material verification remains open, only the operator may explicitly accept
+the specific delivered result **and** its residual risk with incomplete
+verification. Skipping a step, delegating choices or authorizing closure is
+insufficient. Before relying on acceptance, reconcile it with the actual
+outcome and outstanding risks. Preserve prior evidence and the gap:
+- For a task, the lifecycle owner appends this final object to `verify` with
+  concrete nonempty values at closure:
+  ```json
+  {"operator_acceptance":"<operator decision accepting this result>","unverified":["<remaining check>"],"accepted_residual_risk":["<explicitly accepted risk>"]}
+  ```
+- For a product feature containing T2 with incomplete feature-level verification,
+  record a separate explicit decision in the feature document on its own line:
+  `Operator acceptance (incomplete verification): <decision, gap and accepted risk>`.
+  Task acceptance does not imply feature acceptance or vice versa.
+
+Without sufficient evidence or that decision, keep the affected result open.
+Neither path overrides a proven defect, missing implementation, authorization,
+safety boundary or binding project rule. Report incomplete verification
+explicitly. Never claim `PASS`, `semantic-pass` or `verified` on that basis.
+Keep affected feature/epic and RTM lifecycle at most `implemented` until
+verified. Reassess on material change. Never reuse acceptance for another result.
+
+Only the lifecycle owner writes `done` or, when only production acceptance
+remains outside the development disposition, `done_for_prod`. Either satisfies
+ordinary dependencies, including with explicit risk acceptance. The named
+Foundation gate requires `done`.
+
 Scheduler flow:
 - `/autonomous` owns promotion, selection, and final lifecycle decisions only
   for its bounded FT-000 Foundation phase; `/autopilot` owns them only for the
-  reviewed product queue after the Foundation gate closes.
+  product queue after the Foundation gate closes.
 - `/exe` implements the selected task, `/verify` returns the functional verdict,
-  and `/red-verify` returns required semantic verdicts. They do not
-  close/fail/block/promote in scheduler flow.
+  and `/red-verify` returns semantic verdicts when used. They do not
+  close/fail/block/promote in scheduler flow. The scheduler can use the same
+  compact local T0/T1 evidence as a manual owner within the limits below.
 - The scheduler writes its closure/failure/blocking decision, final status, and
   evidence links to the authoritative indexed `.task.json` immediately after
   the task and before `/mb-sync`. `/mb-sync` only reconciles already-written
@@ -198,21 +228,17 @@ Manual flow:
   current top-level agent to close the task, or the top-level
   agent/orchestrator recorded ownership of one concrete TASK workflow.
   Subagent prompts do not grant it.
-- `/exe` may close T0/T1 only when that agent is the manual top-level executor,
-  scope stayed task-local, no hard runtime boundary or T2/T3 trigger appeared,
-  hard scopes were respected, and all compact acceptance evidence was written.
-  Necessary extra files outside advisory `touched_files` remain valid when
-  recorded and inside the same local outcome. It then may update `run.md`,
-  append compact PASS evidence to task `verify`, and set `status` to `done|done_for_prod`.
-- `/verify PASS` may set T0/T1 `status` to `done|done_for_prod` only with explicit closure
-  ownership and completed task `verify` plus tier protocol evidence. Without
-  that owner it records `PASS`, evidence, and a closure recommendation while
-  leaving status unchanged.
-- For T2/T3, `/verify` and `/red-verify` only establish the Tier Obligations;
-  the explicit owner writes the lifecycle decision. A T3 semantic issue routes
-  to human review/follow-up; the owner may reopen, block, fail, or create
-  follow-up work. `semantic-concern` means the existing `done|done_for_prod`
-  state is not trusted without that review/follow-up.
+- Manual top-level `/exe` may close T0/T1 directly only for task-local work
+  without a hard runtime boundary or T2/T3 trigger, with respected hard scopes,
+  actual compact evidence and local `VERDICT: PASS` in `run.md` plus a summary
+  in `verify`. Record necessary extra files outside advisory `touched_files`.
+- Manual `/verify PASS` may close T0/T1 only with explicit closure ownership
+  and completed task `verify` and protocol evidence. Otherwise return the
+  verdict, evidence and recommendation without changing status.
+- For T2/T3 or explicit risk acceptance, the standalone owner makes the
+  lifecycle decision separately. A T3 semantic issue requires owner review
+  or follow-up. The owner may reopen, block, fail, or create follow-up work.
+  Do not trust an existing `done|done_for_prod` over unresolved findings.
 
-When any manual closure condition or owner is missing, keep the task open and
-report the exact `/verify`, closure-owner, or tier-escalation route.
+Without authority or a closure basis, leave status open and name the
+outstanding evidence, decision or tier repair and its owner.

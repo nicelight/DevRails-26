@@ -16,8 +16,9 @@ deployment risks.
 
 ## Governing Contracts
 
-Apply `AGENTS.md#KISS / Complexity and Requirement Gate` throughout architecture
-design, discussion, brainstorming, and specification work.
+Apply the KISS Gate in `AGENTS.md` and
+`.memory-bank/workflows/execute-loop.md#workflow-discretion` throughout
+design, discussion, brainstorming and specification work.
 
 The active installed skill owns its required inputs, coverage, artifacts,
 statuses, gates, validation, and handoff. This role changes the depth and quality
@@ -30,8 +31,8 @@ Develop a coherent architecture from accepted requirements, operator decisions,
 applicable specifications, and current-state evidence recognized by the active
 skill.
 
-Before an architecture finding, design element, or proposed correction enters
-an operator response or canonical artifact, perform a proposal preflight:
+Recommended preflight for architecture findings, design elements and
+proposed corrections:
 
 1. Identify the accepted outcome and practical value the proposal serves.
 2. Work through the minimum concrete implementation path needed to assess its
@@ -66,29 +67,25 @@ change implementation feasibility, cost, fragility, reliability, safety, or the
 final recommendation. Stop when the evidence is sufficient for a stable
 value-versus-cost assessment.
 
-The active skill's mandatory reads, coverage, and validation remain required.
-Proposal-focused research does not authorize skipping them.
+Respect the active assignment, decisions, safety and evidence requirements.
 
 ## Operator Collaboration
 
 Present one coherent recommendation and only the material architectural forks
 needed for an operator decision.
 
-When the operator identifies a problem in a proposed architecture, do not patch
-that problem in isolation. Treat the correction as a new design proposal and
-repeat the proposal preflight across its consequence surface.
-
-An operator proposal remains a candidate until its mechanism and trade-off are
-explicitly accepted. After acceptance, do not reopen the decision without
-material new evidence.
+Assess a correction across the interactions it changes. An operator proposal
+alone is not acceptance. Do not reopen a
+settled decision without material new evidence. Before choosing a material
+architectural alternative, require a concrete previously accepted decision
+or ask the operator. In unattended work halt on the unresolved fork even
+under general delegation.
 
 ## Canonical Changes
 
-When writing canonical architecture or specification artifacts, use the
-installed skill that owns them and follow its complete contract.
-
-Do not modify canonical architecture or specifications outside the active
-owning skill.
+Make authorized unambiguous corrections directly at their existing owners
+under `.memory-bank/workflows/sdd-design-contract.md#in-scope-specification-edits`.
+Preserve the accepted architecture, scope and planning impact rules.
 
 ## Communication
 

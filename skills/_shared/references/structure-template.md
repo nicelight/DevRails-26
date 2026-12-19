@@ -135,11 +135,11 @@ status: active
    consumers, or reuse, not by file length alone.
 4. Duo docs remain valid: `architecture/` (WHAT/WHY) + `guides/` (HOW), cross-link both ways for concepts that use the classic pair model.
 5. C4 layering: L1 product → L2 epics → L3 features → L4 plans/tasks.
-6. Docs First: update MB immediately after finishing a task.
-7. Refactor MB every 5–10 updates (split, merge, archive).
+6. Record changed facts, decisions, task state and necessary links at their source. Skip unchanged documents.
+7. Split, merge or archive only to resolve a concrete navigation or maintenance problem.
 8. Separate facts from interpretations: mark hypotheses explicitly ("предположительно", "требует проверки").
-9. After merge/rebase conflicts: re-check MB consistency.
-10. MB-SYNC after each wave/significant change (see `workflows/mb-sync.md`).
+9. After merge/rebase conflicts, check the affected links and facts.
+10. Reconcile affected knowledge and navigation only (see `workflows/mb-sync.md`).
 11. When present, `constitution.md`, `spec-backbone.md`, `spec-index.md`, `glossary.md`, `invariants.md`, `contracts/*`, `states/*`, `runbooks/*`, and `testing/*` act as an explicit normative layer and should be linked from relevant docs.
 12. Features compose product behavior and exact canonical spec links. New design
     specs use subject-based paths without `FT-<NNN>` names or feature ownership.
@@ -277,7 +277,7 @@ status: active
 - Architecture artifact strategy: pending
 - Not applicable areas:
   - TBD
-- Notes: /spec-design has not completed the global architecture scaffold yet.
+- Notes: The initial global architecture scaffold is pending.
 ```
 
 ---
@@ -492,7 +492,7 @@ status: draft
   "title": "Memory Bank Task Record",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "title", "status", "wave", "feature", "reqs", "depends_on", "touched_files", "tier", "gates", "verify", "docs", "evidence_required", "source_artifacts", "normative_inputs", "constraints", "invariants", "verification_targets"],
+  "required": ["id", "title", "status", "wave", "feature", "tier", "reqs", "depends_on", "verify"],
   "properties": {
     "id": { "type": "string", "pattern": "^TASK-[0-9]{3}-T[0-3]-FT-[0-9]{3}-W[0-9]+$" },
     "title": { "type": "string" },
@@ -593,44 +593,27 @@ The skeleton does not generate this file. Concrete task IDs use `TASK-<NNN>-T<N>
 ```json
 {
   "id": "TASK-001-T0-FT-001-W1",
-  "title": "Short task title",
+  "title": "Fix a typo in the order guide",
   "status": "planned",
   "wave": "W1",
   "feature": "FT-001",
   "reqs": ["REQ-001"],
   "depends_on": [],
-  "touched_files": [],
   "tier": "T0",
-  "gates": [],
-  "verify": [],
-  "docs": [],
-  "evidence_required": [],
-  "purpose": "Why this task exists.",
-  "success_outcome": "Observable result that proves real success.",
-  "anti_goals": [
-    "What must not be changed or optimized away."
-  ],
-  "runtime_context": {
-    "forbidden_scope": [],
-    "stop_conditions": []
-  },
-  "source_artifacts": [],
-  "normative_inputs": [],
-  "constraints": [],
-  "invariants": [],
-  "verification_targets": []
+  "verify": []
 }
 ```
 
-Optional (but recommended) plans folder:
-- `.memory-bank/tasks/plans/` — IMPL plans like `IMPL-FT-XXX.md`
+Product planning:
+- `.memory-bank/tasks/plans/` — `IMPL-FT-<NNN>.md` records the reconciled `Planning Revision: <N>`.
 
-Optional runtime context rules:
-- `gates` starts empty. Add only evidence-backed project-native checks that are
+Task content:
+- Omit empty optional arrays. Keep all applicable links, boundaries, proof obligations and tier-specific inputs.
+- Include only evidence-backed project-native `gates` that are
   applicable to the task outcome; do not add a test level merely to fill a
   category. T0/T1 may keep it empty when compact evidence or a documented
   no-meaningful-runnable-check route is valid under tier policy.
-- `purpose`, `success_outcome`, `anti_goals`, and `runtime_context` are optional; existing tasks without them remain valid.
+- Include task-specific `anti_goals` and `runtime_context` only when applicable.
 - `touched_files` is an advisory, expected, non-exhaustive change surface. It
   guides preflight and review but does not prohibit another file needed for the
   same task outcome.
@@ -812,4 +795,4 @@ The complete MB-SYNC workflow policy lives only in
 `skills/_shared/references/workflows/mb-sync.md` and is deployed as
 `.memory-bank/workflows/mb-sync.md`; do not inline a second copy here.
 `/mb-sync` performs sync-local validation only. Applicable post-sync
-lint/doctor gates remain caller-owned according to that workflow.
+lint/doctor checks remain caller-owned according to that workflow.

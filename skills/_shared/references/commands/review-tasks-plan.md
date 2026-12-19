@@ -1,5 +1,5 @@
 ---
-description: Fresh-context semantic review of one feature's JSON task planning surface before execution or scheduler mode.
+description: Independent semantic review of one feature's JSON task planning surface before execution or scheduler mode.
 status: active
 ---
 # /review-tasks-plan - Task planning review
@@ -12,6 +12,8 @@ task cards, or lifecycle state.
 </objective>
 
 <input_contract>
+Apply `.memory-bank/workflows/execute-loop.md#workflow-discretion` and
+`#fresh-feature-tasking-boundary`.
 Targets:
 - `FT-<NNN>`: review that product feature;
 - no argument: infer the latest decomposed product feature.
@@ -42,6 +44,11 @@ Require Global Backbone `Planning Revision` to be a positive integer. A missing,
 zero, or invalid revision is a blocking design-readiness gap owned by
 `/spec-design`.
 
+Check IMPL `Planning Revision: <N>` against actual plan and card content.
+Use prior current approval evidence only as a legacy binding for a plan
+without the line. Never override a stale line with an old verdict. Return
+unbound or stale planning to the affected feature owner for reconciliation.
+
 An existing report may bound a rerun only when its Planning Revision matches
 and the exact repair delta is established from the caller handoff, an isolated
 diff, or direct comparison of cited evidence. Otherwise perform a full review.
@@ -54,7 +61,7 @@ routes `/feature-to-tasks FT-<NNN>`.
 </input_contract>
 
 <hard_invariants>
-- Use a fresh-context reviewer or separate fresh session.
+- Use an independent reviewer or separate session. Prefer fresh context.
 - Before each feature verdict, load and apply this installed skill's
   `references/finding-adjudication.md` semantic pack.
 - Do not create, edit, close, promote, block, or reconcile reviewed artifacts.
@@ -71,23 +78,20 @@ routes `/feature-to-tasks FT-<NNN>`.
 - A previous report is non-authoritative cache. Retain evidence only when its
   cited coverage and inputs are unchanged; the new verdict covers the current
   whole feature.
-- Establish two co-review focuses on a full review. On a bounded rerun, retain
-  each focus only when its target, scope, and governing evidence are unchanged;
-  refresh every other focus through the semantic pack.
-- Run `/architecture-review` only when current accepted evidence leaves a
-  material ownership, dependency, or boundary question that could change the
-  verdict. If delegation fails, perform the same architecture review locally.
+- Consider two co-review focuses. Retain each only when its target, scope
+  and governing evidence are unchanged.
+- Consider `/architecture-review` for unresolved ownership, dependency or
+  boundary questions that could change the verdict. A local architecture
+  assessment can cover the same concerns without delegation.
 </hard_invariants>
 
 <operator_decisions>
 The reviewer never chooses between competing product, design, canonical-path,
-task-boundary, tier, dependency, or verification interpretations. Route every
-unresolved feature-related semantic finding to `/feature-doctor FT-<NNN>`, even
-when one inspected specification appears to make the defect unambiguous; the
-doctor validates that finding's governing basis and repair owner.
-
-Direct repair routing is limited to a mechanically invalid schema/index or an
-absent required artifact whose contents are not disputed. Return `REJECT` with
+task-boundary, tier, dependency or verification interpretations. Recommend
+routing an unresolved feature-related semantic finding to `/feature-doctor FT-<NNN>`
+when its governing basis or repair owner is uncertain. Check higher-level
+intent even if a lower spec appears unambiguous. Route a proved defect
+directly to its known repair owner. Return `REJECT` with
 exact evidence, affected tasks/specs, the operator question when known, and the
 applicable doctor or direct repair owner. A recommendation is not an accepted
 answer.
@@ -101,7 +105,7 @@ explored in any useful order, but all must be addressed before the verdict.
 
 <required_outputs>
 Create:
-- `.tasks/TASK-MB-REVIEW-TASKS-PLAN/REQUEST.md`;
+- `.tasks/TASK-MB-REVIEW-TASKS-PLAN/REQUEST.md` when a durable request is needed;
 - `.tasks/TASK-MB-REVIEW-TASKS-PLAN/TASK-MB-REVIEW-TASKS-PLAN-<STAGE_ID>-final-report-docs-01.md`.
 
 Use a feature-specific stage ID such as `S-TASKS-FT-001`.
@@ -109,35 +113,36 @@ Use a feature-specific stage ID such as `S-TASKS-FT-001`.
 Every feature report records the exact standalone marker
 `REVIEWED_PLANNING_REVISION: <N>` for the current Global Backbone Planning
 Revision, for both `APPROVE` and `REJECT`. `APPROVE` is valid only while this
-value equals the current positive Planning Revision.
+value equals the current positive Planning Revision and the reviewed
+evidence still covers the actual plan, including any bounded repair.
 
 On a bounded rerun, replace the report; record the checked delta, finding
-dispositions, retained evidence, and each co-review focus as retained or
-refreshed. A full review records both selected focuses and their evidence.
+dispositions and retained evidence. Identify any co-review focuses actually
+used and the evidence retained or refreshed.
 Append no review history.
 
-When architecture review is not required, record the exact standalone marker
-`ARCHITECTURE_REVIEW: not_required`. Retained prior architecture evidence is
-not a current architecture verdict.
+When architecture review is unnecessary, record the exact standalone marker
+`ARCHITECTURE_REVIEW: not_required`. Distinguish skipped review and retained
+prior evidence from a current architecture verdict.
 
-When required, give one fresh `Reviewer` the target feature ID, product and
-relevant epic paths, implementation plan, task records, and discovered direct
-architecture/spec routes. Require it to read
-`.memory-bank/roles/reviewer.md` and the installed `/architecture-review` skill,
-then include its compact verdict and evidence in the main report. Create no
-separate architecture-review artifact.
+For delegated architecture review under the workflow discretion rules, give
+the Reviewer the target feature ID, product and relevant epic paths, plan,
+task records and direct design links. Use `.memory-bank/roles/reviewer.md`
+and the installed `/architecture-review` skill. Include its compact verdict
+and evidence in the main report without a separate architecture artifact.
 
 Cover:
 
 1. Structural integrity
    - schema validation; unique/resolving index entries; ID/tier/feature/wave
-     consistency; product `W1+`; concrete governing REQ links.
+     consistency; product `W1+`; concrete governing REQ links for T1+;
 2. Coverage and slicing
    - complete feature AC/REQ and eligible exact-claim closure, including ACs
      added during `/feature-to-tasks` when grounded in accepted REQ/spec and
-     providing exact task ownership; their origin alone is not a reason to
-     `REJECT`; no orphan/duplicate/unrelated outcomes; coherent plans, waves,
-     dependencies, change surface, gates, and verification targets;
+     providing exact task ownership. Their origin alone is not a reason to
+     `REJECT`. No orphan, duplicate or unrelated outcomes. Distinguish an
+     identified regression repair from its historical AC coverage. Check plans,
+     waves, dependencies, change surface, gates, and verification targets;
    - independently derive eligible exact claims and canonical semantic owners
      from accepted sources; planner preview and merge rationale are not review
      proof. Reject proof-only sibling tasks; partition only independent
@@ -170,13 +175,15 @@ Cover:
 4. Execution readiness
    - correct tier; every task status is legal and consistent with its lifecycle
      context and owner; `ready` is valid iff every dependency is `done|done_for_prod` and no
-     blocker, review reject, or unresolved semantic gap remains;
+     blocker, unresolved material review finding or semantic gap remains;
    - `planned` remains valid for unmet dependencies or future waves;
-   - existing `in_progress|blocked|done|done_for_prod|failed` records are reviewed for evidence and
-     ownership consistency, never normalized or mutated by this skill;
-     Foundation final gate `done` and linked when required; complete T2/T3
-     single-card handoff; hard runtime scope respected; no slice code root was
-     mechanically treated as a task hard write boundary.
+   - review existing `in_progress|blocked|done|done_for_prod|failed` records
+     for evidence and ownership consistency under
+     `.memory-bank/workflows/tier-policy.md#closure-authority`, including
+     explicit acceptance with incomplete verification. Preserve those records.
+   - verify the Foundation final gate is `done` and linked when required,
+     T2/T3 single-card handoffs are complete, hard runtime scope is respected
+     and no slice code root was mechanically made a hard write boundary.
    - every accepted product AC has one stable feature-matching
      `FT-<NNN>-AC-<NNN>` heading, an existing governing REQ, and at least one
      exact owning-task `source_artifacts` locator. Task-linked ACs must exist in
@@ -217,9 +224,9 @@ Verdicts:
 
 For acceptance closure, name the uncovered outcome and use the routing above.
 
-For `/autopilot` or autonomous scheduler readiness, every task-linked product
-feature needs a latest independent `APPROVE`; this is necessary but does not
-replace downstream `/mb-doctor --strict`.
+Review is recommended at all tiers, including scheduler handoff. Only an
+explicit project or operator requirement makes independent `APPROVE` mandatory.
+Skipped review supplies no verdict and cannot clear a material blocker.
 </required_outputs>
 
 <validation>
@@ -233,14 +240,14 @@ durable state was mutated.
 </validation>
 
 <handoff_contract>
-- `APPROVE` manual route -> conditional `/mb-doctor` when required. Before
-  `/exe <TASK_ID>`, recommend optional `/technical-premortem <TASK_ID>` only
+- `APPROVE` manual route -> recommend `/mb-doctor` when relevant. Before
+  `/exe <TASK_ID>`, consider optional `/technical-premortem <TASK_ID>` only
   for an executable task with evidenced material cross-surface, migration/data,
   security/trust-boundary, operational, delayed-harm, or limited-reversibility
   exposure; otherwise route `/exe` directly. Approval does not promote tasks,
   normalize status, or add a gate.
-- Complete scheduler review coverage -> `/mb-doctor --strict`, then the selected
-  scheduler, which retains promotion/status ownership.
-- `REJECT` -> the named repair owner, followed by rerun of
-  `/review-tasks-plan FT-<NNN>`.
+- Scheduler handoff -> recommend `/mb-doctor --strict` before the scheduler,
+  which retains promotion/status ownership.
+- `REJECT` -> name the repair owner. Confirm material findings resolved before
+  dependent work. Recommend `/review-tasks-plan FT-<NNN>` after repair.
 </handoff_contract>

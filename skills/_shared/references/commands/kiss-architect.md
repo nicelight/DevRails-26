@@ -14,6 +14,7 @@ proposal preflight.
 </objective>
 
 <input_contract>
+Apply `.memory-bank/workflows/execute-loop.md#workflow-discretion`.
 Read:
 
 - `AGENTS.md`;
@@ -32,8 +33,8 @@ bootstrap or sync.
 - The active skill retains ownership of its inputs, coverage, artifacts,
   statuses, gates, validation, and handoff.
 - Neither this skill nor its findings create target authority.
-- Modify canonical architecture or specifications only through their installed
-  owning skill.
+- Respect `.memory-bank/workflows/sdd-design-contract.md#in-scope-specification-edits`
+  for authorized specification changes.
 - Do not copy the Architect policy into another artifact.
 </hard_invariants>
 
@@ -77,6 +78,5 @@ Before returning:
 <handoff_contract>
 Return the result to the active workflow.
 
-If accepted canonical changes are requested without an active owning skill,
-continue only through the installed skill that owns those artifacts.
+For requested changes beyond the current scope, recommend the canonical owner.
 </handoff_contract>

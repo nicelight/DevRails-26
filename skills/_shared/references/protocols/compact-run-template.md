@@ -4,11 +4,13 @@ status: active
 ---
 # Compact Run
 
+Keep only applicable details. Record the current attempt, actual outcome, evidence,
+material gaps and any unfinished handoff.
+
 ## Metadata
 - task: TASK-NNN-TN-FT-NNN-WN
 - tier: T0 | T1
 - finished:
-- local evidence verdict: <PASS|FAIL|BLOCKED>
 - closure owner: scheduler | explicit standalone owner | human | none
 - manual /exe decision: <status unchanged|status: done|status: done_for_prod>
 - scheduler decision: <none|status: done|status: done_for_prod|status: failed|status: blocked>
@@ -52,13 +54,14 @@ status: active
 This marker records local evidence only. It is not task closure and does not set
 final task status.
 
-Replace the placeholder with one exact marker:
-VERDICT: PASS
-VERDICT: FAIL
-VERDICT: BLOCKED
+When assessed, replace the placeholder with one exact marker. Omit it for a skipped assessment.
+VERDICT: <PASS|FAIL|BLOCKED>
 
 ## Closure Decision
-Record task closure separately from the evidence verdict.
+Follow `.memory-bank/workflows/tier-policy.md#closure-authority`.
+Keep the applicable owner decision separate from any verdict. Explicit
+acceptance with incomplete verification belongs in task `verify`; it never
+supplies a passing verdict.
 
 ### Manual `/exe`
 
@@ -80,7 +83,7 @@ not manual lifecycle authority; leave status unchanged and hand off.
 Only the scheduler records this branch under tier policy. If no authorized
 closure owner acted, leave task status unchanged and hand off the recommendation.
 
-## MB-SYNC Handoff
+## MB-SYNC Handoff (if needed)
 - owner: scheduler | explicit standalone owner | human | none
 - reason:
 - files/docs likely needing sync:

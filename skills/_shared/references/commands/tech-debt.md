@@ -5,12 +5,12 @@ status: active
 # /tech-debt - Advisory technical-debt report
 
 <objective>
-Inspect one explicit change surface and create one evidence-backed Markdown
-report of confirmed technical debt. The report is advisory and does not change
-project implementation or workflow state.
+Inspect one explicit change surface for evidence-backed technical debt.
+Report confirmed findings without changing implementation or workflow state.
 </objective>
 
 <input_contract>
+Apply `.memory-bank/workflows/execute-loop.md#workflow-discretion`.
 Invocation provides exactly one review intent:
 
 ```text
@@ -29,7 +29,8 @@ wave, path, diff, or other explicit scope to repository-wide review.
 </input_contract>
 
 <hard_invariants>
-- Create exactly one new Markdown report under `PAPERCUTS/TECHDEBTS/`.
+- For confirmed debt or an explicitly requested file, create one new Markdown
+  report under `PAPERCUTS/TECHDEBTS/`.
 - Never overwrite an existing report. Use a new collision-free filename; add a
   numeric suffix when the preferred filename already exists.
 - Do not write or modify any other project file.
@@ -37,7 +38,7 @@ wave, path, diff, or other explicit scope to repository-wide review.
   lifecycle state, blockers, gates, verdicts, resume routes, dashboards,
   registries, scheduler state, or a debt lifecycle.
 - Do not launch another skill or agent.
-- A report with no material findings is a successful result.
+- Finding no material debt is a successful result.
 </hard_invariants>
 
 <finding_admission>
@@ -59,17 +60,16 @@ The report records:
 - practical impact, relative priority, and the smallest remediation direction;
 - uncertainty where the evidence does not support a confident conclusion.
 
-If no material debt is confirmed, state that explicitly and leave the findings
-section empty.
+If no material debt is confirmed, state that and the checked scope in the
+handoff. Omit an empty report unless a file was requested.
 </required_outputs>
 
 <validation>
-Before handoff, re-read the new report, verify that it names the checked scope
-and evidence locations, and confirm that only the report was created or changed.
+For a written report confirm scope, evidence locations and that only the
+report was created.
 </validation>
 
 <handoff_contract>
-- Successful report -> return the report path and whether material findings
-  were confirmed.
+- Return the report path if written and whether material findings were confirmed.
 - The report never blocks, repairs, promotes, or routes workflow state.
 </handoff_contract>

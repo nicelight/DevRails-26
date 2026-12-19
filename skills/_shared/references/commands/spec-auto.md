@@ -14,6 +14,8 @@ Supported arguments:
 </objective>
 
 <input_contract>
+Apply `.memory-bank/workflows/execute-loop.md#workflow-discretion`.
+Skip separate design work where current evidence suffices.
 `--init` requires the normal `/spec-init` inputs after `/write-prd` and before
 `/prd-to-features`.
 
@@ -40,7 +42,7 @@ Reject `FT-000` and every multi-feature target.
   does not invent contracts, architecture, security, migration, irreversible
   data behavior, or Foundation sufficiency.
 - Apply the shared SDD authority and operator-decision contract in `FT-<NNN>`
-  mode; unresolved material choices block instead of receiving agent defaults.
+  mode. Halt on unresolved operator decisions, including any material architecture fork.
 - In post-PRD modes, inherit the accepted global architecture and material
   module/slice map. Do not reopen, weaken, or replace them with a framework
   recommendation, feature-local heuristic, or one-slice-per-feature mapping.
@@ -48,19 +50,19 @@ Reject `FT-000` and every multi-feature target.
   `spec_design_status: complete|not_required|blocked`.
 - Do not create a new status or terminal-state model.
 - `/spec-auto` preserves Global Backbone `Planning Revision`. Accepted backbone
-  changes route to `/spec-redesign`; feature design never owns revision.
+  changes follow the planning redesign boundary. Feature design never owns revision.
 - Current-state drift or baseline correction alone does not change Planning
   Revision while the accepted target remains unchanged.
 </hard_invariants>
 
 <operator_decisions>
-Apply the shared operator-decision boundary. When it leaves a relevant material
-branch unresolved:
+Apply the shared operator-decision boundary. If a required decision
+remains unresolved:
 - write the exact question, alternatives/impact, affected artifacts/features,
   and decision owner to the existing backbone, feature, spec, or autonomous
   decision log as appropriate;
-- set `Pre-PRD Spec Status: blocked`, Global Backbone Status `blocked`, or
-  feature `spec_design_status: blocked` according to ownership;
+- set `Pre-PRD Spec Status: blocked` or feature `spec_design_status: blocked`
+  according to ownership. Preserve accepted global state;
 - stop with existing `HALT_BLOCKING_QUESTIONS` or
   `HALT_CLARIFICATION_REQUIRED`;
 - report the interactive resume skill (`/write-prd`, `/spec-init`,
@@ -138,8 +140,7 @@ verify:
 
 <handoff_contract>
 In the final chat response, report mode, targets, specs changed, status per
-feature, accepted decision sources used, blockers, and one immediate next
-command:
+feature, accepted decision sources used, blockers and one recommended next step:
 - successful `--init` -> `/prd-to-features`;
 - ready backbone with required foundation work not yet complete ->
   `/foundation-to-tasks` or continuation of its existing gate;

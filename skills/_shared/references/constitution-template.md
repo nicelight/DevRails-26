@@ -16,15 +16,23 @@ This Constitution defines the non-negotiable principles that guide AI agents whe
 
 ### 0. Project Principles Status
 
-This skeleton uses framework-default principles until `/constitution` runs the contextual interview. `ratified: null` means project principles are not ratified yet. When `/constitution` sets `project_principles: ratified` or `project_principles: partial`, it must fill `ratified: YYYY-MM-DD`. If the user explicitly skips that interview, keep or set `project_principles: skipped`, keep `ratified: null`, and continue; revisit `/constitution` later.
+Framework defaults apply until changed by accepted project policy. For
+`project_principles: ratified|partial` record `ratified: YYYY-MM-DD`.
+For unratified defaults, including an explicit interview skip (`skipped`),
+keep `ratified: null`. Skipping an interview preserves accepted principles.
 
 ### I. AI-First Spec-Driven Development
 
-Agents MUST derive implementation work from explicit product, requirement, feature, task, and workflow artifacts. Agents MUST NOT invent product scope without evidence or user instruction.
+Derive implementation from explicit product, requirements, features, design,
+indexed tasks and applicable workflow rules. Do not invent scope. Apply
+`.memory-bank/workflows/execute-loop.md#workflow-discretion`. General autonomy
+never resolves a material architectural fork without a concrete prior decision.
 
 ### II. Memory Bank Is Durable Project Knowledge
 
-`.memory-bank/` is the durable source of project knowledge. Chat context is temporary. Agents MUST update Memory Bank after meaningful changes.
+Keep durable decisions, changed contracts, links and essential resume state
+current at their owners. Chat is temporary. Avoid copying operational logs into
+`.memory-bank/`.
 
 ### III. Schema-Backed Task Execution
 
@@ -32,15 +40,20 @@ Tasks MUST use the current schema-backed JSON task record model. If the framewor
 
 ### IV. Minimal Verifiable Change
 
-Agents SHOULD prefer the smallest change that satisfies the task. Every completed task MUST have clear checks or evidence.
+Prefer the smallest change that satisfies the task and a proportionate check.
 
 ### V. Evidence Before Done
 
-A task MUST NOT be marked done without verification evidence appropriate to its tier and scope.
+Close only achieved work with sufficient factual support. For outstanding
+material verification gaps, closure needs explicit operator acceptance of
+the result and residual risk under
+`.memory-bank/workflows/tier-policy.md#closure-authority`. Report incomplete
+verification honestly. Skipping a check grants no acceptance or pass.
 
 ### VI. No Legacy Fallback and No Speculation
 
-Agents MUST NOT rely on deprecated task formats, old risk models, or undocumented assumptions. Unknowns MUST be recorded as blockers or explicit assumptions.
+Do not rely on deprecated task formats or obsolete risk models. Keep material
+unresolved choices visible as blockers. Distinguish assumptions from facts.
 
 ### VII. Context Discipline
 
@@ -48,7 +61,9 @@ Agents SHOULD read the smallest sufficient context for the task. Higher-tier or 
 
 ### VIII. Synchronization
 
-After meaningful changes, agents MUST synchronize affected Memory Bank docs, task state, changelog, and routing files.
+Record authoritative task state immediately. Reconcile affected relationships
+when needed under `.memory-bank/workflows/mb-sync.md`. Unchanged knowledge
+or navigation needs no rewrite.
 
 ## Governance
 

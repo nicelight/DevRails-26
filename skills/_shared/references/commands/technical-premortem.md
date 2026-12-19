@@ -26,6 +26,8 @@ contract, направь её существующему owning workflow.
 </objective>
 
 <input_contract>
+Рекомендации и передача результата следуют
+`.memory-bank/workflows/execute-loop.md#workflow-discretion`.
 Expected `$ARGUMENTS`: один `TASK-NNN-TN-FT-NNN-WN` либо однозначно названный
 implementation plan или planned change. Без аргумента используй текущий
 operator context только когда target однозначен.
@@ -129,7 +131,7 @@ target и имеет достаточные containment/recovery evidence. Advis
 2. blast radius как `что меняется -> кто зависит -> что разделяется`;
 3. компактный risk register только с material findings;
 4. для каждого `merge_blocker` — symptom, mechanism, evidence/detection,
-   mitigation и обязательный pre-flight check;
+   mitigation и рекомендуемый pre-flight check;
 5. для каждого Elephant, влияющего на verdict, — dependent decision, missing
    evidence, owner и resolving check;
 6. rollback/recovery route: конкретное действие, необратимый остаток и
@@ -163,7 +165,7 @@ target и имеет достаточные containment/recovery evidence. Advis
   выполнения условий task-bound target возвращается к `/exe <TASK_ID>`, если
   plan и accepted boundary не изменились.
 - `NO_GO` -> конкретный planning/design/decision/evidence owner и resume route;
-  implementation не продолжать, lifecycle не менять.
+  укажи фактическое препятствие для реализации, lifecycle не меняй.
 
-Skill не вызывает следующую команду.
+Переход рекомендательный. Продолжение определяет владелец работы.
 </handoff_contract>

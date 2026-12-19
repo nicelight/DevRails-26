@@ -13,7 +13,9 @@ becoming an implementer, planner, scheduler, or adversarial semantic reviewer.
 <input_contract>
 Expected `$ARGUMENTS`: one `TASK-NNN-TN-FT-NNN-WN`.
 
-Require:
+Apply `.memory-bank/workflows/execute-loop.md#workflow-discretion`.
+Honor omissions and authority on every probe and delegation. If verification
+itself is skipped, issue no verdict. Otherwise require:
 - exactly one matching indexed task record plus
   `.memory-bank/workflows/tier-policy.md#tier-obligations` and
   `#closure-authority`;
@@ -26,10 +28,10 @@ Require:
 - direct task-linked applicable canonical SDD specs;
 - current accepted graph row and exact contract heading for every task-scoped
   inter-module interaction;
-- tier-selected execution protocol and `/exe` handoff/evidence:
-  - T0/T1 -> `.protocols/<TASK_ID>/run.md` plus `.tasks/<TASK_ID>/` when present;
-  - T2/T3 -> `context.md`, `plan.md`, `progress.md`, `handoff.md`, existing
-    `verification.md`, and substantive `.tasks/<TASK_ID>/` artifacts.
+- actual execution evidence and current handoff. Typical protocol:
+  - T0/T1 -> `.protocols/<TASK_ID>/run.md`;
+  - T2/T3 -> `context.md`, applicable `plan.md`, `progress.md`, `handoff.md`,
+    existing `verification.md` and substantive `.tasks/<TASK_ID>/` artifacts.
 
 Normal scheduler input is `in_progress`. Manual re-verification of another state
 requires tier-appropriate execution evidence or an explicit request. Never
@@ -37,26 +39,24 @@ verify a merely `planned|ready` task as executed or silently reinterpret
 `blocked|failed|done`.
 
 Point-of-use preflight confirms index/file/ID and ID-segment consistency, valid
-tier, string-array `reqs`/`depends_on`, valid gate shapes, valid `verify` array,
-and tier-selected execution evidence. This is not another full schema/review
+tier, string-array `reqs`/`depends_on`, valid gate shapes when present, a
+valid `verify` array and relevant evidence. This is not another full schema/review
 gate. Missing required input returns `NEEDS-CLARIFICATION`; do not reconstruct
 it from protocol prose.
 
 An execute receipt is optional evidence, not required `/exe` input.
-Its absence or ineligibility routes to a rerun or replacement probe, not by
-itself to `NEEDS-CLARIFICATION`. Missing tier-required protocol, `/exe`
-handoff/evidence, or normative evidence remains a required-input blocker under
-the rule above.
+When reuse is unavailable, consider a permitted rerun or alternative proof.
+Missing files for an omitted procedure are not themselves a blocker. Missing
+normative inputs or evidence needed to judge the outcome still block PASS.
 </input_contract>
 
 <hard_invariants>
-- Before the verdict, load and apply this installed skill's
-  `references/finding-adjudication.md` semantic pack.
-- Before the verdict, attempt one fresh best-effort co-review on model
-  `Codex Luna` with reasoning effort `xhigh`, using this installed skill's
-  `agents/review-code.md`; give it the task target, governing evidence, scope,
-  and actual change surface. Do not retry or block verification if it cannot
-  launch. Treat its output only as candidate findings.
+- For useful additional perspectives, consider this skill's
+  `references/finding-adjudication.md` or a fresh code co-review using
+  `agents/review-code.md` (suggested: `Codex Luna` with reasoning effort `xhigh`).
+  Give it the target, governing evidence, scope and actual change surface.
+  Do not retry or block verification merely for lack of a co-review.
+  Returned findings are candidates only.
 - Route only by `task.tier`; lifecycle/status ownership is canonical in
   `.memory-bank/workflows/tier-policy.md#closure-authority`.
 - Verify this task's outcome and mapped AC/REQ subset, not the whole feature or
@@ -94,12 +94,12 @@ the rule above.
 Do not validate a feature-related semantic finding from an apparently
 unambiguous downstream specification alone. When the verdict depends on an
 unresolved interpretation, return `NEEDS-CLARIFICATION` with the exact question,
-affected proof, and evidence. Route it, and any observed semantic violation
-whose repair may change feature planning or canonical design, to
-`/feature-doctor FT-<NNN>` while preserving the evidence-required functional
-verdict. Missing `/exe` evidence and proved implementation-only failures with
-fixed semantics retain their existing owners. Resume after the owning repair;
-unattended flow returns the doctor's exact halt route to the scheduler.
+affected proof and evidence. Recommend `/feature-doctor FT-<NNN>` for this
+or a semantic violation whose repair may change planning or design, while
+preserving the evidence-required functional verdict. Missing execution
+evidence and proved implementation-only failures retain their direct owners.
+In unattended work return any unresolved blocker and its exact resume route
+to the scheduler.
 </operator_decisions>
 
 <agent_discretion>
@@ -125,14 +125,14 @@ Before relying on a test, probe, receipt, or artifact in the verdict, confirm
 that its observation materially supports the specific task/spec claim or
 observable outcome it is cited to prove, rather than merely executing code or
 checking an implementation detail. Inadequate evidence is not an implementation
-failure: obtain the smallest credible replacement check/probe when safe, or use
+failure: obtain the smallest credible permitted replacement check when safe, or use
 the existing `NEEDS-CLARIFICATION` semantics when required proof cannot be
 obtained. Treat this as ordinary claim-to-evidence mapping, not a separate
 review phase or checklist.
 
 For T2/T3 governed by a prospective path, inspect the task's claim mapping and
 current execution evidence before assigning the verdict:
-- an initial applicable path links a stable accepted claim to real
+- for RED/GREEN, link the stable accepted claim to real
   pre-implementation RED caused by absence or incorrectness of that claim and
   claim-equivalent GREEN after implementation;
 - a retry retains the original RED when one exists, links its failed gate
@@ -143,6 +143,8 @@ current execution evidence before assigning the verdict:
 - a pre-implementation GREEN claim records that the planned probe passed before
   its production behavior changed; no artificial RED or speculative production
   change may follow;
+- for omitted procedures, state the actual independent proof or gap.
+  Never imply that operator risk acceptance establishes a verification result;
 - T3 evidence must stay inside authorized isolated/disposable state and cover
   every task-owned harm-driving mapped claim required by accepted requirements
   or evidenced material risk.
@@ -173,7 +175,7 @@ When a linked runtime/state rule requires reproducibility, verify its known
 initial state, safe rerun, observable result, and cleanup/isolation conditions.
 Do not introduce this proof process without task-scoped normative evidence.
 
-The verifier may ignore reuse candidates and immediately run a safe gate or
+The verifier may ignore reuse candidates and run a permitted safe gate or
 replacement probe. Prefer that direct path when the gate is cheap, receipt
 eligibility is unclear, or validating the candidate would not be meaningfully
 cheaper than rerunning it. Do not inventory or assess every receipt merely
@@ -202,8 +204,8 @@ a later attempt. For each candidate actually considered for reuse:
   background mutation, or conflicting evidence.
 
 An eligible candidate may satisfy the need to repeat that exact execute gate,
-but remains supporting evidence. If a candidate is absent or rejected, rerun
-the safe gate or perform a replacement probe. Return
+but remains supporting evidence. If a candidate is absent or rejected, use
+a permitted safe rerun or alternative probe where needed. Return
 `NEEDS-CLARIFICATION` only when required proof cannot be safely obtained or
 reproduced from the available state; do not turn an unusable receipt into an
 implementation `FAIL`.
@@ -214,8 +216,7 @@ blocker. Verify observable behavior, non-goals, actual change scope, hard scope,
 contract/state/data consistency, and real persistence proof when applicable.
 
 Tier-specific independence remains:
-- T0/T1 retain the existing compact/manual fast lane and scheduler evidence
-  rules from tier policy;
+- T0/T1 retain compact evidence rules from tier policy;
 - T2 may reuse eligible supporting or expensive execute gates, but PASS
   requires at least one new verifier-owned outcome-level probe and independent
   grounding for every required task-scoped claim. One probe may cover multiple
@@ -241,24 +242,22 @@ Write:
 - T2/T3 -> `.protocols/<TASK_ID>/verification.md`;
 - substantive artifacts -> `.tasks/<TASK_ID>/`.
 
-The canonical initialization shape for the required existing T2/T3
-`verification.md` is
-`.memory-bank/templates/protocols/verification-template.md`. The task copy is
-task-owned resume state: update it in place and never recopy the framework
-template over it. Command and tier policy rules outrank template placeholders.
+For new T2/T3 `verification.md` use
+`.memory-bank/templates/protocols/verification-template.md` when available.
+Update task-owned resume state in place, never recopy the template over it.
+Command and tier policy rules outrank template placeholders.
 
 Separate the verification evidence into:
-- `executor claim path`: mapped claims, RED/GREEN, pre-GREEN, or accepted
-  not-applicable reason, and exact execution evidence locators;
+- `executor claim path`: mapped claims, RED/GREEN, pre-GREEN, accepted
+  alternative proof or omissions, and exact execution evidence locators;
 - `reused execute evidence`: accepted candidates, supported claims, state and
   freshness basis, and exact receipt locations;
 - `repeated checks`: reruns or replacement checks and the concise reason for
   choosing that path; no rejected-candidate inventory is required;
 - `new targeted probes`: verifier-owned observations and their claim mapping.
 
-Keep full receipts in their existing protocol/artifact locations. Append only
-a concise verdict/evidence summary and links to task `verify`. Raw receipt
-output containing a standalone workflow verdict marker is not itself closure
+Keep full receipts in their existing protocol/artifact locations.
+Raw receipt output containing a standalone workflow verdict marker is not closure
 evidence.
 
 Use exactly one verdict:
@@ -269,24 +268,25 @@ Use exactly one verdict:
 - `VERDICT: NEEDS-CLARIFICATION`: input, evidence, scope/tier, canonical
   coverage, or reproducibility is missing, stale, contradictory, or unsafe.
 
-Append the verdict/evidence summary to structurally valid task `verify`. If the
-task record is malformed, keep evidence in protocol/artifacts and route repair.
+Append a concise verdict/evidence summary and links to structurally valid
+task `verify`. Keep an applicable operator acceptance last while its gap
+persists. Report any changed basis to the lifecycle owner. If the record is
+malformed, keep evidence in protocol/artifacts and route repair.
 </required_outputs>
 
 <validation>
-Before reporting, confirm every required claim is reproducible from recorded
-commands/flows/artifacts; no feature-wide requirement was misassigned; actual
-scope did not require a higher tier; and no material branch was silently
-resolved. Also confirm that every planning-required T2/T3 execution path is
-honest, safe, and claim-linked through RED/GREEN, pre-GREEN, or its accepted
-not-applicable reason; no T2 required claim and no T3 task-owned harm-driving
+Before PASS, confirm every required claim is reproducible from recorded
+commands/flows/artifacts, no feature-wide requirement was misassigned, no
+higher tier is needed and no material branch was silently resolved. Distinguish
+honest claim-linked RED/GREEN, pre-GREEN, accepted alternatives and omissions.
+No T2 required claim and no T3 task-owned harm-driving
 claim required by accepted requirements or evidenced material risk relies only
 on self-attested execute evidence, and every reused candidate is
 current-attempt, state-matched, bounded-input, and auditably reported.
 
 Higher-tier evidence returns `NEEDS-CLARIFICATION`, records original/required
-tier and trigger, and routes `/feature-doctor FT-<NNN>` before the owning
-controlled rebuild/split, review, and re-execution of the replacement ID.
+tier and trigger and recommends the controlled rebuild/split route in tier
+policy `#tier-classification-and-escalation`.
 </validation>
 
 <handoff_contract>
@@ -294,15 +294,16 @@ controlled rebuild/split, review, and re-execution of the replacement ID.
   leave lifecycle unchanged.
 - Manual T0/T1 PASS -> may set `done` or `done_for_prod` under the explicit-owner
   conditions in tier policy and after evidence is in task `verify`.
-- T2 PASS -> closure-eligible for the explicit owner/scheduler; per-task
-  red-verify is optional, while T2 feature completion still requires
-  `/red-verify --feature FT-<ID>`.
-- T3 PASS -> per-task `/red-verify <TASK_ID>`; it is not closure-eligible yet.
+- T2 PASS -> recommend explicit owner/scheduler disposition. Consider
+  `/red-verify --feature FT-<ID>` for product feature completion.
+- T3 PASS -> recommend per-task `/red-verify <TASK_ID>` for semantic evidence.
+  The owner decides closure under `tier-policy.md#closure-authority`.
 - FAIL or NEEDS-CLARIFICATION -> the named lifecycle/planning/evidence owner.
 - A difficult observed FAIL may additionally recommend separate
   `/debug <TASK_ID>`; this command does not invoke it, and the debug report
   cannot replace verifier-owned functional proof.
 
-Do not run `/red-verify`, `/mb-sync`, planning repair, or scheduler transitions
-inside this command.
+Semantic review, reconciliation, planning repair and scheduler transitions
+belong to their respective owners. The outer agent may continue the authorized
+assignment in this session, preserving required independence.
 </handoff_contract>
