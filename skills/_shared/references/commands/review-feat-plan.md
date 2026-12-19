@@ -27,7 +27,7 @@ except for an obvious stale contradiction with the current product plan.
 - Use an independent reviewer or separate session. Prefer fresh context.
 - Before the verdict, load and apply this installed skill's
   `references/finding-adjudication.md` semantic pack.
-- Reviewer reports findings only. It does not rewrite product decisions or
+- Report findings only. Do not rewrite product decisions or
   choose between ambiguous alternatives.
 - `FT-000` remains reserved for Foundation Dev Path.
 - Recommend review especially for high-risk, large and autonomous work.

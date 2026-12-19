@@ -71,11 +71,7 @@ status: active
 - [.memory-bank/constitution.md](constitution.md): Project Constitution — top governing policy for agents.
 - [.memory-bank/mbb/index.md](mbb/index.md): Правила ведения Memory Bank (MBB).
 - [.memory-bank/roles/orchestrator.md](roles/orchestrator.md): Orchestrator role contract.
-- [.memory-bank/roles/general.md](roles/general.md): General role contract for one-agent execution.
-- [.memory-bank/roles/architect.md](roles/architect.md): Architect role contract.
-- [.memory-bank/roles/explorer.md](roles/explorer.md): Explorer role contract.
-- [.memory-bank/roles/implementer.md](roles/implementer.md): Implementer role contract.
-- [.memory-bank/roles/reviewer.md](roles/reviewer.md): Reviewer role contract.
+- [.memory-bank/roles/executor.md](roles/executor.md): Executor role contract.
 - [.memory-bank/roles/judge.md](roles/judge.md): Judge supervisory role contract.
 - [.memory-bank/product.md](product.md): Продукт, аудитория, core value (C4 L1).
 - [.memory-bank/requirements.md](requirements.md): Требования (REQ-IDs) + RTM.

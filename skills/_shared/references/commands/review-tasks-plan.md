@@ -125,11 +125,10 @@ When architecture review is unnecessary, record the exact standalone marker
 `ARCHITECTURE_REVIEW: not_required`. Distinguish skipped review and retained
 prior evidence from a current architecture verdict.
 
-For delegated architecture review under the workflow discretion rules, give
-the Reviewer the target feature ID, product and relevant epic paths, plan,
-task records and direct design links. Use `.memory-bank/roles/reviewer.md`
-and the installed `/architecture-review` skill. Include its compact verdict
-and evidence in the main report without a separate architecture artifact.
+For delegated `/architecture-review`, give an independent `EXECUTOR` the
+target feature ID, product and relevant epic paths, plan, task records and
+direct design links. Include its compact verdict and evidence in the main
+report without a separate architecture artifact.
 
 Cover:
 

@@ -1,5 +1,5 @@
 ---
-description: Build a compact Memory Bank/codebase Context Read Manifest for another agent from a delegated Explorer session; use for broad discovery when direct reads are not already cheaper.
+description: Build a compact Memory Bank/codebase Context Read Manifest for another agent in a read-only assignment; use for broad discovery when direct reads are not already cheaper.
 status: active
 ---
 # /context-manifest - Route context reads
@@ -20,12 +20,12 @@ Resolve from `$ARGUMENTS`:
 - optional downstream read budget;
 - whether codebase/test evidence is needed.
 
-Before discovery, read local `AGENTS.md`, `.memory-bank/roles/explorer.md`, and,
-when a target workflow exists, its installed skill. Resolve IDs through
+Before discovery, read local `AGENTS.md` and the target workflow’s installed
+skill when applicable. Resolve IDs through
 existing indexes/registries. Do not invent a separate CLI parser.
 
 The caller should delegate this work only when broad discovery is likely to
-cost more context than a separate Explorer call. Direct reads are normally
+cost more context than delegation. Direct reads are normally
 cheaper for simple T0/T1 work or a small task with an obvious complete read
 set.
 </input_contract>
@@ -47,7 +47,7 @@ set.
 </hard_invariants>
 
 <operator_decisions>
-Explorer does not resolve product, acceptance, architecture, contract,
+Do not resolve product, acceptance, architecture, contract,
 storage/state, security, tier, task-boundary, dependency, or verification
 ambiguity.
 

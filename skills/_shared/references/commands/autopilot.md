@@ -100,7 +100,7 @@ under the Fresh Feature Tasking Boundary.
   checkpoint its local repair route instead.
 - Prefer a fresh context for each task. Resume from reconciled durable
   evidence, never inherited conversational state. For independent `/verify`
-  and `/red-verify` prefer separate fresh Reviewer contexts.
+  and `/red-verify` prefer separate fresh contexts.
   Never reuse or resume the `/verify` child for `/red-verify`. Preserve actual
   independence without requiring child contexts to start the run.
 - `--experimental-parallel` remains opt-in and follows autonomy policy exactly:

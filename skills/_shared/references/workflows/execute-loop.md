@@ -115,7 +115,7 @@ requires a pause nor authorizes work beyond the request.
 
 ## Fresh Feature Tasking Boundary
 
-- For complex work prefer one feature per fresh context. An Architect can use
+- For complex work prefer one feature per fresh context. Consider
   `/spec-auto FT-<NNN>` for missing design and `/feature-to-tasks FT-<NNN>`
   for the plan and cards. Share applicable decisions and durable state.
   In a long run keep the current feature and next action in the existing plan.

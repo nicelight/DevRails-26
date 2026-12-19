@@ -1,5 +1,5 @@
 ---
-description: Bounded C4 and architecture review of one feature's task-planning surface for an independent Reviewer.
+description: Bounded C4 and architecture review of one feature's task-planning surface.
 status: active
 ---
 # /architecture-review - Feature architecture review
@@ -7,7 +7,7 @@ status: active
 <objective>
 Review one feature's task-planning surface against its accepted C4 context,
 architecture support, boundaries, dependencies, and invariants. Return a
-compact Reviewer report to the calling reviewer.
+compact independent assessment to the caller.
 </objective>
 
 <input_contract>

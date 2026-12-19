@@ -245,24 +245,25 @@ Do not duplicate module inventory in `system-architecture.md`, copy feature
 subgraphs into implementation plans/tasks, or mechanically convert graph edges
 into task dependencies.
 
-## Architect And KISS Review Hotspots
+## Agent Roles And Architecture Review
 
-- `skills/_shared/references/roles/architect.md`: canonical Architect policy.
-- `skills/_shared/references/commands/kiss-architect.md`: in-session adapter to
-  that policy.
+- `skills/_shared/references/roles/`: fixed session authority for executor
+  (default), orchestrator (top-level coordination) and judge (route supervision).
+  Discovery, design, implementation and independent review are assignments.
+- `skills/_shared/references/commands/kiss-architect.md`: canonical architecture
+  proposal assessment in the current role.
 - `skills/_shared/references/commands/architecture-review.md`: bounded C4 and
   architecture review used by `/review-tasks-plan`.
 - `skills/_shared/references/commands/review-tasks-plan.md`: owns the final
   planning verdict, reuses unchanged prior evidence, and conditionally
   escalates unresolved architecture boundary questions.
-- `skills/_shared/references/roles/orchestrator.md`: Architect delegation route.
 - `skills/_shared/references/deployable/AGENTS.md`: deployed role routing and
   KISS text.
 - `skills/_shared/scripts/init-mb.js` and
   `skills/_shared/references/structure-template.md`: deployment and generated
   Memory Bank role/index structure.
 
-Keep `architecture-review` read-only; its Reviewer verdict covers only the
+Keep `architecture-review` read-only; its verdict covers only the
 architecture review, while `/review-tasks-plan` owns the final planning verdict.
 Do not create a new architecture lifecycle, task status, protocol family, or
 mandatory ADR gate.
@@ -451,8 +452,7 @@ existing contracts.
 Primary touch points:
 
 - `skills/_shared/agents/review-code.md`
-- `skills/_shared/references/roles/general.md`
-- `skills/_shared/references/roles/reviewer.md`
+- `skills/_shared/references/roles/executor.md`
 - `skills/_shared/references/commands/review-feat-plan.md`
 - `skills/_shared/references/commands/review-tasks-plan.md`
 - `skills/_shared/references/commands/verify.md`

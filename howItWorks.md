@@ -112,7 +112,7 @@ overengineering;
 - `/feature-to-tasks` — создаёт техническое описание и задачи функции;
 - `/review-tasks-plan` — проверяет готовность задач к выполнению;
 - `/architecture-review` — проверяет архитектурные границы и зависимости;
-- `/kiss-architect` — применяет правила Architect к текущему решению.
+- `/kiss-architect` — проверяет пользу, стоимость и риски архитектурного решения.
 - `/technical-premortem` — по смыслу задачи проводит технический pre-mortem
 запланированного изменения до реализации.
 
@@ -175,18 +175,29 @@ proxy skills.
 
 ## 4. Роли агентов
 
-Bootstrap разворачивает role contracts в `.memory-bank/roles/`; `AGENTS.md`
-содержит общие правила работы агентов.
+При запуске агент читает из `.memory-bank/roles/` инструкцию своей роли.
+В каждой инструкции три раздела — цель, полномочия и передача результата.
+Роль фиксируется на всю сессию. Команда задаёт конкретный результат,
+разрешённые изменения и формат ответа.
 
-| Role | Назначение | Ограничение |
+| Роль | Когда нужна | Граница полномочий |
 |---|---|---|
-| `GENERAL` | самостоятельная top-level работа одним агентом | делегирует в пределах полномочий, если это полезно |
-| `ORCHESTRATOR` | strategy, decomposition, delegation, risk control и final judgment | не выполняет executor work без явного разрешения |
-| `ARCHITECT` | проектирование practical KISS architecture/specs с proposal-level cost/risk analysis | соблюдает границы записи и владения спецификацией |
-| `Explorer` | bounded read-only discovery и optional `/context-manifest` routing | delegated read-only role, не принимает product/design decisions |
-| `Implementer` | bounded implementation с preflight и evidence | останавливается при scope/spec conflict |
-| `Reviewer` | независимая оценка | может сохранить предписанный отчёт или вердикт, не исправляет проверяемую работу |
-| `Judge` | read-only оценка orchestration route для `/multiagentic` или `/multipilot` | не владеет artifacts, lifecycle, retries или terminal state |
+| `EXECUTOR` · Исполнитель | По умолчанию ведёт работу сам или выполняет поручение | Делегированная работа заканчивается передачей результата. Поручение само по себе не даёт права закрыть задачу |
+| `ORCHESTRATOR` · Оркестратор | Оператор явно поручил координацию на верхнем уровне | Определяет границы, распределяет работу, разбирает блокировки. Реализация и исполнительские проверки требуют явного разрешения |
+| `JUDGE` · Судья | Одна сессия на весь запуск `/multiagentic` или `/multipilot` с надзором | Оценивает маршрут по истории и подтверждениям. Только чтение. Вердикт о качестве работы остаётся за командой проверки |
+
+Для разовой задачи достаточно исполнителя. При делегировании агент передаёт
+цель, границы, разрешения, пропуски и ожидаемый результат. Например, один
+исполнитель реализует задачу через `/exe`, а другой независимо проверяет
+результат через `/verify`. Проверяющий сохраняет разрешённые подтверждения
+и вердикт, оставляя проверяемую работу без изменений. В `/autopilot`
+нельзя поручить `/red-verify` тому же субагенту, который выполнял `/verify`.
+
+Итоговый статус в очереди определяет `/autonomous` для Foundation или
+`/autopilot` для продуктовых задач. Вручную закрыть задачу может агент верхнего
+уровня по явному поручению закрыть её или при зафиксированном владении её
+ручным циклом, если выполнены условия `tier-policy.md#closure-authority`.
+Отдельная просьба проверить или синхронизировать задачу такого права не даёт.
 
 Перед каждым поручением, включая повторное, агент смотрит доступные данные
 о ёмкости и заполнении своего окна и окна исполнителя. Он оценивает объём
@@ -196,26 +207,15 @@ Bootstrap разворачивает role contracts в `.memory-bank/roles/`; `A
 до 26 тысяч. Если оно больше, его можно разделить или передать в свежий
 контекст. При отсутствии метрик используется осторожная оценка.
 
-Роль фиксируется при назначении и не меняется по ходу работы. Delegated agent
-не становится `GENERAL` или `ORCHESTRATOR` автоматически. Lifecycle ownership
-также не возникает только из факта delegation.
+Для архитектурных предложений и поправок `/kiss-architect` сопоставляет
+ожидаемую пользу со стоимостью реализации и сопровождения, рисками и
+последствиями для связанных частей системы. Команда сохраняет текущие
+полномочия агента.
 
-Harness сам не переключает агента в `ARCHITECT`. Текущий агент может применить
-архитектурный preflight через `/kiss-architect`. `ORCHESTRATOR` может
-делегировать `Architect`, явно потребовав прочитать
-`.memory-bank/roles/architect.md`. При отдельном запуске оператор назначает
-`ROLE: ARCHITECT`, после чего generated `AGENTS.md` направляет агента к тому же
-контракту роли.
-
-Перед включением finding, design element или correction в ответ либо canonical
-artifact `Architect` выполняет proposal preflight по consequence surface.
-
-`/context-manifest` нужен только когда broad discovery, вероятно, обойдётся
-дороже direct reads. Delegated Explorer возвращает compact ordered
-`Context Read Manifest` с существующими paths, ranges, anchors и gaps, но не
-source summary и не durable artifact. Caller всё равно лично читает mandatory
-sources и расширяет read set по новым links/evidence. Для obvious small read
-set и простой T0/T1 работы direct reads обычно дешевле.
+При широком поиске исполнитель может через `/context-manifest` вернуть
+список источников, нужных разделов и пробелов. Заказчик поручения читает
+обязательные источники сам. Когда нужные файлы уже известны, проще открыть
+их напрямую.
 
 ## 5. Source-only packaging
 
@@ -365,6 +365,12 @@ scripts и другие canonical copied assets. Inline skeleton docs, project s
 seed-once файле. Installer sync не является runtime `/mb-sync` и не меняет task
 lifecycle, gates или handoffs.
 
+При переходе на три роли `--bootstrap --sync` заменяет в `.memory-bank/index.md`
+только стандартные строки прежних ролей. Помеченные генератором файлы
+выбывших ролей получают свободное имя с суффиксом `.bak` или `.bak.N`.
+В собственных поручениях указывайте `ROLE: EXECUTOR` и нужную работу вместо
+`GENERAL`, `Explorer`, `Architect`, `Implementer` или `Reviewer`.
+
 У `.memory-bank/skills/index.md` только paired-marker block `## Installed`
 является generator-managed: bootstrap строит его из фактических
 `.agents/skills/*/SKILL.md` и `.claude/skills/*/SKILL.md`, а sync обновляет этот
@@ -399,7 +405,7 @@ Fresh bootstrap создаёт skeleton, но не roadmap. Основные art
   product.md
   quality/
   requirements.md
-  roles/{architect,explorer,general,implementer,orchestrator,reviewer}.md
+  roles/{executor,orchestrator,judge}.md
   runbooks/
   schemas/task.schema.json
   skills/index.md
@@ -845,7 +851,7 @@ Task slicing строится вокруг cohesive independently verifiable out
 а окончательная граница определяется execution cohesion. Material work
 разделяется, если её часть можно независимо реализовать и доказать до полезного
 completion state либо у неё есть собственная grounded
-failure/retry/rollout/rollback boundary. Reviewer независимо пытается
+failure/retry/rollout/rollback boundary. Проверяющий независимо пытается
 опровергнуть cohesion; exact claim ownership сохраняется, а dependency proof не
 наследуется downstream task.
 
@@ -986,7 +992,7 @@ evidence. Изменение identity, tier, dependency, AC или material scop
 |---|---|---|
 | `/review-feat-plan` | PRD -> REQ -> EP -> FT traceability и boundaries | не ревьюит JSON task queue |
 | `/review-tasks-plan` | schema/coverage/slicing/design/execution readiness одной feature | не исправляет planning surface и не меняет lifecycle |
-| `/architecture-review` | bounded C4 L1-L3, architecture support, boundaries и invariants | возвращает Reviewer verdict, но не владеет итоговым `APPROVE|REJECT` |
+| `/architecture-review` | bounded C4 L1-L3, architecture support, boundaries и invariants | оценивает архитектуру, итоговый `APPROVE|REJECT` остаётся за `/review-tasks-plan` |
 | `mb-lint` | structural/mechanical Memory Bank consistency | не оценивает tier/status-dependent protocol, closure evidence или lifecycle eligibility |
 | `/mb-doctor` | deterministic executable-readiness поверх lint, включая protocol/evidence consistency | не заменяет reviews/verification и не меняет task status |
 | `/verify` | task-scoped functional outcome, applicable linked architecture path и evidence | не проверяет всю feature, не чинит implementation/specs |
@@ -999,12 +1005,12 @@ evidence. Изменение identity, tier, dependency, AC или material scop
 `/verify` также может запросить отдельное ревью фактических изменений кода.
 Рецензенты предлагают замечания. Итоговый вердикт выносит владелец проверки.
 
-`/review-tasks-plan` запускает fresh Reviewer с `/architecture-review` только
-если текущее accepted evidence оставляет material uncertainty в ownership,
-dependencies или boundaries, способную изменить verdict. Иначе фиксируется
-`ARCHITECTURE_REVIEW: not_required`; retained architecture evidence не является
-текущим verdict. Основной reviewer сохраняет ownership финального verdict, а
-при недоступной делегации выполняет ту же architecture review локально.
+`/review-tasks-plan` может поручить `/architecture-review` независимому
+исполнителю или оценить архитектуру самостоятельно, если неясность в
+ответственности, зависимостях или границах способна изменить вердикт.
+Когда такая проверка не нужна, в отчёте указывают
+`ARCHITECTURE_REVIEW: not_required`. Сохранённые подтверждения предыдущей
+проверки сами по себе не дают нового вердикта.
 
 ### Technical pre-mortem
 
@@ -1566,7 +1572,7 @@ Canonical execution sequential. `--experimental-parallel` требует:
 | `/start` | scenario detection и next route | без skeleton возвращает external installer route, не вызывает `/mb-init`; после bootstrap запускается повторно |
 | `/mb-init` | external installer route для Memory Bank bootstrap или coherent framework sync | сам не создаёт skeleton; после повторного `/mb-init` передаёт управление только в установленный `/start`, иначе останавливается с готовым skeleton |
 | `/fill` | минимально достаточный context priming | строго read-only; возвращает gaps и рекомендуемые reads, не создаёт artifacts |
-| `/context-manifest` | optional delegated Explorer routing в компактный read manifest | не пересказывает sources, не выполняет target workflow и не становится gate/scope boundary; caller читает sources лично |
+| `/context-manifest` | подбор источников для другого агента | не пересказывает sources, не выполняет target workflow и не становится gate/scope boundary; caller читает sources лично |
 | `/find-skills` | project-first skill discovery | не устанавливает marketplace skill без confirmation |
 | `/creator-vibe` | persistent interpretive lens for creative intent and human outcomes | creates no requirements, statuses, artifacts, gates, or scope authority |
 | `/grill-me` | design-tree discovery и durable `analysis/brief.md` | не создаёт requirements; затем `/constitution` или `/write-prd` |
@@ -1593,7 +1599,7 @@ deployed SDD-contract; каждая команда сохраняет собст
 | `/feature-to-tasks` | feature canonical coverage, IMPL plan, behavior examples и JSON tasks | не выполняет tasks; затем `/review-tasks-plan` |
 | `/review-tasks-plan` | optional independent `APPROVE|REJECT` runnable planning review | не чинит specs/cards/status; затем doctor/execution или repair |
 | `/architecture-review` | bounded C4 L1-L3 и architecture verdict для одной feature | read-only; не возвращает итоговый planning verdict и не создаёт отдельный artifact |
-| `/kiss-architect` | Architect proposal preflight для architecture/spec design, findings и corrections | не меняет active role или workflow authority; canonical edits передаёт owning skill |
+| `/kiss-architect` | оценка архитектурных решений и поправок | не меняет active role или workflow authority; canonical edits передаёт owning skill |
 | `/technical-premortem` | read-only technical pre-mortem принятого изменения перед реализацией | optional manual planning-to-execution или post-debug handoff; не является workflow gate |
 
 ### Execution, verification, maintenance и automation

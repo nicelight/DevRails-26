@@ -25,46 +25,30 @@ Planning/design priming:
 4. Read `.memory-bank/spec-backbone.md` (spec readiness/backbone state)
 5. Read `.memory-bank/spec-index.md` (normative spec registry)
 6. Read `.memory-bank/index.md` (table of contents)
-7. If no explicit top-level role is given, use ROLE: GENERAL and read `.memory-bank/roles/general.md`.
-8. If ROLE: ORCHESTRATOR, read `.memory-bank/roles/orchestrator.md`.
-9. If ROLE: ARCHITECT, read `.memory-bank/roles/architect.md`.
-10. If ROLE: Explorer, read `.memory-bank/roles/explorer.md`.
-11. If ROLE: Implementer, read `.memory-bank/roles/implementer.md`.
-12. If ROLE: Reviewer, read `.memory-bank/roles/reviewer.md`.
-13. If ROLE: JUDGE, read `.memory-bank/roles/judge.md`.
-14. Read task/feature-specific docs
+7. Read task/feature-specific docs
 
 Manual execution priming is owned by the installed `/exe` skill. Invoke it with
 one concrete `TASK-NNN-TN-FT-NNN-WN`; its input contract selects the required
 task, policy sections, and task-linked context.
 
-## Role Mode
+## Role and delegation
 
-If no explicit role is given to the top-level agent, act as:
+Read only the assigned role contract. Keep that role throughout the session.
 
-ROLE: GENERAL
+- `EXECUTOR` (default) — `.memory-bank/roles/executor.md`
+- `ORCHESTRATOR` (explicit, top level) — `.memory-bank/roles/orchestrator.md`
+- `JUDGE` (supervised runs) — `.memory-bank/roles/judge.md`
 
-Delegated agents are not ORCHESTRATOR or GENERAL by default.
-The role is fixed and cannot be changed.
+The assignment bounds the work. The active skill owns its inputs, permitted
+writes, checks, exact output and handoff. Role and delegation grant no
+lifecycle authority. Apply `.memory-bank/workflows/tier-policy.md#closure-authority`
+for task status, including manual closure.
 
-Full role contracts live in:
-- `.memory-bank/roles/orchestrator.md`
-- `.memory-bank/roles/general.md`
-- `.memory-bank/roles/architect.md`
-- `.memory-bank/roles/explorer.md`
-- `.memory-bank/roles/implementer.md`
-- `.memory-bank/roles/reviewer.md`
-- `.memory-bank/roles/judge.md`
-
-Delegated Explorer, Implementer, and Reviewer analyze the consequences of their
-work and report potential or evident problems.
-
-Before every assignment to a new or returning subagent, inspect available
-context-window sizes and usage for yourself and the recipient. Estimate all
-additional context including the prompt, inherited history, reads, tool output,
-work and reply. Leave at least 10% of the recipient's total capacity free.
-If needed, split the work or use a fresh context. Estimate conservatively where
-metrics are unavailable.
+Delegate only when authorized and useful. Apply
+`.memory-bank/workflows/execute-loop.md#workflow-discretion` before each
+assignment or follow-up. Give the recipient its role, goal, scope, permissions,
+skips, expected result and where to return it. Keep overlapping changes and
+decisions sequential. Use independent contexts when required by the skill.
 
 ## Creator Vibe Lens
 
@@ -197,7 +181,6 @@ timestamps inside the file.
 - Product execution needs a current feature plan, not a routine review report.
   Check `.memory-bank/workflows/execute-loop.md#fresh-feature-tasking-boundary`
   for Planning Revision, affected scope and legacy plans.
-- Delegation follows `.memory-bank/roles/orchestrator.md`; each delegated agent follows its assigned role contract.
 - T2/T3 use the indexed task card as the complete task-scoped handoff; `/mb-doctor` checks structural completeness and `/review-tasks-plan` checks semantic applicability and sufficiency.
 - Execution file scope: touched_files is advisory and non-exhaustive; executor
   preflight confirms actual files, while non-empty write_boundary and

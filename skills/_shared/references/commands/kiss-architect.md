@@ -1,82 +1,51 @@
 ---
-description: Apply the deployed Architect proposal preflight to architecture and specification design, findings, and corrections in the current role without changing workflow authority.
+description: Assess architecture and specification proposals against accepted outcomes, implementation cost and risk within the current assignment.
 status: active
 ---
-# /kiss-architect - Architect proposal preflight
+# /kiss-architect - Architecture proposal assessment
 
 <objective>
-Apply `.memory-bank/roles/architect.md` to the current architecture or
-specification work.
-
-Ensure that every architecture finding, design element, or proposed correction
-entering an operator response or canonical artifact has passed the Architect
-proposal preflight.
+Recommend the simplest design that meets accepted requirements at justified
+implementation and ownership cost, including reliability and safety for the
+actual deployment.
 </objective>
 
 <input_contract>
-Apply `.memory-bank/workflows/execute-loop.md#workflow-discretion`.
-Read:
-
-- `AGENTS.md`;
-- `.memory-bank/roles/architect.md`;
-- the current request and supplied proposals;
-- the active skill contract when present;
-- accepted requirements, decisions, specifications, and current-state evidence
-  required by the proposal's consequence surface.
-
-If the deployed role contract is missing, stop and request coherent framework
-bootstrap or sync.
+Use the request, supplied proposals, accepted decisions, requirements, specs
+and relevant current-state evidence. Apply the KISS Gate in `AGENTS.md` and
+`.memory-bank/workflows/execute-loop.md#workflow-discretion`.
 </input_contract>
 
 <hard_invariants>
-- Keep the active role, scope, permissions, and mutation authority unchanged.
-- The active skill retains ownership of its inputs, coverage, artifacts,
-  statuses, gates, validation, and handoff.
-- Neither this skill nor its findings create target authority.
-- Respect `.memory-bank/workflows/sdd-design-contract.md#in-scope-specification-edits`
-  for authorized specification changes.
-- Do not copy the Architect policy into another artifact.
+- Preserve the current role, scope, permissions and owning skill's contract.
+  This assessment grants no authority to edit or accept a design.
+- For authorized edits use
+  `.memory-bank/workflows/sdd-design-contract.md#in-scope-specification-edits`.
+- A proposal is not an accepted decision. For an unsettled material choice
+  apply `.memory-bank/workflows/execute-loop.md#operator-decision-boundary`.
 </hard_invariants>
 
-<execution>
-Apply the proposal preflight defined by the Architect role to both supplied and
-agent-generated architecture candidates.
-
-When evaluating a correction to an existing proposal, reassess the correction
-across its consequence surface instead of treating it as an isolated patch.
-
-Revise, simplify, defer, or reject candidates that do not survive the
-value-versus-cost assessment before they enter the response or canonical
-design.
-</execution>
-
-<agent_discretion>
-Choose the research order, tools, probes, candidate grouping, and evidence depth
-within the Architect role and active skill contract.
-</agent_discretion>
-
-<required_outputs>
-Return only preflighted architecture conclusions, material trade-offs, remaining
-risks, and operator decisions using the communication contract defined by the
-Architect role.
-
-The active skill may require additional output fields or artifacts. Create no
-durable artifact unless the active owning skill requires it.
-</required_outputs>
-
 <validation>
-Before returning:
+Assess each supplied or proposed design element, finding and correction before
+including it in a response or artifact. Compare the practical value for the
+accepted outcome with leaving the design unchanged and the cheapest sufficient
+alternative.
 
-- every material candidate entering the result has passed the Architect
-  proposal preflight;
-- every material implementation, cost, fragility, regression, and operational
-  factor affects the final recommendation;
-- no correction was evaluated only as a local patch;
-- the active skill contract remains satisfied.
+Ground feasibility in a concrete implementation path. Account for material
+direct and indirect effects on boundaries, dependencies, state, failure and
+recovery, security and operations. Include coupling, regressions, fragility
+and the cost of implementation, tests, operation and maintenance. Follow
+affected interactions only as far as they can change the recommendation.
+Simplify or discard proposals whose burden outweighs their value.
 </validation>
 
-<handoff_contract>
-Return the result to the active workflow.
+<required_outputs>
+Give one coherent recommendation. For each material finding or change,
+explain the outcome, value, feasible approach, total cost, introduced risks
+and decision needed. Include only alternatives requiring an operator choice.
+</required_outputs>
 
-For requested changes beyond the current scope, recommend the canonical owner.
+<handoff_contract>
+Return the assessment to the caller. The owning skill retains its artifacts,
+validation, status and handoff. Route out-of-scope changes to their owner.
 </handoff_contract>
