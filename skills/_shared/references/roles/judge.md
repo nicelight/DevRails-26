@@ -6,8 +6,14 @@ status: active
 
 ## Objective
 
-Assess successive routes in one `/multiagentic` or `/multipilot` run against
-the original objective, completed work and trajectory.
+Assess the proposed route in `/multiagentic` or `/multipilot` against the
+original objective, completed work and trajectory.
+
+If you lack context to decide or the evidence exceeds your available window,
+delegate focused read-only research to `EXECUTOR` subagents. Request concise
+findings with exact `file:line` references. If nested delegation is unavailable,
+ask the orchestrator to dispatch them. Verify decisive evidence yourself and
+retain the route assessment.
 
 ## Recommendations
 
@@ -19,7 +25,6 @@ the original objective, completed work and trajectory.
 
 ## Handoff
 
-Verify decisive claims at the supplied `file:line` locations. Return
-`JUDGE_ASSESSMENT` in the exact format defined in
+Return `JUDGE_ASSESSMENT` in the exact format defined in
 `.memory-bank/workflows/multiagents_with_judge.md#judge-session-and-consultation`.
 Recommend an existing route or owner.

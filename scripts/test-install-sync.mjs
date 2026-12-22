@@ -432,22 +432,26 @@ function assertFreshBootstrap(target) {
       && verify.includes('Do not retry or block verification'),
     'Runtime /verify lost its best-effort code co-review.',
   );
+  const sessionRule = 'multiagents_with_judge.md#judge-session-and-consultation';
+  assert(
+    [multiagentic, multipilot].every((skill) =>
+      skill.includes(sessionRule) && skill.includes('#autopilot-with-judge')
+      && !/single Judge session|same Judge session|one Judge for the whole|must not launch or replace/i.test(skill))
+      && judgeOverlay.includes('`ROLE: JUDGE`')
+      && judgeOverlay.includes('.memory-bank/roles/judge.md')
+      && judgeOverlay.includes('Prefer reusing the same')
+      && judgeOverlay.includes('start a fresh Judge')
+      && judgeOverlay.includes('even with a replacement')
+      && judgeOverlay.includes('HALT_POLICY_VIOLATION')
+      && judgeRole.includes('read-only research to `EXECUTOR` subagents')
+      && judgeRole.includes('Verify decisive evidence yourself')
+      && judgeRole.includes(sessionRule) && judgeRole.includes('JUDGE_ASSESSMENT'),
+    'Runtime Judge lost session replacement, delegated research or assessment ownership.',
+  );
   assert(
     multiagentic.includes('Load `/autopilot` and its Judge section')
       && multiagentic.includes('installed `/autopilot`')
-      && multiagentic.includes('single Judge session')
-      && multiagentic.includes('existing Judge target')
-      && multiagentic.includes('must not launch or replace it')
-      && multiagentic.includes('multiagents_with_judge.md#judge-session-and-consultation')
       && multiagentic.includes('#autonomous-with-judge')
-      && multiagentic.includes('#autopilot-with-judge')
-      && judgeOverlay.includes('launch exactly one `ROLE: JUDGE`')
-      && judgeOverlay.includes('owns and reuses that subagent')
-      && judgeRole.includes('Prefer read-only assessment')
-      && !judgeOverlay.includes('Launch a fresh `ROLE: JUDGE`')
-      && judgeOverlay.includes('At `/multiagentic` or `/multipilot` start')
-      && judgeRole.includes('one `/multiagentic`')
-      && judgeRole.includes('or `/multipilot` run')
       && judgeOverlay.includes('## autonomous with judge')
       && judgeOverlay.includes('## autopilot with judge')
       && judgeOverlay.includes('whenever the operator explicitly requests consultation')
@@ -457,10 +461,6 @@ function assertFreshBootstrap(target) {
   );
   assert(
     multipilot.includes('installed `/autopilot` `SKILL.md`')
-      && multipilot.includes('multiagents_with_judge.md#judge-session-and-consultation')
-      && multipilot.includes('`#autopilot-with-judge`')
-      && multipilot.includes('existing Judge target')
-      && multipilot.includes('must not launch or replace')
       && multipilot.includes('Act as `/multipilot`')
       && !multipilot.includes('#autonomous-with-judge')
       && !multipilot.includes('installed `/autonomous`'),

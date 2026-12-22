@@ -7,8 +7,8 @@ status: active
 <objective>
 Run the complete unattended workflow through the installed `/autonomous`, then
 apply the installed `/autopilot` for product execution, using
-`.memory-bank/workflows/multiagents_with_judge.md` with one Judge for the whole
-run. Keep both base contracts in their installed canonical files.
+`.memory-bank/workflows/multiagents_with_judge.md`. Keep both base contracts
+in their installed canonical files.
 </objective>
 
 <contract>
@@ -20,7 +20,7 @@ contract directly, including on resume. Preserve the current phase, checkpoint,
 constraints and counters. Bypass all Judge requirements below and report
 the unsupervised continuation.
 
-1. Establish and retain the single Judge session required by
+1. Manage Judge assignment and replacement under
    `multiagents_with_judge.md#judge-session-and-consultation`.
 2. For Product/Design, Foundation, and product tasking, read the installed
    `/autonomous` `SKILL.md` from the active runtime surface and apply
@@ -30,8 +30,7 @@ the unsupervised continuation.
    reaches its product handoff. Apply the installed `/autopilot` from
    the active runtime surface with
    `multiagents_with_judge.md#judge-session-and-consultation`,
-   `#autopilot-with-judge` and the existing Judge target. The scheduler
-   must not launch or replace it. Resume with the same Judge session.
+   `#autopilot-with-judge` and the wrapper's active Judge.
 4. The base contracts own lifecycle, ownership, gates, budgets, recovery,
    terminal states, and handoffs. The overlay owns Judge consultation and route
    reaction.

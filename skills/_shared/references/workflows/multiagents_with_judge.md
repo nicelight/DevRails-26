@@ -10,15 +10,18 @@ Judge consultation and route reaction.
 
 ## Judge session and consultation
 
-At `/multiagentic` or `/multipilot` start, launch exactly one `ROLE: JUDGE`
-subagent requiring `.memory-bank/roles/judge.md`. Suggested model: Codex Sol
-(`gpt-5.6-sol`) with `xhigh` reasoning. The wrapper owns and reuses that subagent
-across product handoff and resume. Never silently replace or reset it.
-Apply `execute-loop.md#workflow-discretion` before launch and each consultation.
-If required supervision cannot continue, retain the resume point and return
-`HALT_POLICY_VIOLATION`.
-An explicit operator waiver routes directly to the base workflow under
-the wrapper contract, even if Judge is unavailable.
+The wrapper assigns `ROLE: JUDGE` with `.memory-bank/roles/judge.md` at startup.
+Suggested model: Codex Sol with `xhigh` reasoning. Prefer reusing the same
+Judge across consultations, product handoff and resume. The wrapper may
+replace the Judge at any point. If the session is unavailable or too full,
+start a fresh Judge and resume the pending consultation from `JUDGE_BRIEF`
+and durable evidence. Carry forward relevant prior assessments, unresolved
+conditions and counters. A change of session alone never halts the run.
+
+Apply `execute-loop.md#workflow-discretion` to assignments and consultations.
+If required supervision cannot continue even with a replacement, retain the
+resume point and return `HALT_POLICY_VIOLATION`. An explicit operator waiver
+routes directly to the base workflow even if Judge is unavailable.
 
 Before each consultation, the orchestrator sends one compact `JUDGE_BRIEF` with
 decision-relevant facts and exact project-relative `file:line` locators.
